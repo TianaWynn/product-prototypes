@@ -131,16 +131,16 @@
       <a href="#trigger-4" class="sub">（四）不触发的情况</a>
       <a href="#perm">七、权限</a>
       <div class="toc-group">落地</div>
-      <a href="#fields">八、数据字段（建议）</a>
-      <a href="#fields-1" class="sub">（一）检测任务表</a>
-      <a href="#fields-2" class="sub">（二）检测明细表</a>
-      <a href="#fields-3" class="sub">（三）变更记录表</a>
-      <a href="#fields-4" class="sub">（四）系统侧校验</a>
+      <a href="#fields">八、指标与数据字段</a>
+      <a href="#fields-1" class="sub">（一）关注指标</a>
+      <a href="#fields-2" class="sub">（二）检测任务表</a>
+      <a href="#fields-3" class="sub">（三）检测明细表</a>
+      <a href="#fields-4" class="sub">（四）变更记录表</a>
+      <a href="#fields-5" class="sub">（五）查看记录表</a>
       <a href="#next">九、后续规划</a>
       <a href="#next-1" class="sub">（一）近期</a>
       <a href="#next-2" class="sub">（二）暂不做</a>
-      <a href="#next-3" class="sub">（三）上线后关注指标</a>
-      <a href="#next-4" class="sub">（四）一期预留</a>
+      <a href="#next-3" class="sub">（三）一期预留</a>
     </nav>
   </aside>
 
@@ -155,7 +155,6 @@
         <span class="tag">V1.0</span>
         <span class="tag">2026-11-13</span>
       </div>
-      <div class="summary">一句话：检测结果跟着 SPU 走，列表上只占一处展示——有重复时直接写三类构成，其余写检测状态；该检的自动检，不该检的显示「无需检测」，没有记录的显示「未检测」——后两种不落库，查询时现算。</div>
     </section>
 
     <!-- ============ 版本记录 ============ -->
@@ -244,7 +243,7 @@
       <h3 id="cap-4">（四）输出结果</h3>
       <p class="section-lead">对话场景出检测报告，系统场景只返回结构化 JSON。两者数据同源，报告由 JSON 渲染。</p>
 
-      <h4>1. 检测报告（对话场景）</h4>
+      <h4>检测报告（对话场景）</h4>
       <p>单目标固定三段，顺序与列名不可改：<strong>目标产品</strong>（12 项基础资料）→ <strong>检测结果</strong>（相同 / 同款 / 疑似三张独立表）→ <strong>结论</strong>（是否存在重复开品、三类数量、建议处理）。三张表列不同：同款多一列「差异点」，疑似多「疑似原因」「需确认项」。</p>
       <div class="shot">
         <img src="img/10-report-dialog.png" alt="检测报告：目标产品与检测结果">
@@ -252,16 +251,8 @@
       </div>
       <p class="fine">多目标时先出汇总表（<code># / 目标SPU / 目标SKU / 状态 / 相同 / 同款 / 疑似 / 结论</code> 固定 8 列），有重复或异常的目标再展开明细，无重复的只在汇总表出现。</p>
 
-      <h4>2. 结构化 JSON（系统场景）</h4>
-      <p>顶层是数组，单目标也返回长度 1 的数组，顺序与输入一致。<strong>返回的字段全部入库</strong>，区别只在用途——一部分直接驱动页面展示，一部分不在页面上出原值、留给筛选统计与事后排查。</p>
-      <p><strong>驱动页面渲染的：</strong>目标五项（<code>target_spu</code> / <code>target_sku</code> / <code>target_title</code> / <code>target_category</code> / <code>target_image</code>）定位并展示目标卡片；<code>status</code> 定成败；三类计数直接写进列表；<code>duplicate_items</code> 拆行写入检测明细；<code>summary</code> 不入页面，只入库供追溯与人工排查。</p>
-      <p><strong>不直接展示、但照样入库的：</strong><code>error_message</code> 记异常与降级原因，弹窗只区分「检测失败」并给固定文案，具体取值见「（五）检测说明全文」；<code>is_duplicate</code> 是有无重复的快捷标记，供列表筛选与重复率统计；<code>non_duplicate_spus</code> / <code>non_duplicate_count</code> 记比对范围，回答「这个 SPU 跟哪些比过」；<code>candidate_count</code> 用于校验。</p>
-      <p class="fine"><code>is_duplicate</code> 是「或」逻辑，相同或同款任一 &gt; 0 就返回「是」，一个「是」装不下三类构成。列表直接用三类计数，该字段只作筛选与统计的快捷口径。</p>
-      <div class="note teal">
-        <strong>计数以明细为准，系统自己数：</strong>相同 / 同款 / 疑似按 <code>duplicate_items</code> 里每条的 <code>duplicate_type</code> 统计；<code>non_duplicate_count</code> 取 <code>non_duplicate_spus</code> 的数组长度；<code>candidate_count</code> = 三者之和 + 非重复。返回的计数只作参考，与明细对不上时<strong>以明细为准重算</strong>，记一条 <code>error_message</code> 备注即可，不判检测失败。
-      </div>
-
-
+      <h4>结构化 JSON（系统场景）</h4>
+      <p><strong>检测成功</strong></p>
       <details class="codebox">
         <summary>展开查看结构化 JSON 示例（单目标，明细只列 2 条示意）</summary>
         <pre><code>[
@@ -316,7 +307,51 @@
         "suggestion": "人工确认是否为同一款"
       }
     ],
-    "error_message": ""
+    "error_info": ""
+  }
+]</code></pre>
+      </details>
+      <p class="fine">示例里的明细字段写成 <code>duplicate_items</code> 数组便于阅读；skill 实际返回的字段名是 <code>duplicate_items_json</code>，值是 <strong>JSON 字符串</strong>，系统收到后先解析再落表。</p>
+
+      <p><strong>检测失败</strong></p>
+      <details class="codebox">
+        <summary>展开查看失败时的 JSON（两种失败各一例）</summary>
+        <pre><code>[
+  {
+    "target_spu": "PHO_9I0J",
+    "target_sku": "PHO_9I0JP05A",
+    "target_title": "4抽三角纹面板 MDF+PB+铁 斗柜 白色",
+    "target_category": "家具/收纳家具/斗柜",
+    "target_image": "https://img.example.com/pho9i0j.jpg",
+    "status": "查询失败",
+    "is_duplicate": "",
+    "same_product_count": 0,
+    "same_style_count": 0,
+    "suspected_count": 0,
+    "non_duplicate_count": 0,
+    "non_duplicate_spus": [],
+    "candidate_count": 0,
+    "summary": "",
+    "duplicate_items_json": "[]",
+    "error_info": "标题与图片召回均不可用，无法获取比对候选"
+  },
+  {
+    "target_spu": "PHO_B3C4",
+    "target_sku": "PHO_B3C4P01B",
+    "target_title": "",
+    "target_category": "",
+    "target_image": "",
+    "status": "无产品信息",
+    "is_duplicate": "",
+    "same_product_count": 0,
+    "same_style_count": 0,
+    "suspected_count": 0,
+    "non_duplicate_count": 0,
+    "non_duplicate_spus": [],
+    "candidate_count": 0,
+    "summary": "",
+    "duplicate_items_json": "[]",
+    "error_info": ""
   }
 ]</code></pre>
       </details>
@@ -324,7 +359,6 @@
       <h3 id="cap-5">（五）检测说明全文</h3>
       <p>下面这份是当前正式服版本的渲染稿，规则细节、字段口径、输出模板都在里面：</p>
       <p><a href="skill.html" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--teal);border-radius:8px;background:var(--teal-soft);color:var(--teal);font-weight:700;text-decoration:none;">查看检测说明全文 →</a></p>
-      <p class="fine">源文件：<code>更改正式服main的skill/skill1_重复开品检测/SKILL.md</code>（渲染稿与本方案放在同一目录，离线可看）</p>
     </section>
 
     <!-- ============ 三 入口与列表 ============ -->
@@ -360,12 +394,12 @@
             <tr class="grp"><td>相同 = 0，同款 &gt; 0</td><td><span class="chip amber">同款 1 · 疑似 1</span> + 「详情」</td></tr>
             <tr class="grp"><td>相同 = 0、同款 = 0，疑似 &gt; 0</td><td><span class="chip yellow">疑似 1</span> + 「详情」</td></tr>
             <tr class="grp"><td>三者均为 0</td><td><span class="chip green">未发现重复</span> + 「重新检测」</td></tr>
-            <tr><td>检测失败</td><td>查不到产品信息，或两路召回均失败、结果解析与校验不通过</td><td><span class="chip gray">检测失败</span> + 「重新检测」</td></tr>
+            <tr><td>检测失败</td><td>目标信息没取到，或两路召回全失败；查不到数据也归这一类</td><td><span class="chip gray">检测失败</span> + 「重新检测」</td></tr>
             <tr><td>无需检测</td><td>无任务记录，且命中排除规则（不落库，查询时判定）</td><td><span class="chip dashed">—</span> 横杠占位</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fine">页面不显示结论词：有重复时直接写构成，三者全为 0 时写「未发现重复」。页面上叫「检测成功」，Skill 返回的 <code>status</code> 是「已完成」，落库时映射一次：<code>已完成</code> → 检测成功，<code>无产品信息</code> / <code>查询失败</code> → 检测失败（失败原因走列表悬浮，不另开弹窗）。</p>
+      <p class="fine">页面不显示结论词：有重复时直接写构成，三者全为 0 时写「未发现重复」。页面上叫「检测成功」，Skill 返回的 <code>status</code> 是「已完成」，落库时映射一次：<code>已完成</code> → 检测成功，其余两个值统一落「检测失败」，页面只有一句失败文案（原因留在 <code>error_info</code>，不另开弹窗）。</p>
       <p class="fine">判断「有没有重复开品」看 <code>is_duplicate</code>（是 / 疑似 / 否），等价于「相同 + 同款 &gt; 0」。它只用于筛选与统计，不用于列表显示——一个三值字段装不下三类构成。</p>
 
       <h3 id="state-3">（三）列表展示规则</h3>
@@ -426,7 +460,7 @@
       <p>「未检测」= 没有检测记录、且不在排除范围，因此行内直接给「立即检测」。</p>
       <ul>
         <li>列表上点「立即检测」即创建任务，不弹确认框；发起后该行立即变「检测中」。</li>
-        <li>产品详情页的检测条走确认框，因为那里是「重新检测」为主，需要说明会保留历史报告。</li>
+        <li>重检期间主状态先显示「检测中」，完成后整体覆盖；中途失败则显示「检测失败」，计数置空，不保留上一次的结论，见「（四）」。</li>
         <li>不区分来源、也不落库：查不到检测记录就是未检测，页面统一显示「未检测」。</li>
       </ul>
       <p class="fine">为什么不自动触发，见「六、触发规则（四）」。</p>
@@ -492,22 +526,8 @@
       <p>失败原因就是一句话，放悬浮即可；行内直接给「重新检测」。为一句原因多开一层弹窗，反而让「重试」多一步。</p>
       <ul>
         <li>列表显示「检测失败」+「重新检测」，不显示原因。</li>
-        <li>悬浮给「失败原因 · 检测时间」，与未发现重复同一种版式。</li>
+        <li>悬浮给「本次检测未能正常完成，可稍后重新检测 · 检测时间」，与未发现重复同一种版式。</li>
         <li>不输出检测明细，也不显示「未发现重复」——失败就是没结论，不能当成没重复。</li>
-      </ul>
-      <p>原因只分两种，不展示错误码：</p>
-      <div class="table-wrap">
-        <table class="wide">
-          <thead><tr><th>情况</th><th>悬浮里的一句话</th></tr></thead>
-          <tbody>
-            <tr><td>无产品信息</td><td>无法获取该商品的产品信息</td></tr>
-            <tr><td>查询失败</td><td>本次检测未能正常完成，未生成有效检测结论，可稍后重新检测</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <ul>
-        <li><strong>无产品信息</strong>：查不到目标产品，含调用层报错、超时、编码不存在、正式库没有这条数据。编码本身不存在与资料未同步表现一致，统一按这条处理。</li>
-        <li><strong>查询失败</strong>：产品信息查到了，但没拿到可信结果——两路召回都失败，或返回体解析不了、计数校验对不上、调用超时。具体是哪一种由研发记 <code>error_message</code> 区分，页面不再往下展开。</li>
       </ul>
     </section>
 
@@ -521,24 +541,26 @@
         <li><strong>触发场景</strong>：在项目里新建 SPU；存量补扫——2026-09-01 至上线日创建、已绑定项目、且无检测记录的 SPU。</li>
         <li><strong>处理方式</strong>：系统直接传入 SPU，调用 Skill 判断；保存结果与判断时的产品信息快照。</li>
         <li><strong>时机</strong>：事务提交之后异步发起，不在创建方法里直接调。</li>
+        <li><strong>记录</strong>：新建 SPU 记 <code>trigger_type = 自动</code>、<code>trigger_reason = 新建SPU</code>；存量补扫记 <code>trigger_type = 补扫</code>、<code>trigger_reason = 存量补扫</code>。</li>
       </ul>
 
       <h3 id="trigger-2">（二）关键信息变化重检</h3>
       <p>已有检测记录的 SPU，只监听下面 5 类字段变化，命中即重检：</p>
       <div class="table-wrap">
         <table class="wide">
-          <thead><tr><th>触发条件</th><th>影响</th></tr></thead>
+          <thead><tr><th>触发条件</th><th>影响</th><th>trigger_reason</th></tr></thead>
           <tbody>
-            <tr><td>SKU 可售状态变化，变为不可售</td><td>代表 SKU 可能变化</td></tr>
-            <tr><td>SKU 生命周期状态变为 2 / 3 / 4 / 5</td><td>代表 SKU 可能变化</td></tr>
-            <tr><td>SPU 标题变化</td><td>影响标题召回和标题主体判断</td></tr>
-            <tr><td>SKU 主图变化</td><td>影响图片召回和外形判断</td></tr>
-            <tr><td>SPU 关联关系变化（加入 / 退出关系组）</td><td>影响候选 SPU 过滤范围</td></tr>
+            <tr><td>SKU 可售状态变化，变为不可售</td><td>代表 SKU 可能变化</td><td><code>代表SKU变更</code></td></tr>
+            <tr><td>SKU 生命周期状态变为 2 / 3 / 4 / 5</td><td>代表 SKU 可能变化</td><td><code>代表SKU变更</code></td></tr>
+            <tr><td>SPU 标题变化</td><td>影响标题召回和标题主体判断</td><td><code>标题主图变更</code></td></tr>
+            <tr><td>SKU 主图变化</td><td>影响图片召回和外形判断</td><td><code>标题主图变更</code></td></tr>
+            <tr><td>SPU 关联关系变化（加入 / 退出关系组）</td><td>影响候选 SPU 过滤范围</td><td><code>关联关系变更</code></td></tr>
           </tbody>
         </table>
       </div>
+      <p class="fine">五个监听字段合并成三个记录值：<strong>可售状态、生命周期</strong>都会让代表 SKU 失效，结论要整个重算，记 <code>代表SKU变更</code>；<strong>标题、主图</strong>都是内容改动、都影响召回范围，记 <code>标题主图变更</code>；<strong>关联关系</strong>只改候选过滤范围、不动目标本身，单独记。要追到具体是哪个字段变的，查字段变更日志，比在触发原因里拆更准。</p>
       <ul>
-        <li>SKU 生命周期共 6 个值：<code>0</code> 开发中 / <code>1</code> 常规 / <code>2</code> 清库存 / <code>3</code> 生命周期结束 / <code>4</code> 作废 / <code>5</code> 删除。其中只有 <code>0</code>、<code>1</code> 算在售，<strong>状态变为 2 / 3 / 4 / 5 即触发重检</strong>；0 与 1 之间互转不触发。</li>
+        <li>SKU 生命周期共 6 个值：<code>0</code> 开发中 / <code>1</code> 常规 / <code>2</code> 清库存 / <code>3</code> 生命周期结束 / <code>4</code> 作废 / <code>5</code> 删除。0 与 1 之间互转不触发。</li>
         <li>前两种会改变代表 SKU：重新判断，不沿用旧结果。</li>
         <li><strong>其余字段第一阶段都不监听</strong>：供应商编码、采购价、尺寸、重量、材质、功能、普通 SKU 属性变化都不重跑，也不标记。</li>
         <li><strong>换绑项目不触发调用</strong>：项目不是检测依据，换绑后既不重跑、也不标记，已有结论继续沿用。除新建 SPU 的首次检测外，只有上面 5 类字段变化才会发起调用。</li>
@@ -548,8 +570,6 @@
       <h3 id="trigger-3">（三）手动触发</h3>
       <ul>
         <li>开发可通过「立即检测 / 重新检测」主动发起，每次结果都记录。</li>
-        <li>同 SPU 10 分钟内只允许发起 1 次。</li>
-        <li>命中排除范围的不给检测按钮。</li>
       </ul>
 
       <h3 id="trigger-4">（四）不触发的情况</h3>
@@ -573,11 +593,8 @@
             <li>婴儿用品 &gt; 托儿所 &gt; 家居装饰 &gt; 地毯</li>
           </ol>
         </li>
-        <li><strong>路径只能完整匹配，不能用关键词</strong>：类目名里带「地毯」但不该排除的还有 12 条——地毯清洁剂（汽车 / 家用 / 工业各 1 条）、地毯除臭剂（2 条）、地毯清洁与除臭剂、地毯清洁机及配件（2 条）、商用地板地毯清洁用品、地毯保护剂、冲针和地毯冲（2 条）。按关键词筛会全部误伤。</li>
         <li><strong>虚拟产品 / 成套组合 / 物料产品</strong>：<code>product_type = 3</code> 且 <code>is_bundle = 0</code> 判虚拟产品，<code>is_bundle = 1</code> 判成套组合，产品类型为物料判物料产品。这三类分别是运营组合销售、整套售卖、不对外售卖，都不是开发按单款开的品，不参与检测。</li>
-        <li><strong>其余都不排除</strong>：一件多箱按普通产品检测；配件标记在 SKU 维度、SPU 上拿不到，且配件一般不在项目里做，不单独排除。</li>
         <li>页面显示「无需检测」，<strong>不提供检测按钮、没有弹窗</strong>，只在标签上悬浮提示命中的规则。</li>
-        <li><strong>默认要检测</strong>：只有命中上面几类才判无需检测。品类路径为空、品线字段缺失、<code>product_type</code> 取不到值，都按「要检测」处理。</li>
         <li>排除清单只有一份，存系统配置表，带生效时间和版本号。判定在系统侧、提交任务前完成，命中就不调 Skill，也不写检测记录——「无需检测」是查询时按规则算出来的，<strong>不落库</strong>。</li>
       </ul>
 
@@ -603,69 +620,52 @@
 
     <!-- ============ 八 数据字段 ============ -->
     <section class="panel" id="fields">
-      <h2>八、数据字段（建议）</h2>
-      <p class="section-lead">本节表结构与字段为<strong>建议稿</strong>，供研发参考，最终以研发设计为准。页面可以不展示，但建议都落库，否则统计、补扫、追溯都做不了。</p>
+      <h2>八、指标与数据字段</h2>
 
-      <h3 id="fields-1">（一）检测任务表</h3>
-      <p>每个 SPU 一条当前结果，覆盖更新；每次重检另写一条历史摘要。</p>
+      <h3 id="fields-1">（一）关注指标</h3>
+      <p>第一个看系统稳不稳，其余看结论有没有人用。耗时、降级率属于排查细节，交给研发监控看板，不进这里。</p>
+      <div class="table-wrap">
+        <table class="wide">
+          <thead><tr><th>指标</th><th>计算方式</th><th>观察口径</th></tr></thead>
+          <tbody>
+            <tr><td><strong>检测成功率</strong></td><td><code>task_status = 检测成功</code> 的 SPU 数 ÷ 有检测记录的 SPU 数</td><td>参考 ≥95%，低于这个数说明接口或 skill 不稳定，先修再用；它是下面所有指标的前提</td></tr>
+            <tr><td><strong>人工查看率</strong></td><td>打开过详情的 SPU 数 ÷ 有重复结论的 SPU 数</td><td>参考 ≥70%，观察检出重复后是否真的有人看；过低说明结论没被消费</td></tr>
+            <tr><td>手动触发占比</td><td><code>trigger_type = 手动</code> 的条数 ÷ 全部触发条数</td><td>参考 ≤30%，过高说明自动触发漏了，或开发不信任自动结论</td></tr>
+            <tr><td>手动首次占比</td><td>手动触发中 <code>from_status</code> 为空的条数 ÷ 手动触发条数</td><td>观察自动触发是否漏覆盖，人在补漏；过高需查触发规则</td></tr>
+            <tr><td>手动重检率</td><td>手动触发中 <code>from_status = 检测成功</code> 的条数 ÷ 自动触发条数</td><td>观察开发是否信任自动结论，结合重检间隔一起看</td></tr>
+            <tr><td>重复率</td><td><code>is_duplicate = 是</code> 的 SPU 数 ÷ 检测成功 SPU 数</td><td>按 SPU 创建时间分组，观察管控是否影响开品行为</td></tr>
+            <tr><td>重复率（品类）</td><td>同上，按品类路径拆分</td><td>定位重复集中在哪几类，决定推广范围与管控重点</td></tr>
+            <tr><td>重复率环比</td><td>上线后新建 SPU 重复率 ÷ 上线前同期同品类重复率</td><td>需存量补扫做基线，观察开品行为是否真的改变</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">手动触发按上一次结果分三种：<code>from_status</code> 为空是首次补漏，<code>= 检测成功</code> 是真重检，<code>= 检测失败</code> 是重试。第三种只反映稳定性，看上面的检测成功率即可，不单独计入这两个指标。</p>
+      <p class="fine">重检间隔不用算成指标：刚检完几分钟就重检，说明不信这次结果；隔一周才重检，说明是正常刷新。抽样看十几条就有感觉，比任何比率都直接。</p>
+
+      <h3 id="fields-2">（二）检测任务表</h3>
+      <p>每个 SPU 一条当前结果，覆盖更新。</p>
       <div class="table-wrap">
         <table class="wide">
           <thead><tr><th>字段</th><th>用途</th><th>说明</th></tr></thead>
           <tbody>
             <tr><td><code>spu_code</code></td><td>主键</td><td>结果跟着 SPU 走，不跟项目走</td></tr>
             <tr><td><code>project_id</code></td><td>关联</td><td><strong>可空</strong>，项目页只是 join 视图</td></tr>
-            <tr><td><code>task_status</code></td><td>检测状态</td><td>落库字段，页面「页面检测状态」取的就是它：检测中 / 检测成功 / 检测失败（未检测、无需检测不落库，查询时现算）</td></tr>
-            <tr><td><code>target_sku</code> / <code>target_title</code> / <code>target_category</code> / <code>target_image</code></td><td>目标快照</td><td>检测当时的代表 SKU 与资料；弹窗「目标产品」段直接读这里，不回查产品表</td></tr>
-            <tr><td><code>trigger_source</code></td><td>创建来源</td><td>创建时写死，绑项目不改</td></tr>
-            <tr><td><code>trigger_type</code></td><td>本次触发方式</td><td>自动首次 / 自动重检 / 手动首次 / 手动重检 / 存量补扫（与变更记录表同一套枚举）</td></tr>
-            <tr><td><code>same_count</code> / <code>style_count</code> / <code>suspected_count</code></td><td>三类计数</td><td>相同 / 同款 / 疑似。检测成功时 ≥ 0；检测中、检测失败时为 <strong>NULL</strong></td></tr>
-            <tr><td><code>is_duplicate</code></td><td>快捷标记</td><td>有无重复，供筛选与统计；不参与列表显示</td></tr>
+            <tr><td><code>task_status</code></td><td>检测状态</td><td>落库三值：<code>检测中</code> / <code>检测成功</code> / <code>检测失败</code>。skill 返回的 <code>status</code> 为「无产品信息」或「查询失败」时，落库统一记 <code>检测失败</code>，具体原因留在 <code>error_info</code>（未检测、无需检测不落库，查询时现算）</td></tr>
+            <tr><td><code>target_sku</code> / <code>target_title</code> / <code>target_category</code> / <code>target_image</code></td><td>目标快照</td><td>检测当时的代表 SKU 与资料；弹窗「目标产品」段直接读这里，不回查产品表。取不到给空字符串，<strong>不得编造</strong></td></tr>
+            <tr><td><code>trigger_type</code></td><td>本次触发方式</td><td>自动 / 手动 / 补扫（与变更记录表同一套枚举）。首次还是重检不存，按变更记录表里这个 SPU 的条数推导</td></tr>
+            <tr><td><code>same_count</code> / <code>style_count</code> / <code>suspected_count</code></td><td>三类计数</td><td>检测中、检测失败时写 <code>NULL</code>，<strong>不照抄 skill 返回的 0</strong>；页面只在 <code>task_status = 检测成功</code> 时才读它</td></tr>
+            <tr><td><code>is_duplicate</code></td><td>快捷标记</td><td>是 / 疑似 / 否，供筛选与统计；不参与列表显示。检测中、失败时写 <code>NULL</code>，同样只在成功时读</td></tr>
             <tr><td><code>candidate_count</code></td><td>可信度</td><td>参与判断的候选数</td></tr>
             <tr><td><code>non_duplicate_count</code> / <code>non_duplicate_spus</code></td><td>比对范围</td><td>回答「有没有跟 X 比过」</td></tr>
-            <tr><td><code>error_message</code></td><td>失败排查</td><td>只入库，页面不展示原值</td></tr>
-            <tr><td><code>detected_at</code></td><td>时效</td><td>判断这个结论还能不能信</td></tr>
+            <tr><td><code>error_info</code></td><td>异常记录</td><td>只记任务级异常，写法固定为「哪一步不可用，已如何降级」；<strong>有值不等于失败</strong>，成败只看 <code>task_status</code>。只入库，页面不展示原值</td></tr>
+            <tr><td><code>started_at</code></td><td>耗时起点</td><td>发起时间，算耗时 P90 要用；<code>detected_at</code> 是终态时间，两者相减即本次耗时</td></tr>
+            <tr><td><code>detected_at</code></td><td>时效</td><td>最近一次终态时间（成功或失败都更新），判断这个结论还能不能信</td></tr>
             <tr><td><code>skill_version</code> / <code>rule_version</code></td><td>追溯</td><td>出问题时能圈出「哪个版本跑的」</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="fine">表里只存<strong>真正跑过的检测</strong>：没有记录就是「未检测」，命中排除规则就是「无需检测」，两者都不建记录。结论词也不单独建字段，由三类计数现算，避免和计数打架。</p>
-
-      <h4>落库示例</h4>
-      <p>同一张表，六种页面状态由「有没有记录 + 记录内容」推导出来，表里不存页面状态词：</p>
-      <div class="table-wrap">
-        <table class="wide">
-          <thead><tr><th>spu_code</th><th>task_status</th><th>same</th><th>style</th><th>suspected</th><th>is_duplicate</th><th>error_message</th><th>页面显示</th></tr></thead>
-          <tbody>
-            <tr><td>PHO_0ZO8</td><td>检测成功</td><td>2</td><td>2</td><td>2</td><td>是</td><td>空</td><td>相同 2 · 同款 2 · 疑似 2 +「详情」</td></tr>
-            <tr><td>PHO_1A2B</td><td>检测成功</td><td>0</td><td>1</td><td>1</td><td>是</td><td>空</td><td>同款 1 · 疑似 1 +「详情」</td></tr>
-            <tr><td>PHO_3C4D</td><td>检测成功</td><td>0</td><td>0</td><td>1</td><td>疑似</td><td>空</td><td>疑似 1 +「详情」</td></tr>
-            <tr><td>PHO_5E6F</td><td>检测成功</td><td>0</td><td>0</td><td>0</td><td>否</td><td>空</td><td>未发现重复 +「重新检测」</td></tr>
-            <tr><td>PHO_7G8H</td><td>检测中</td><td>NULL</td><td>NULL</td><td>NULL</td><td>空</td><td>空</td><td>◌ 检测中</td></tr>
-            <tr><td>PHO_9I0J</td><td>检测失败</td><td>NULL</td><td>NULL</td><td>NULL</td><td>空</td><td>无产品信息</td><td>检测失败 +「重新检测」</td></tr>
-            <tr><td>PHO_A1B2</td><td colspan="6">无记录（未插入）</td><td>命中排除规则 → 横杠；未命中 → 未检测 +「立即检测」</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>页面状态按下表推导，全部在查询时算，不存字段：</p>
-      <div class="table-wrap">
-        <table class="wide">
-          <thead><tr><th>记录情况</th><th>页面状态</th></tr></thead>
-          <tbody>
-            <tr><td>无记录，且命中排除规则</td><td>无需检测（横杠，不提供按钮）</td></tr>
-            <tr><td>无记录，且未命中排除规则</td><td>未检测（给「立即检测」）</td></tr>
-            <tr><td>有记录，<code>task_status = 检测中</code></td><td>检测中</td></tr>
-            <tr><td>有记录，<code>task_status = 检测失败</code></td><td>检测失败（原因取 <code>error_message</code>）</td></tr>
-            <tr><td>有记录，<code>task_status = 检测成功</code>，三类计数全为 0</td><td>未发现重复</td></tr>
-            <tr><td>有记录，<code>task_status = 检测成功</code>，三类计数至少一个 &gt; 0</td><td>直接写构成，按 相同 → 同款 → 疑似 排，为 0 的不显示</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="note red">
-        <strong>三个必须守住的写法：</strong>① 检测中、检测失败的计数一律写 <code>NULL</code>，<strong>不能写 0</strong>——写 0 就和「未发现重复」（0/0/0）分不开了；② <code>is_duplicate</code> 在检测中、失败时留空字符串，<strong>不能写「否」</strong>——「否」的含义是「比过了、没重复」，失败是「没比成」；③ 未检测、无需检测<strong>不建记录</strong>，不要用 <code>task_status = '未检测'</code> 占位，否则「有没有记录」这个判据就失效了。
-      </div>
-
-      <h3 id="fields-2">（二）检测明细表</h3>
-      <p><code>duplicate_items</code> 拆行入库，一行一个比对对象，只留最近 3 次。</p>
+      <h3 id="fields-3">（三）检测明细表</h3>
+      <p><code>duplicate_items</code> 拆行入库。</p>
       <div class="table-wrap">
         <table class="wide">
           <thead><tr><th>字段</th><th>说明</th></tr></thead>
@@ -677,7 +677,7 @@
             <tr><td><code>recall_source</code></td><td>标题 / 图片 / 标题+图片</td></tr>
             <tr><td><code>title_judgement</code> / <code>image_judgement</code></td><td>两个主体的判断结论</td></tr>
             <tr><td><code>image_summary</code> / <code>image_analysis_source</code></td><td>读图依据与读图方式</td></tr>
-            <tr><td><code>reason</code> / <code>reason_brief</code></td><td>弹窗检测明细展示 <code>reason</code> 全文；<code>reason_brief</code> 只用于列表悬浮等窄位置</td></tr>
+            <tr><td><code>reason</code> / <code>reason_brief</code></td><td><code>reason</code> 是<strong>用 <code>\n</code> 分隔的多段文本</strong>（一段一个维度，段序固定），弹窗按 <code>\n</code> 拆开渲染，一段一行；<code>reason_brief</code> 是压缩成一句的版本，只用于列表悬浮等窄位置</td></tr>
             <tr><td><code>difference</code></td><td>同款的主要差异</td></tr>
             <tr><td><code>suggestion</code></td><td>建议删除 / 人工确认 / 人工复核</td></tr>
           </tbody>
@@ -687,30 +687,41 @@
         <strong>反向关联靠这张表就够了。</strong>A 三月创建时「未发现重复」，六月 B 创建检出「和 A 相同」——此时 B 知道自己重复了，A 的页面还是绿的。用 <code>similar_spu = A</code> 反查检测明细表，就能在 A 的弹窗里补一行「已被 B 检出为相同品」，两个时间都带上。不需要单独建表。
       </div>
 
-      <h3 id="fields-3">（三）变更记录表</h3>
-      <p>每次触发、每次状态变化写一条，只增不改，用于回溯「为什么这次重跑了」。</p>
+      <h3 id="fields-4">（四）变更记录表</h3>
+      <p><strong>一次检测写一条</strong>，只增不改，用于回溯「为什么这次重跑了」。状态变化时<strong>更新这一条的 <code>to_status</code></strong>，不追加新行——同一次检测若既写「触发」又写「状态变化」，就会变成两条，检测次数和手动重检率全部翻倍。</p>
       <div class="table-wrap">
         <table class="wide">
           <thead><tr><th>字段</th><th>说明</th></tr></thead>
           <tbody>
             <tr><td><code>spu_code</code></td><td>被检测的 SPU</td></tr>
             <tr><td><code>task_id</code></td><td>对应的检测任务</td></tr>
-            <tr><td><code>trigger_type</code></td><td>自动首次 / 自动重检 / 手动首次 / 手动重检 / 存量补扫</td></tr>
-            <tr><td><code>trigger_reason</code></td><td>触发原因，如「标题变更」「主图变更」「用户点击」</td></tr>
-            <tr><td><code>from_status</code> / <code>to_status</code></td><td>状态变化前后</td></tr>
+            <tr><td><code>trigger_type</code></td><td>自动 / 手动 / 补扫（与任务表同一套枚举）</td></tr>
+            <tr><td><code>trigger_reason</code></td><td>固定枚举，取值见「六（一）～（三）」，不允许自由填写：自动触发记 <code>新建SPU</code> / <code>代表SKU变更</code> / <code>标题主图变更</code> / <code>关联关系变更</code>，补扫记 <code>存量补扫</code>，手动记 <code>用户点击</code></td></tr>
+            <tr><td><code>from_status</code> / <code>to_status</code></td><td>状态变化前后；<code>from_status</code> 为空表示这次之前没有记录（即首次）</td></tr>
             <tr><td><code>operator</code></td><td>手动触发时记操作人，自动触发记 system</td></tr>
-            <tr><td><code>created_at</code></td><td>发生时间</td></tr>
+            <tr><td><code>change_source</code></td><td>操作来源：<code>开发</code> / <code>运营</code> / <code>PMC</code> / <code>系统</code>。自动触发、补扫记 <code>系统</code>，手动触发按操作人当时的角色记</td></tr>
+            <tr><td><code>created_at</code></td><td>发起时间</td></tr>
           </tbody>
         </table>
       </div>
+      <p class="fine">「首次还是重检」不存字段：这个 SPU 在表里只有 1 条就是首次，&gt; 1 就是重检。<code>trigger_type</code> 只留三个值，统计时不必再写一堆 <code>case</code>。</p>
 
-      <h3 id="fields-4">（四）系统侧校验</h3>
-      <ul>
-        <li>三类计数按 <code>duplicate_items</code> 的 <code>duplicate_type</code> 现数；<code>candidate_count</code> = 相同 + 同款 + 疑似 + 非重复。返回的计数与明细不一致时以明细为准，记备注，<strong>不判失败</strong>。</li>
-        <li><code>non_duplicate_count</code> = <code>non_duplicate_spus</code> 数组长度，同样以数组为准。</li>
-        <li>判断依据按维度拆行、最多四行。逐行检查：出现「供应商」「采购价」「尺寸」「重量」「材质」「功能」等词的维度，必须带对应的数值或具体描述；只有结论、没有事实的，标记该条结果可疑，页面加提示。</li>
-        <li>JSON 解析失败、字段缺失、状态值不在枚举内，一律判「检测失败」，不猜。</li>
-      </ul>
+      <h3 id="fields-5">（五）查看记录表</h3>
+      <p>每次打开重复品检测详情写一行，不做任何业务校验——取不到 <code>operator</code> 就写空，宁可记不全也不能漏记。用来算人工查看率。</p>
+      <div class="table-wrap">
+        <table class="wide">
+          <thead><tr><th>字段</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td>自增主键</td></tr>
+            <tr><td><code>spu_code</code></td><td>看的哪个品</td></tr>
+            <tr><td><code>operator</code></td><td>谁看的，<strong>存账号不存姓名</strong>（与变更记录表同一个字段）</td></tr>
+            <tr><td><code>role</code></td><td>打开时的角色快照：<code>开发</code> / <code>运营</code> / <code>PMC</code>，与变更记录表 <code>change_source</code> 同一套枚举（不含「系统」）。存快照是为了直接按角色统计，不用每次 join 用户表</td></tr>
+            <tr><td><code>opened_at</code></td><td>打开时间</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">次数不单独存字段：一行就是一次，<code>count(*)</code> 就是次数。去重放在查询时做——同一个人同一天看同一个 SPU 只算一次，写入端不做任何判断，避免并发算错。如果公司已有统一埋点平台，直接上报一个自定义事件即可，不用单独建表。</p>
+      <p class="fine">有了 <code>role</code>，人工查看率可以按角色拆开看：开发看得多说明结论进了开品流程，运营看得多说明在拿它做合并与备货判断。转岗的人历史记录会按当时的角色留在两段里，统计当前角色时按 <code>operator</code> 关联用户表即可。</p>
     </section>
 
     <!-- ============ 九 后续 ============ -->
@@ -733,52 +744,7 @@
         <li>两类卡点待检出准确率稳定、误报可控后再评估，不在本期排期。</li>
       </ul>
 
-      <h3 id="next-3">（三）上线后关注指标</h3>
-      <p>按四层看：业务效果证明有没有用，判断质量决定能不能进流程，链路健康决定能不能用，使用情况解释前两层为什么变。</p>
-      <div class="table-wrap">
-        <table class="wide">
-          <thead><tr><th>层级</th><th>指标</th><th>看什么</th><th>异常意味着</th></tr></thead>
-          <tbody>
-            <tr><td rowspan="3">业务效果</td><td>新建 SPU 重复率环比</td><td>上线后新建 vs 上线前新建，同品类对比</td><td>没降 = 功能没影响开品行为，只是多了个提示</td></tr>
-            <tr><td>处理动作率</td><td>检出重复后实际合并 / 删除的 ÷ 检出的</td><td>低到个位数 = 结论没落地，需要加强提示或推进卡点</td></tr>
-            <tr><td>重复率 × 品类</td><td>按品类路径拆重复率，看集中在哪几类</td><td>定位管控重点与推广范围</td></tr>
-            <tr><td rowspan="4">判断质量</td><td>推翻率</td><td>开发反馈「不是重复」的 ÷ 已反馈的</td><td>高 = 误报，暂不能进评分与流程卡点</td></tr>
-            <tr><td>漏召抽样率</td><td>每周人工抽 30～50 条「未发现重复」复核</td><td>抽出的真重复多 = 漏报，功能失去意义</td></tr>
-            <tr><td>疑似占比</td><td>疑似 ÷ 有结论的</td><td>超过三成 = 判定能力不足，把决策全推给人</td></tr>
-            <tr><td>空结果构成</td><td>零候选 / 全过滤 / 真无重复 各占比</td><td>零候选多 = 召回过严；全过滤多 = 过滤规则太狠</td></tr>
-            <tr><td rowspan="3">链路健康</td><td>检测成功率</td><td>检测成功 ÷ 总任务</td><td>链路不稳，先查失败原因分布</td></tr>
-            <tr><td>检测耗时 P90</td><td>从发起到出结果</td><td>超过 60 秒基本没人愿意等</td></tr>
-            <tr><td>自动触发率</td><td>实际自动检测 ÷ 应自动检测</td><td>低于预期 = 漏触发，查异步任务</td></tr>
-            <tr><td rowspan="2">使用情况</td><td>手动重检率</td><td>手动 ÷ 自动</td><td>高 = 开发不信结论，或变更后结论明显过期</td></tr>
-            <tr><td>覆盖率</td><td>已检测 ÷（应检测 − 无需检测）</td><td>分母不能用全库，否则永远个位数</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="note teal">
-        <strong>成功率不等于准确率。</strong>检测成功率只说明接口通了，跟判得准不准无关，两个必须分开看。准确率没有标准答案可对，只能靠抽样：每周抽 30～50 条复核，半小时的成本，比任何看板都直接。
-      </div>
-
-      <h4>重复率怎么算</h4>
-      <p>公式：<strong>有重复结论的 SPU 数 ÷ 检测成功的 SPU 数</strong>。五个口径必须定死，否则算出来的数不可比：</p>
-      <div class="table-wrap">
-        <table class="wide">
-          <thead><tr><th>项</th><th>口径</th><th>不定死会怎样</th></tr></thead>
-          <tbody>
-            <tr><td>计数单位</td><td>按 SPU 去重，一个 SPU 算一次</td><td>按明细条数算，一个 SPU 挂 5 个候选就放大 5 倍</td></tr>
-            <tr><td>分子</td><td>相同 &gt; 0 或 同款 &gt; 0，即 <code>is_duplicate = 是</code></td><td>把疑似算进去，重复率虚高</td></tr>
-            <tr><td>分母</td><td>只算「检测成功」</td><td>掺进未检测、无需检测、失败，分母稀释、重复率偏低</td></tr>
-            <tr><td>时间归属</td><td>按 <strong>SPU 创建时间</strong>分组，不按检测时间</td><td>3 月老品 11 月重检会算进 11 月，环比全乱</td></tr>
-            <tr><td>多次检测</td><td>取当前最新结论</td><td>用历史表算必须取最新一条，否则重复计数</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>相同与同款分开看，因为处理动作不同：相同品重复率 = 相同 &gt; 0 的 SPU ÷ 检测成功 SPU；同款重复率 = 相同 = 0 且同款 &gt; 0 的 SPU ÷ 检测成功 SPU，两者相加即总重复率。同款必须排除已算过相同的 SPU，否则同时命中两类的品会被算两次。</p>
-      <div class="note">
-        <strong>环比基线只能来自存量补扫。</strong>上线前的新建 SPU 从没检测过，没有重复率可算，直接「上线后 vs 上线前」比不出来。基线期取 2026-09-01 至上线日创建、由存量补扫算出重复率的 SPU；观察期取上线后创建的 SPU；两者按同品类、同长度窗口对比。例：观察期 1000 个检测成功、180 个有重复 = 18.0%，基线期 900 个检测成功、200 个有重复 = 22.2%，降 4.2 个百分点才算有效。
-      </div>
-      <p class="fine">推翻率需要开发回填真实处理结果才能算，一期先不做统计，待反馈机制跑起来后再补。观察节奏：2 周看成功率与耗时；1 个月看重复率、品类分布、疑似占比与空结果构成，再决定推广范围。</p>
-
-      <h3 id="next-4">（四）一期预留</h3>
+      <h3 id="next-3">（三）一期预留</h3>
       <p>「结果反馈」三选一（确认重复 / 不是重复 / 不确定）。一期只展示不卡点，如果连反馈都没有，上线后就没有任何标准答案，只能统计调用量，回答不了「准不准」。</p>
     </section>
 
