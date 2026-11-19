@@ -3,12 +3,26 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>项目详情 - 重复品检测</title>
+<title>星商品牌中心 · 交互原型</title>
 <link rel="stylesheet" href="assets/css/base.css" />
+<link rel="stylesheet" href="assets/css/shell.css" />
 <link rel="stylesheet" href="assets/css/product-detail.css" />
 <link rel="stylesheet" href="assets/css/duplicate-detection.css" />
+<link rel="stylesheet" href="assets/css/cross-region.css" />
 </head>
 <body>
+<header class="workspace-topbar"><div class="workspace-logo">STAR<span>MERX</span></div><nav>▣ 销售中心　　▣ 开发中心　　▤ 订单中心　　▧ 店铺中心　　🌐 AI　　◉ 更多⌄</nav><div class="workspace-slogan">星商品牌中心</div></header>
+<aside class="workspace-sidebar" aria-label="主导航">
+  <div class="workspace-side-title">星商品牌中心</div>
+  <div class="workspace-side-heading">▣　立项管理</div>
+  <button class="workspace-side-link" data-view="project" onclick="goProject()">立项详情 · 重复品检测</button>
+  <div class="workspace-side-heading">▣　品牌管理</div>
+  <button class="workspace-side-link" data-view="registration" onclick="showRegistrationPage()">品牌注册</button>
+  <button class="workspace-side-link" data-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button>
+</aside>
+<main class="workspace-main">
+<div class="workspace-crumb" id="workspaceCrumb">☰　立项管理　/　详情</div>
+<div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="project" onclick="goProject()">立项详情</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button></div>
 <div class="app" id="projectView">
   <div class="tabline"><span class="tab active">详情 ×</span></div>
   <section class="project-card">
@@ -41,12 +55,12 @@
     </table>
   </section>
 
-  <div class="stage-label"><div class="phase-head"><span class="phase-number">2</span><b>立项阶段</b><span>•</span><span>已完成</span><span>累计耗时123天</span></div><button class="btn-small relation-toggle" id="relationToggle" onclick="toggleRelationColumns()">显示跨区域关联列</button></div>
+  <div class="stage-label"><div class="phase-head"><span class="phase-number">2</span><b>立项阶段</b><span>•</span><span>已完成</span><span>累计耗时123天</span></div></div>
   <section class="table-card">
 <div class="table-scroll">
-      <table class="spu-table hide-relation">
-        <colgroup><col class="col-action"><col class="col-image"><col class="col-spu"><col class="col-title"><col class="col-state"><col class="col-detection"><col class="col-relation"><col class="col-op"><col class="col-score"><col class="col-purchase"><col class="col-price"><col class="col-profit"><col class="col-profit"><col class="col-profit"><col class="col-biz-owner"><col class="col-biz-owner"><col class="col-biz-count"><col class="col-biz-bom"><col class="col-biz-qc"><col class="col-biz-manual"><col class="col-biz-quote"><col class="col-biz-time"><col class="col-biz-time"><col class="col-biz-dev"><col class="col-biz-dev"></colgroup>
-        <thead><tr><th>操作</th><th>主图</th><th>SPU</th><th>标题</th><th>商品状态</th><th>重复品检测</th><th>跨区域关联情况</th><th>关联操作</th><th>信息质量评分</th><th>采购价（不含税 ￥）</th><th>预估售价（$）</th><th>公司利润测算</th><th>备货人利润测算</th><th>分销人利润测算</th><th>SKU立项运营</th><th>SPU立项运营</th><th>SKU数量</th><th>BOM单</th><th>关联样品质检</th><th>说明书</th><th>商品报价单</th><th>创建时间</th><th>关联项目时间</th><th>创建开发人</th><th>当前开发人</th></tr></thead>
+      <table class="spu-table">
+        <colgroup><col class="col-action"><col class="col-image"><col class="col-spu"><col class="col-title"><col class="col-state"><col class="col-detection"><col class="col-score"><col class="col-purchase"><col class="col-price"><col class="col-profit"><col class="col-profit"><col class="col-profit"><col class="col-biz-owner"><col class="col-biz-owner"><col class="col-biz-count"><col class="col-biz-bom"><col class="col-biz-qc"><col class="col-biz-manual"><col class="col-biz-quote"><col class="col-biz-time"><col class="col-biz-time"><col class="col-biz-dev"><col class="col-biz-dev"></colgroup>
+        <thead><tr><th>操作</th><th>主图</th><th>SPU</th><th>标题</th><th>商品状态</th><th>重复品检测</th><th>信息质量评分</th><th>采购价（不含税 ￥）</th><th>预估售价（$）</th><th>公司利润测算</th><th>备货人利润测算</th><th>分销人利润测算</th><th>SKU立项运营</th><th>SPU立项运营</th><th>SKU数量</th><th>BOM单</th><th>关联样品质检</th><th>说明书</th><th>商品报价单</th><th>创建时间</th><th>关联项目时间</th><th>创建开发人</th><th>当前开发人</th></tr></thead>
         <tbody id="spuTbody"></tbody>
       </table>
     </div>
@@ -57,16 +71,12 @@
 
 
 <div class="app" id="productView" style="display:none">
-  <div class="global-crumb"><span>☰</span><span class="crumb-link" onclick="goProject()">首页</span><span>/</span><span class="crumb-link" onclick="goProject()">项目详情</span><span>/</span><span>产品详情</span><div class="right"><button class="btn-primary btn-small" onclick="toast('模拟操作：利润计算器')">▣ 利润计算器</button><button class="btn-small" onclick="toast('模拟操作：下载列表')">下载列表</button><button class="btn-small" onclick="goProject()">返回项目</button></div></div>
+  <div class="global-crumb"><span>☰</span><span class="crumb-link" onclick="goProject()">首页</span><span>/</span><span class="crumb-link" onclick="goProject()">项目详情</span><span>/</span><span>产品详情</span></div>
   <div class="product-app-tabs"><span class="tab" onclick="goProject()">项目详情 ×</span><span class="tab active">产品详情 ×</span></div>
   <section class="product-topcard">
     <div class="product-breadcrumb"><span class="crumb" onclick="goProject()">QD015</span><span>›</span><span class="crumb" onclick="goProject()">B20260530DEQK</span><span>›</span><span id="productCrumbSpu">PHK_3ES4</span><span>›</span><span id="productCrumbSku">PHK_3ES4QX5Q</span></div>
     <div class="product-quality"><span class="quality-circle">100</span><span>信息质量<br><b>资料较完整</b></span></div>
-    <div class="product-actions"><button class="btn-primary" onclick="toast('模拟操作：编辑商品')">编辑</button><button class="btn-primary" onclick="toast('模拟操作：生命周期日期')">生命周期日期</button><button class="btn-primary" onclick="toast('模拟操作：运营编辑')">运营编辑</button><button onclick="toast('模拟操作：更多数据')">更多数据</button><button onclick="toast('模拟操作：说明')">说明</button><button class="btn-primary" onclick="toast('模拟操作：翻译')">翻译</button><button class="btn-primary" onclick="toast('模拟操作：添加配件')">添加配件</button></div>
-  </section>
-  <section class="dup-product-strip" aria-label="SPU重复品检测信息">
-    <div class="dup-product-strip-info"><strong>重复品检测</strong><span id="productDupState" class="badge badge-info">加载中</span><span class="small-note">按 SPU 检测，结果仅供开发参考</span></div>
-    <div class="dup-product-strip-actions"><button class="btn-small" onclick="openDuplicateDetection(activeProductSpu)">查看详情</button><button id="productDupAction" class="btn-primary btn-small" onclick="requestManualDetection(activeProductSpu)">重新检测</button></div>
+    <div class="product-actions"><button class="btn-primary" onclick="toast('模拟操作：编辑商品')">编辑</button><button class="btn-primary" onclick="toast('模拟操作：生命周期日期')">生命周期日期</button><button class="btn-primary" onclick="toast('模拟操作：运营编辑')">运营编辑</button><button onclick="toast('模拟操作：更多数据')">更多数据</button><button onclick="toast('模拟操作：说明')">说明</button><button class="btn-primary" onclick="toast('模拟操作：翻译')">翻译</button><button class="btn-primary" onclick="toast('模拟操作：添加配件')">添加配件</button><button class="btn-primary" onclick="openProductRelationManager()">关联不同国家商品</button></div>
   </section>
   <section class="product-overview">
     <div class="product-sku-head"><strong id="productSkuTitle">SKU:PHK_3ES4QX5Q</strong><span style="color:#909399">⟳</span><span id="productTitleMini"></span><span class="product-tag">一件一箱</span><span class="product-tag">公司级产品</span><span class="product-tag">GARVEE包装</span><span class="product-tag">GARVEE丝印</span><span class="badge badge-primary">新品</span><span class="subtext" style="margin-left:auto">查看更多信息</span></div>
@@ -75,22 +85,24 @@
       <div class="info-panel"><h4>尺寸信息 <span style="color:#168e86;font-weight:400">图册</span></h4><div class="info-line"><span class="label">装箱方式：</span>一件一箱</div><div class="info-line"><span class="label">尺寸：</span>39.6*46*86.5 cm</div><div class="info-line"><span class="label">单箱重量：</span>33 kg / 72.75 lb</div><div class="info-line"><span class="label">展开尺寸：</span>35.8*41.9*68.8 cm</div><hr style="border:0;border-top:1px solid #e5e7eb;margin:8px 0"><div class="info-line"><span class="label">外箱：</span>39.6*46*86.5 cm</div><div class="info-line"><span class="label">星商大件属性：</span>大件</div><div class="info-line"><span class="label">Amazon大件属性：</span>超大件 / 重型大件（美国） <span class="link">详情</span></div></div>
       <div class="info-panel"><h4>基础信息</h4><div class="info-line"><span class="label">品线：</span>电器 &gt; 空调</div><div class="info-line"><span class="label">品类：</span>家居、厨具、家装制热、制冷设备…</div><div class="info-line"><span class="label">项目编号：</span><span class="link" onclick="goProject()">B20260530DEQK</span> B级精品 QD015项目组</div><div class="info-line"><span class="label">当前开发：</span>孔曼娜</div><div class="info-line"><span class="label">SKU立项运营：</span>李媛萌</div><div class="info-line"><span class="label">产品标签：</span><span class="badge badge-primary">公司级产品</span> <span class="badge badge-primary">+2</span></div><div class="info-line"><span class="label">侵权标签：</span>无</div><div class="info-line"><span class="label">是否可单独销售：</span>是</div><div class="info-line"><span class="label">产品规格书：</span><span class="link">下载</span></div></div>
       <div class="info-panel"><h4>采购信息及价格</h4><div class="info-line"><span class="label">采购价（不含税）：</span><b id="productPurchasePrice">1360.7965</b> ¥ / 444台起订</div><div class="info-line"><span class="label">星商成本价：</span>无</div><div class="info-line"><span class="label">星商分销价：</span>无　⌄</div><div class="info-line"><span class="label">供应状态：</span><span class="country-pill">正常</span></div><div class="info-line"><span class="label">采购状态：</span>可采购</div><div class="info-line"><span class="label">产品类型：</span>星商产品</div><div class="info-line"><span class="label">产品状态：</span><span class="link">开发中</span></div><div class="info-line"><span class="label">规格可售：</span><div class="country-pills" id="specSalePills"></div></div><div class="info-line"><span class="label">综合可售：</span><div class="country-pills" id="totalSalePills"></div></div><div class="info-line"><span class="label">SKU创建时间：</span>2026/07/17 21:33:51</div></div>
-      <div class="info-panel"><h4>产品属性信息</h4><div class="info-line"><span class="label">SKU属性：</span><span id="productAttrSummary">color：White region：British standard</span></div><div class="info-line"><span class="label">面料成分/材质：</span>ABS</div><div class="info-line"><span class="label">季节：</span>无</div><div class="info-line"><span class="label">用电属性：</span>是　<span class="link">查看更多</span></div><div class="info-line"><span class="label">特殊品属性：</span>不带电池、电机、不带磁铁、非危险品</div><div class="info-line"><span class="label">异形：</span>否</div><div class="info-line"><span class="label">开票单位：</span>台</div><div class="info-line"><span class="label">申报名：</span>移动空调 / PORTABLE AIR CONDITIONER</div><div class="info-line"><span class="label">海关编码：</span>8415821000</div></div>
+      <div class="info-panel"><h4>产品属性信息</h4><div class="info-line"><span class="label">SKU属性：</span><span id="productAttrSummary">颜色：白色　区域：英规</span></div><div class="info-line"><span class="label">面料成分/材质：</span>ABS</div><div class="info-line"><span class="label">季节：</span>无</div><div class="info-line"><span class="label">用电属性：</span>是　<span class="link">查看更多</span></div><div class="info-line"><span class="label">特殊品属性：</span>不带电池、电机、不带磁铁、非危险品</div><div class="info-line"><span class="label">异形：</span>否</div><div class="info-line"><span class="label">开票单位：</span>台</div><div class="info-line"><span class="label">申报名：</span>移动空调 / PORTABLE AIR CONDITIONER</div><div class="info-line"><span class="label">海关编码：</span>8415821000</div></div>
     </div>
   </section>
   <section class="variant-strip" id="productVariantStrip"><button class="variant-arrow" onclick="toast('示意：向左切换SKU')">‹</button><div class="empty">加载 SKU…</div><button class="variant-arrow" onclick="toast('示意：向右切换SKU')">›</button></section>
   <section class="country-module" id="countryModule">
-    <div class="country-module-head"><div class="country-module-tabs"><span class="country-tab-switch active" id="countryTabCountry" onclick="switchRelationTab('country')">不同国家产品</span><span class="country-tab-switch" id="countryTabSimilar" onclick="switchRelationTab('similar')">相似品</span></div><span class="group-badge" id="countryGroupBadge">区域版本组 G-001</span><span class="subtext" id="countryModuleSummary" style="display:none"></span><span style="margin-left:auto"></span><button class="btn-primary btn-small" id="countryManageBtn" onclick="openSkuRelationManager()">管理关联</button></div>
+    <div class="country-module-head"><div class="country-module-tabs"><span class="country-tab-switch active" id="countryTabCountry" onclick="switchRelationTab('country')">不同国家产品</span><span class="country-tab-switch" id="countryTabSimilar" onclick="switchRelationTab('similar')">相似品</span></div></div>
     <div class="country-module-body" id="countryModuleBody"></div>
   </section>
   <section class="spu-subcard">
-    <div class="spu-detail-banner"><strong>SPU:<span id="detailSpuId">PHK_3ES4</span></strong><span id="detailSpuTitle" style="color:#168e86"></span><span class="badge badge-success">产品审核通过</span><button style="margin-left:auto" onclick="goProject()">返回项目</button></div>
+    <div class="spu-detail-banner"><strong>SPU:<span id="detailSpuId">PHK_3ES4</span></strong><span id="detailSpuTitle" style="color:#168e86"></span><span class="badge badge-success">产品审核通过</span></div>
     <div class="spu-detail-tabs"><span>采购信息</span><span>产品规格</span><span class="active">销售信息</span><span>产品描述</span><span>产品知识库</span><span>AI策划案</span><span>竞品信息</span><span>库存及成本</span><span>关联Listing</span><span>侵权禁售</span></div>
     <div class="product-sales-mock"><div class="sales-head"><span class="sales-pill active">◇ 开发填写　已填</span><span class="sales-pill">♙ 运营填写</span></div><div class="country-pills" id="bottomCountryPills"></div><p class="small-note" style="margin-top:12px">页面结构为示意；本次重点展示从项目 SPU 列表跳转后，同一产品详情页中承载跨区域 SKU 关联信息。</p></div>
   </section>
-  <div style="text-align:right;padding:4px 0 12px"><button class="btn-primary" onclick="goProject()">← 返回项目详情</button></div>
 </div>
 
+<div id="registrationView" class="workspace-standin" style="display:none"><h2>品牌注册</h2><p>品牌矩阵入口位于左侧“品牌注册”下方。</p><button class="btn-primary" onclick="showBrandMatrixPage()">进入品牌矩阵</button></div>
+<div id="brandMatrixView" style="display:none"><iframe class="brand-matrix-frame" src="pages/brand-matrix.html" title="品牌矩阵"></iframe></div>
+</main>
 <div class="overlay" id="overlay" onclick="overlayClose(event)"><div class="modal wide" id="modal"><div class="modal-header"><div class="modal-title" id="modalTitle"><span id="modalTitleText">跨区域产品关联</span><span class="modal-header-extra" id="modalHeaderExtra" style="display:none"></span></div><button class="modal-close" onclick="closeModal()">×</button></div><div class="modal-body" id="modalBody"></div><div class="modal-footer" id="modalFooter"><button onclick="closeModal()">关闭</button></div></div></div>
 <div class="toast" id="toastBox"></div>
 

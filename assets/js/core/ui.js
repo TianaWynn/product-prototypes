@@ -18,7 +18,7 @@ function showModal(title,body,footer='',wide=true,headerExtra=''){
  document.getElementById('modalFooter').innerHTML=footer||'<button onclick="closeModal()">关闭</button>';
  document.getElementById('modal').classList.toggle('wide',wide);
  // 每次开弹窗先清掉上一个弹窗特有的尺寸类，避免影响其他弹窗。
- document.getElementById('modal').classList.remove('modal-dup');
+ document.getElementById('modal').classList.remove('modal-dup','modal-relation');
  document.getElementById('overlay').classList.add('show');
 }
 function closeModal(){document.getElementById('overlay').classList.remove('show')}

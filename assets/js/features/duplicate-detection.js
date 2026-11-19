@@ -612,16 +612,13 @@ renderTable=function(){
    <td><div class="title-text" title="${escapeHtml(x.title)}">${escapeHtml(x.title)}</div><div class="small-note" style="text-align:left;margin-top:3px">适用范围：${escapeHtml(x.region)}</div></td>
    <td><span class="pass">产品审核通过</span></td>
    <td>${duplicateDetectionCell(x)}</td>
-   <td><div class="state-cell"><span class="badge ${badgeClass(x.status)}">${statusText(x.status)}</span>${x.group?`<span class="small-note">${Math.max(0,(groupInfo[x.group]?.members||[]).length-1)} 个关联版本 · ${x.group}</span>`:x.status==='candidate'?`<span class="small-note">${x.candidates.length} 条待确认建议</span>`:'<span class="small-note">—</span>'}</div></td>
-   <td><div class="op-stack">${rowOperation(x)}</div></td>
    <td><span class="score">◎ ${x.score}</span></td><td>${x.purchase}</td><td class="price-cell">${x.prices}</td><td class="profit">${profitCell(x.profit,0)}</td><td class="profit">${profitCell(x.profit,1)}</td><td class="profit">${profitCell(x.profit,2)}</td>
    ${spuBizCells(x)}
-  </tr>`).join(''):'<tr><td colspan="25"><div class="empty">没有找到符合条件的 SPU</div></td></tr>';
+  </tr>`).join(''):'<tr><td colspan="23"><div class="empty">没有找到符合条件的 SPU</div></td></tr>';
  document.getElementById('prevPage').disabled=currentPage<=1;
  document.getElementById('nextPage').disabled=currentPage>=pages;
  document.getElementById('currentPageBtn').textContent=currentPage+' / '+pages;
  renderStats(chosen.length);
-   if(activeProductSpu)syncProductDetection(activeProductSpu);
   }finally{
    spuData.splice(0,spuData.length,...currentRows);
   }
@@ -922,41 +919,6 @@ function openDuplicateCandidate(spu){
  else toast('该 SPU 不在当前项目模拟列表中：'+spu);
 }
 
-/* ---- 产品详情页检测条 ---- */
-syncProductDetection=function(id){
-  const state=detectionState(id);
-  const badge=document.getElementById('productDupState');
-  const action=document.getElementById('productDupAction');
-  if(!badge||!action)return;
-  const meta=detectionStatusMeta(state);
-  if(state==='running') badge.innerHTML='<span class="dup-spinner" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"></span>检测中';
-  else badge.textContent=meta[0];
-  badge.className='badge '+meta[1];
-  if(state==='not-applicable'){
-    action.hidden=true;
-    const info=badge.closest('.dup-product-strip-info');
-    if(info){
-      let note=info.querySelector('.dup-not-applicable-note');
-      if(!note){note=document.createElement('span');note.className='small-note dup-not-applicable-note';note.textContent='该商品命中排除规则';info.appendChild(note);}
-    }
-  }else{
-    action.hidden=false;
-    action.textContent=state==='not-checked'?'立即检测':'重新检测';
-    action.disabled=state==='running';
-    action.title=state==='running'?'当前 SPU 有检测任务进行中':'';
-  }
-  // 命中排除规则的商品：隐藏「查看详情」，并在状态徽标上悬浮展示未触发原因。
-  const strip=document.querySelector('.dup-product-strip');
-  if(!strip)return;
-  const excluded=state==='not-applicable';
-  const detailButton=strip.querySelector('.dup-product-strip-actions button:first-child');
-  if(detailButton) detailButton.hidden=excluded;
-  if(excluded) badge.title=excludedTooltip(id);
-  else badge.removeAttribute('title');
-};
-const baseRenderProductDetail=renderProductDetail;
-renderProductDetail=function(id){baseRenderProductDetail(id);syncProductDetection(id)};
-
 /* ---- 候选字段补齐 ---- */
   function addBriefFields(rows){
     rows.forEach(x=>{
@@ -1020,4 +982,3 @@ Object.entries(duplicateDetectionData).forEach(([spu,d])=>applyDetailedReasons(s
 
 /* ========================= 四、初始化（加载完成时执行一次） ========================= */
 renderTable();
-if(activeProductSpu) syncProductDetection(activeProductSpu);

@@ -1,0 +1,12 @@
+.workspace-topbar{height:40px;background:#27394c;color:#fff;display:flex;align-items:center;position:sticky;top:0;z-index:20;padding:0 22px 0 0;gap:32px;font-size:13px}
+.workspace-logo{width:218px;flex:none;background:#1d303b;height:40px;display:flex;align-items:center;padding-left:24px;font-size:21px;letter-spacing:1px;font-weight:700;color:#ec7900}.workspace-logo span{color:#37b8ac}
+.workspace-topbar nav{white-space:nowrap;font-weight:600}.workspace-slogan{margin-left:auto;font-size:12px;white-space:nowrap}
+.workspace-sidebar{position:fixed;top:40px;bottom:0;left:0;width:218px;background:#1d303b;color:#aabec9;z-index:19;overflow:auto}
+.workspace-side-title{height:99px;display:flex;align-items:flex-start;justify-content:center;padding-top:40px;color:#fff;font-size:17px;font-weight:700;letter-spacing:1px}
+.workspace-side-heading{padding:18px 16px;background:#203541;color:#c8d9e3;font-weight:600;margin-top:5px}
+.workspace-side-link{display:block;width:100%;border:0;border-radius:0;text-align:left;background:#15252f;color:#b8c9d3;padding:16px 12px 16px 40px;font-size:13px}.workspace-side-link:hover{background:#223d48;color:#fff}.workspace-side-link.active{background:#32b7ac;color:#fff;font-weight:600}
+.workspace-main{margin-left:218px;min-width:0;background:#fff}.workspace-crumb{height:52px;display:flex;align-items:center;padding:0 14px;background:#fff;border-bottom:1px solid #e8eaec;color:#7a8897}
+.workspace-tabs{height:43px;display:flex;align-items:center;gap:6px;padding:0 14px;background:#fff;border-bottom:1px solid #e8eaec}.workspace-tabs button{height:29px;padding:0 13px;border:1px solid #dce4eb;border-radius:3px;background:#fff;color:#6e7b8b;font-size:12px}.workspace-tabs button.active{background:#32b7ac;border-color:#32b7ac;color:#fff}
+.workspace-standin{margin:12px;background:#fff;border-radius:7px;padding:24px}.workspace-standin h2{font-size:17px;margin:0 0 12px;color:#303133}.workspace-standin p{color:#909399;margin-bottom:20px}
+.brand-matrix-frame{display:block;width:100%;height:calc(100vh - 135px);min-height:700px;border:0;background:#fff}
+@media(max-width:850px){.workspace-topbar nav,.workspace-slogan{display:none}.workspace-sidebar{width:165px}.workspace-logo{width:165px;font-size:16px}.workspace-main{margin-left:165px}.workspace-side-link{padding-left:20px}}

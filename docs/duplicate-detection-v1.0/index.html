@@ -252,6 +252,92 @@
       <p class="fine">多目标时先出汇总表（<code># / 目标SPU / 目标SKU / 状态 / 相同 / 同款 / 疑似 / 结论</code> 固定 8 列），有重复或异常的目标再展开明细，无重复的只在汇总表出现。</p>
 
       <h4>结构化 JSON（系统场景）</h4>
+      <p><strong>结构化输出定义</strong></p>
+      <details class="codebox">
+        <summary>展开查看 SKILL 中的结构化输出定义</summary>
+        <pre><code>当调用方要求返回 JSON / JsonSchema / 结构化结果时，本技能不得输出自然语言检测报告，必须将检测结果整理为结构化 JSON。
+
+结构化输出优先级高于默认报告模板。
+
+顶层结构统一为 JSON 数组：无论单个还是多个目标，均返回数组，数组元素为下述字段构成的对象，顺序与输入顺序一致。单个目标返回长度为 1 的数组。
+
+结构化输出字段包括：
+
+- target_sku：目标SKU
+- target_spu：目标SPU
+- target_title：目标SKU标题
+- target_category：目标品类路径
+- target_image：目标主图
+- status：处理状态，取值为“已完成 / 无产品信息 / 查询失败”
+  - “无产品信息”仅指输入了 SKU/SPU 编码、按 SPU 与 SKU 两种方式各查询一次，返回体均为明确的“不存在”类业务结论（如 `{"code":500,"message":"sku不存在","data":null}`）的情形；只查询一种方式即判定无产品信息属于错误。仅输入标题或图片时，status 记为“已完成”。
+- is_duplicate：是否存在重复开品，取值为“是 / 疑似 / 否 / 空字符串”
+- same_product_count：相同产品数量
+- same_style_count：同款产品数量
+- suspected_count：疑似重复数量
+- non_duplicate_count：非重复候选数量
+- non_duplicate_spus：非重复候选的 SPU 编码数组，按 SPU 去重；只记编码，不记 SKU、标题、主图
+- candidate_count：参与最终判断的候选数量
+- summary：整体判断摘要，一句话说明本次检测的整体情况，不超过 150 字。需包含：目标 SPU 与代表 SKU、结论（存在重复开品 / 疑似存在重复 / 未发现重复产品）、各类重复的数量及该类的共同特征、非重复候选数；若有候选被规则过滤，末尾补充被过滤的数量与原因。只写整体情况，不逐个列举 SPU 编码，不使用“建议”“可能”等词
+  - 示例：`PHO_0ZO8（代表SKU PHO_0ZO8P23T，4抽三角纹面板 MDF+PB+铁 斗柜 白色）存在重复开品：5个同款产品（同系列三角纹面板斗柜的不同抽数/颜色/包装规格）、3个疑似重复（面板纹理或柜体形态不同的抽屉柜），13个候选判为非重复；召回后另有4个候选因SKU生命周期不在0/1状态被过滤。`
+- duplicate_items：重复明细数组
+- error_info：异常与降级说明，取值见「异常处理」；无异常时为空字符串
+
+duplicate_items 只包含以下三类明细：
+
+- 相同产品
+- 同款产品
+- 疑似重复
+
+不得将“非重复”写入 duplicate_items。
+
+duplicate_items 中每个对象包含：
+
+- duplicate_type：重复类型，取值为“相同产品 / 同款产品 / 疑似重复”
+- similar_spu：相似SPU
+- similar_sku：相似SKU
+- similar_title：相似产品标题
+- similar_category：相似品类
+- similar_image：相似主图
+- recall_source：召回来源，标题 / 图片 / 标题+图片
+- title_judgement：标题主体一致 / 标题主体不一致 / 标题主体无法比较
+- image_judgement：外形主体一致 / 外形主体不一致 / 外形主体无法确认
+- image_summary：实际读取目标图与候选图后的主体结构比较依据；无法读取时注明原因，不得臆造图片内容
+- image_analysis_source：外形判断实际使用的读图方式，取值为“模型视觉 / 多模态 / 主图地址相同 / 未读图”
+  - 模型视觉：用当前模型的视觉能力直接读取目标图与候选图后判断
+  - 多模态：模型视觉未取得有效结果，改调 multimodal_understanding 后判断
+  - 主图地址相同：目标与候选 main_image_url 完全相同，按步骤6.3 直接判定主图一致，未读图
+  - 未读图：模型视觉与 multimodal_understanding 均无法读取有效内容，此时 image_judgement 必须为“外形主体无法确认”
+- reason：判断依据，完整写法，可包含具体特征、属性值、价格差异等细节。用 `\n` 分隔成最多 4 段，段序固定：① 标题主体 ② 外形主体 ③ 供应商与采购价 ④ 尺寸 / 重量 / 材质 / 功能。
+段数按结论定，不要一律写满 4 段：
+  - 疑似重复：2 段（只写标题主体、外形主体）
+  - 相同产品：3～4 段。标题主体、外形主体两段必写；命中供应商与采购价加一段，命中尺寸 / 重量 / 材质 / 功能再加一段，两组都命中就是 4 段
+  - 同款产品：4 段
+  - 每段仍按现有口径写：先给这一维度的结论，再写具体原因，不加序号、不加“标题主体：”这类前缀。
+  - 不适用的维度不写，不留空段、不写“无”；段内不得再换行，也不要用分号代替换行。
+- difference：差异点
+- suggestion：建议处理，取值为“删除重复 / 合并保留 / 人工确认 / 继续开发”，按「建议处理口径」执行
+
+若无相同产品、同款产品、疑似重复，duplicate_items 返回 `[]`。
+若无非重复候选，non_duplicate_spus 返回 `[]`。
+duplicate_items 中 difference 字段，同款产品需填写主要差异，相同产品和疑似重复为空字符串。
+
+计数字段要求：
+
+- same_product_count = duplicate_items 中 duplicate_type 为“相同产品”的数量
+- same_style_count = duplicate_items 中 duplicate_type 为“同款产品”的数量
+- suspected_count = duplicate_items 中 duplicate_type 为“疑似重复”的数量
+- candidate_count = 相同产品数 + 同款产品数 + 疑似重复数 + 非重复数
+- candidate_count 只统计进入最终重复判断的候选，不包含被指定地毯品类、服装品线、生命周期、目标SPU/关联SPU或候选配件规则过滤的候选。
+- non_duplicate_count = non_duplicate_spus 的数组长度（候选按 SPU 去重，一个候选对应一个 SPU）
+
+is_duplicate 规则：
+
+- same_product_count &gt; 0 或 same_style_count &gt; 0：返回“是”
+- same_product_count = 0 且 same_style_count = 0 且 suspected_count &gt; 0：返回“疑似”
+- 三类数量均为 0：返回“否”
+- status 为“无产品信息”或“查询失败”：返回空字符串</code></pre>
+      </details>
+
       <p><strong>检测成功</strong></p>
       <details class="codebox">
         <summary>展开查看结构化 JSON 示例（单目标，明细只列 2 条示意）</summary>
@@ -284,10 +370,9 @@
         "image_judgement": "外形主体一致",
         "image_summary": "两者均为长方形柜体、直角柜脚，面板同为三角纹贴面，柜体比例接近",
         "image_analysis_source": "模型视觉",
-        "reason": "标题主体同为三角纹面板斗柜，核心对象与用途一致；外形均为长方形柜体、三角纹面板、直角柜脚；供应商编码不同，采购价 189 与 175 不一致；抽数 4 抽与 5 抽，尺寸存在差异",
-        "reason_brief": "标题主体一致，外形主体一致，供应商/采购价存在差异，尺寸存在差异",
+        "reason": "标题主体同为三角纹面板斗柜，核心对象与用途一致\n外形均为长方形柜体、三角纹面板、直角柜脚，主体结构一致\n供应商编码不同，采购价 189 与 175 不一致\n抽数 4 抽与 5 抽，尺寸存在差异",
         "difference": "抽数 4 抽 vs 5 抽，颜色白色 vs 黑色",
-        "suggestion": "可并存，按同款关联展示"
+        "suggestion": "合并保留"
       },
       {
         "duplicate_type": "疑似重复",
@@ -301,17 +386,15 @@
         "image_judgement": "外形主体不一致",
         "image_summary": "候选面板为平板无纹理，目标为三角纹贴面，面板形态不同",
         "image_analysis_source": "模型视觉",
-        "reason": "标题主体同为 4 抽斗柜，核心对象与用途一致；外形上面板由三角纹贴面变为平板，主体形态不同",
-        "reason_brief": "标题主体一致，外形主体不一致",
+        "reason": "标题主体同为 4 抽斗柜，核心对象与用途一致\n外形上面板由三角纹贴面变为平板，主体形态不同",
         "difference": "",
-        "suggestion": "人工确认是否为同一款"
+        "suggestion": "人工确认"
       }
     ],
     "error_info": ""
   }
 ]</code></pre>
       </details>
-      <p class="fine">示例里的明细字段写成 <code>duplicate_items</code> 数组便于阅读；skill 实际返回的字段名是 <code>duplicate_items_json</code>，值是 <strong>JSON 字符串</strong>，系统收到后先解析再落表。</p>
 
       <p><strong>检测失败</strong></p>
       <details class="codebox">
@@ -332,7 +415,7 @@
     "non_duplicate_spus": [],
     "candidate_count": 0,
     "summary": "",
-    "duplicate_items_json": "[]",
+    "duplicate_items": [],
     "error_info": "标题与图片召回均不可用，无法获取比对候选"
   },
   {
@@ -350,7 +433,7 @@
     "non_duplicate_spus": [],
     "candidate_count": 0,
     "summary": "",
-    "duplicate_items_json": "[]",
+    "duplicate_items": [],
     "error_info": ""
   }
 ]</code></pre>
@@ -500,15 +583,17 @@
         <li>数量多时按页展示，筛选与翻页都不收起已展开的判定规则。</li>
       </ul>
 
-      <h4>4. 判断依据：一行一个维度，最多四行</h4>
-      <p>依据不写成一整段，按维度拆行，<strong>最多四行</strong>（在 skill 里限制）：</p>
-      <ul>
-        <li>第 1 行：<strong>标题主体</strong>——核心对象是什么、型号差在哪、哪些描述缺失但核心未变。</li>
-        <li>第 2 行：<strong>外形主体</strong>——读图看到的形态，机身、出风口、面板、轮组等。</li>
-        <li>第 3 行：<strong>供应商与采购价</strong>——两个编码是否相同、采购价整数部分是否一致。</li>
-        <li>第 4 行：<strong>尺寸 / 重量 / 材质 / 功能</strong>——存在哪些差异、差到什么程度。</li>
-      </ul>
-      <p>实际用几行由结论决定：<strong>相同产品</strong>通常前三行就够（后两行合成一句「符合相同产品判断依据」）；<strong>疑似重复</strong>只有前两行——这类本来就没比到采购价与关键规格。</p>
+      <h4>4. 判断依据：一行一个维度</h4>
+      <details class="codebox">
+        <summary>展开查看 reason 的写法规则</summary>
+        <pre><code>- reason：判断依据，完整写法，可包含具体特征、属性值、价格差异等细节。用 `\n` 分隔成最多 4 段，段序固定：① 标题主体 ② 外形主体 ③ 供应商与采购价 ④ 尺寸 / 重量 / 材质 / 功能。
+段数按结论定，不要一律写满 4 段：
+  - 疑似重复：2 段（只写标题主体、外形主体）
+  - 相同产品：3～4 段。标题主体、外形主体两段必写；命中供应商与采购价加一段，命中尺寸 / 重量 / 材质 / 功能再加一段，两组都命中就是 4 段
+  - 同款产品：4 段
+  - 每段仍按现有口径写：先给这一维度的结论，再写具体原因，不加序号、不加“标题主体：”这类前缀。
+  - 不适用的维度不写，不留空段、不写“无”；段内不得再换行，也不要用分号代替换行。</code></pre>
+      </details>
       <p>每行单行展示、超出用省略号；鼠标悬浮弹出黑底白字浮层，一次给出全部行。省略号只是兜底，不是常态。</p>
       <div class="shot">
         <img src="img/18-reason-tooltip.png" alt="判断依据逐行展示，悬浮看全文">
@@ -674,12 +759,13 @@
             <tr><td><code>duplicate_type</code></td><td>相同产品 / 同款产品 / 疑似重复</td></tr>
             <tr><td><code>similar_spu</code> / <code>similar_sku</code></td><td>比对对象 SPU 与代表 SKU</td></tr>
             <tr><td><code>similar_title</code> / <code>similar_image</code></td><td>比对对象标题与主图快照</td></tr>
+            <tr><td><code>similar_category</code></td><td>比对对象品类路径</td></tr>
             <tr><td><code>recall_source</code></td><td>标题 / 图片 / 标题+图片</td></tr>
             <tr><td><code>title_judgement</code> / <code>image_judgement</code></td><td>两个主体的判断结论</td></tr>
             <tr><td><code>image_summary</code> / <code>image_analysis_source</code></td><td>读图依据与读图方式</td></tr>
-            <tr><td><code>reason</code> / <code>reason_brief</code></td><td><code>reason</code> 是<strong>用 <code>\n</code> 分隔的多段文本</strong>（一段一个维度，段序固定），弹窗按 <code>\n</code> 拆开渲染，一段一行；<code>reason_brief</code> 是压缩成一句的版本，只用于列表悬浮等窄位置</td></tr>
+            <tr><td><code>reason</code></td><td><strong>用 <code>\n</code> 分隔的多段文本</strong>（一段一个维度，段序固定），弹窗按 <code>\n</code> 拆开渲染，一段一行；列表悬浮取第一段（标题主体）即可</td></tr>
             <tr><td><code>difference</code></td><td>同款的主要差异</td></tr>
-            <tr><td><code>suggestion</code></td><td>建议删除 / 人工确认 / 人工复核</td></tr>
+            <tr><td><code>suggestion</code></td><td>建议处理</td></tr>
           </tbody>
         </table>
       </div>

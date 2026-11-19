@@ -1,0 +1,100 @@
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei",Arial,sans-serif;font-size:13px;color:#606c7b;background:#fff}
+button,input,select{font:inherit}
+.page{padding:11px 10px 24px}
+.card{background:#fff;border:1px solid #edf0f4;border-radius:10px}
+.filters{padding:12px 11px 13px;margin-bottom:10px}
+.frow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 10px}
+.fitem{display:flex;align-items:center;gap:8px;min-height:36px}
+.fitem label{white-space:nowrap;color:#657182}
+.fitem input,.fitem select{height:34px;min-width:126px;padding:0 12px;border:1px solid #dfe5ec;border-radius:4px;outline:none;background:#fff;color:#5e6b7b}
+.fitem input::placeholder{color:#b7c1cf}
+.fitem input:focus,.fitem select:focus{border-color:#32b7ac}
+.fitem select:disabled{background:#f6f8fa;color:#aab5c0;cursor:not-allowed}
+.fitem input[aria-invalid="true"]{border-color:#e17373}
+.filter-error{padding:6px 0 0 74px;color:#c95555;font-size:12px}
+.filter-error[hidden]{display:none}
+.fitem #matrixBrand{width:150px}
+.fitem #matrixRegion,.fitem #matrixType,.fitem #matrixLevel,.fitem #matrixUsed{width:140px}
+.fitem #matrixDepartment{width:168px}
+.fitem #matrixGmvMin,.fitem #matrixGmvMax{width:125px;min-width:0}
+.btns{display:flex;align-items:center;gap:9px;margin-left:auto}
+.btn{height:36px;padding:0 17px;border:1px solid #dfe5ec;border-radius:4px;background:#fff;color:#667381;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#32b7ac;color:#219d94}
+.btn.primary{background:#32b7ac;border-color:#32b7ac;color:#fff}
+.btn.primary:hover{background:#279f96;color:#fff}
+.export-wrap{position:relative}
+.matrix-export-menu{position:absolute;z-index:15;top:42px;right:0;width:164px;padding:4px;background:#fff;border:1px solid #dfe5ec;border-radius:4px;box-shadow:0 8px 20px rgba(40,55,70,.15)}
+.matrix-export-menu[hidden]{display:none}
+.matrix-export-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:3px;background:#fff;color:#667381;text-align:left;cursor:pointer;white-space:nowrap}
+.matrix-export-menu button:hover{background:#ebf8f7;color:#219d94}
+.toolbar{min-height:48px;display:flex;align-items:center;gap:12px;padding:8px 11px;border-bottom:1px solid #e9edf2}
+.toolbar .title{font-size:14px;font-weight:500;color:#445160}
+.toolbar .count{font-size:12px;color:#9aa6b4}
+.matrix-group-nav{display:flex;align-items:center;gap:5px;margin-left:14px}
+.matrix-group-nav button{padding:5px 10px;border:1px solid #dfe5ec;border-radius:3px;background:#fff;color:#6f7c8b;font-size:12px;cursor:pointer;white-space:nowrap}
+.matrix-group-nav button:hover:not(:disabled){border-color:#32b7ac;color:#219d94}
+.matrix-group-nav button:disabled{opacity:.45;cursor:not-allowed}
+.toolbar .right{display:flex;gap:8px;margin-left:auto;position:relative}
+.toolbar .right .btn{height:32px}
+.matrix-column-panel{position:absolute;z-index:12;top:38px;right:0;width:440px;max-height:430px;overflow:auto;padding:15px;background:#fff;border:1px solid #dfe5ec;border-radius:5px;box-shadow:0 8px 24px rgba(40,55,70,.17)}
+.matrix-column-panel[hidden]{display:none}
+.matrix-column-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.matrix-column-title strong{color:#445160}
+.matrix-column-title button{border:0;background:none;color:#32b7ac;cursor:pointer;font-size:12px}
+.matrix-column-group{display:flex;flex-wrap:wrap;gap:7px 12px;padding:9px 0;border-top:1px solid #edf0f4}
+.matrix-column-group b{width:100%;color:#657182}
+.matrix-column-group label{display:inline-flex;align-items:center;gap:4px;min-width:116px;cursor:pointer}
+.matrix-column-group input[type="checkbox"]{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:15px;height:15px;margin:0;border:1px solid #c8d4df;border-radius:3px;background:#fff;cursor:pointer}
+.matrix-column-group input[type="checkbox"]:checked{background:#32b7ac;border-color:#32b7ac}
+.matrix-column-group input[type="checkbox"]:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.matrix-column-group input[type="checkbox"]:focus-visible{outline:2px solid #90ded8;outline-offset:2px}
+.tablewrap{overflow:auto;max-height:calc(100vh - 265px);background:#fff}
+#tbl{border-collapse:collapse;table-layout:fixed;font-size:13px}
+#tbl th,#tbl td{border-right:1px solid #e9edf2;border-bottom:1px solid #e9edf2;text-align:center;vertical-align:middle;line-height:1.6;overflow-wrap:anywhere}
+#tbl th{position:sticky;top:0;z-index:2;height:52px;background:#f8f9fb;color:#84909e;font-size:12px;font-weight:500;white-space:normal;padding:6px 8px}
+.matrix-sort{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:inherit;font-size:12px;font-weight:500;cursor:pointer}
+.matrix-sort:hover,.matrix-sort:focus-visible{color:#219d94}
+.sort-icon{font-size:13px;color:#32b7ac}
+#tbl td{height:112px;padding:10px 8px;background:#fff;color:#6b7786}
+#tbl .sticky{position:sticky;left:var(--sticky-left,0px);z-index:3}
+#tbl th.sticky{z-index:4;background:#f8f9fb}
+#tbl tbody td.sticky{background:#fff}
+.hint{display:block;margin-top:3px;color:#aeb8c4;font-size:10px;font-weight:400}
+.brand-name{color:#677789}
+.top3{display:flex;flex-direction:column;gap:7px;text-align:left;min-width:175px}
+.top3-item{min-width:0}
+.top3-line{display:grid;grid-template-columns:minmax(52px,1fr) 64px 34px;gap:5px;align-items:center;font-size:11px;line-height:1.35}
+.top3-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#5f6e7d}
+.top3-value,.top3-percent{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#778595}
+.top3-track{height:3px;margin-top:3px;border-radius:2px;background:#ebf2f1;overflow:hidden}
+.top3-track i{display:block;height:100%;border-radius:2px;background:#32b7ac}
+.matrix-list{display:inline-block;max-width:100%;color:#6b7786}
+.matrix-list.warn{color:#d76e69}
+.matrix-shop-cell{display:flex;flex-direction:column;align-items:center;gap:5px}
+.matrix-shop-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;overflow-wrap:anywhere}
+.matrix-shop-open{padding:0;border:0;background:none;color:#25a99e;font-size:12px;cursor:pointer}
+.matrix-shop-open:hover{text-decoration:underline}
+.matrix-shop-overlay{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(23,38,49,.48)}
+.matrix-shop-overlay[hidden]{display:none}
+.matrix-shop-dialog{width:min(680px,100%);max-height:min(720px,90vh);display:flex;flex-direction:column;overflow:hidden;border-radius:7px;background:#fff;box-shadow:0 14px 44px rgba(23,38,49,.2)}
+.matrix-shop-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e9edf2;color:#445160;font-size:16px}
+.matrix-shop-head button{border:0;background:none;color:#98a4b0;font-size:25px;line-height:1;cursor:pointer}
+.matrix-shop-dialog p{margin:0;padding:12px 20px;color:#8794a2;font-size:12px}
+.matrix-shop-dialog ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;overflow:auto;margin:0;padding:0 20px 20px 44px}
+.matrix-shop-dialog li{padding:9px 4px;border-bottom:1px solid #edf0f4;color:#5e6b7b;overflow-wrap:anywhere}
+.matrix-shop-dialog li::marker{color:#a6b1bd}
+.matrix-shop-dialog li small{float:right;margin-left:8px;color:#a0acb9}
+.gmv{font-variant-numeric:tabular-nums}
+.lv{color:#32b7ac}
+.yes{color:#32b7ac}
+.no{color:#a9b3bf}
+.pager{display:flex;align-items:center;gap:12px;padding:10px 13px;color:#8d99a7;font-size:12px}
+.pager .right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.pg{height:28px;min-width:28px;border:1px solid #dfe5ec;border-radius:4px;background:#fff;color:#768595;cursor:pointer}
+.pg:hover:not(:disabled){border-color:#32b7ac;color:#32b7ac}
+.pg:disabled{opacity:.45;cursor:default}
+.note{padding:12px 4px;color:#a0acb9;font-size:11px}
+@media(max-width:1100px){.matrix-group-nav{overflow-x:auto;max-width:45vw}}
+@media(max-width:900px){.btns{margin-left:0}.matrix-column-panel{width:min(440px,85vw)}}
+@media(max-width:600px){.matrix-shop-dialog ol{grid-template-columns:1fr}}
