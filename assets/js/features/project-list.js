@@ -33,8 +33,8 @@ function renderTable(){
   <td><a class="spu-link" href="javascript:void(0)" onclick="navigateToProduct('${x.id}')">${x.id}</a></td>
   <td><div class="title-text" title="${escapeHtml(x.title)}">${escapeHtml(x.title)}</div><div class="small-note" style="text-align:left;margin-top:3px">适用范围：${escapeHtml(x.region)}</div></td>
   <td><span class="pass">产品审核通过</span></td>
-  <td>${duplicateDetectionCell(x)}</td>
   <td><span class="score">◎ ${x.score}</span></td>
+  <td>${duplicateDetectionCell(x)}</td>
   <td>${x.purchase}</td>
   <td class="price-cell">${x.prices}</td>
   <td class="profit">${profitCell(x.profit,0)}</td>
