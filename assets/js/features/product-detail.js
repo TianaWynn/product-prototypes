@@ -28,6 +28,17 @@ function detailMembersFor(item){
   if(item.group&&groupInfo[item.group])return groupInfo[item.group].members.map(getSpu).filter(Boolean);
   return [];
 }
+function renderProductCategoryReview(id){
+  const record=window.categoryReviewProducts && window.categoryReviewProducts[id];
+  const category=document.getElementById('productEffectiveCategory');
+  const status=document.getElementById('productCategoryReviewStatus');
+  if(category) category.textContent=record?.category || '家居、厨具、家装 > 制热、制冷设备 > 移动空调';
+  if(status){
+    const requests=(window.categoryReviewRequests || []).filter(r=>r.spu===id);
+    const pending=requests.find(r=>r.status==='pending');
+    status.textContent=pending?`待${pending.level}级审核 · 原品类继续生效`:requests[0]?.status==='approved'?'审核通过 · 新品类已生效':requests[0]?.status==='rejected'?'审核驳回 · 原品类保留':'暂无在审申请';
+  }
+}
 function renderProductDetail(id){
   const x=getSpu(id); if(!x)return;
   activeProductSpu=id;
@@ -42,6 +53,8 @@ function renderProductDetail(id){
   document.getElementById('productAttrSummary').textContent='color：White  region：'+((x.region||'').split('/').pop().trim()||'待确认');
   document.getElementById('detailSpuId').textContent=x.id;
   document.getElementById('detailSpuTitle').textContent=x.title;
+  document.getElementById('productApprovalBadge').textContent=spuEditApprovalState[id]===false?'SPU待审核':'产品审核通过';
+  renderProductCategoryReview(id);
   const members=detailMembersFor(x);
   // Region availability reflects mock sample values only.
   const region=x.region||'';

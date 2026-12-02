@@ -6,14 +6,21 @@
 
   router.register('project', document.getElementById('projectView'));
   router.register('product', document.getElementById('productView'));
+  router.register('spuEdit', document.getElementById('spuEditView'));
   router.register('registration', document.getElementById('registrationView'));
+  router.register('productModule', document.getElementById('productModuleView'));
   router.register('brandMatrix', document.getElementById('brandMatrixView'));
+  router.register('categoryReview', document.getElementById('categoryReviewView'));
   function updateShell(name) {
     var crumb = document.getElementById('workspaceCrumb');
-    var labels = { project: '立项管理　/　详情', product: '立项管理　/　产品详情', registration: '品牌管理　/　品牌注册', brandMatrix: '品牌管理　/　品牌矩阵' };
+    var labels = { project: '商品管理　/　商品列表', product: '商品管理　/　产品详情', spuEdit:'开发模板　/　编辑SPU', registration: '品牌管理　/　品牌注册', brandMatrix: '品牌管理　/　品牌矩阵', categoryReview: '商品管理　/　品类审核', productModule: '商品管理　/　' + (document.getElementById('productModuleTitle').textContent || '其他功能') };
     if (crumb) crumb.textContent = '☰　' + (labels[name] || labels.project);
     document.querySelectorAll('.workspace-side-link').forEach(function (el) {
-      el.classList.toggle('active', el.dataset.view === (name === 'product' ? 'project' : name));
+      var sidebarView = name === 'product' ? 'project' : name;
+      var matched = el.dataset.view === sidebarView;
+      if (sidebarView === 'project') matched = matched && el.textContent.includes('商品列表');
+      if (name === 'productModule') matched = matched && el.textContent.includes(document.getElementById('productModuleTitle').textContent);
+      el.classList.toggle('active', matched);
     });
     document.querySelectorAll('[data-tab-view]').forEach(function (el) {
       el.classList.toggle('active', el.dataset.tabView === (name === 'product' ? 'project' : name));
@@ -23,5 +30,42 @@
   router.show = function (name) { originalShow(name); updateShell(name); };
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
   window.showRegistrationPage = function () { router.show('registration'); };
-  router.show('brandMatrix');
+  var reviewFrame = document.querySelector('#categoryReviewView iframe');
+  var requestedSpu = '';
+  var reviewReady = false;
+  var queuedSpuSave = null;
+  window.categoryReviewProducts = {};
+  window.categoryReviewRequests = [];
+  window.categoryReviewOptions = [];
+  window.submitSpuEditChange = function (payload) {
+    if (!reviewReady) { queuedSpuSave = payload; reviewFrame.contentWindow.postMessage({type:'category-review-get-state'}, '*'); return; }
+    reviewFrame.contentWindow.postMessage({type:'category-review-save-spu',payload:payload}, '*');
+  };
+  window.showCategoryReviewPage = function () { router.show('categoryReview'); };
+  window.showProductModule = function (title) { document.getElementById('productModuleTitle').textContent = title; router.show('productModule'); };
+  window.openCategoryChangeFromProduct = function () {
+    requestedSpu = typeof activeProductSpu === 'string' ? activeProductSpu : 'PHK_3ES4';
+    router.show('categoryReview');
+    if (reviewFrame.contentWindow) reviewFrame.contentWindow.postMessage({type:'category-review-open-request',spu:requestedSpu}, '*');
+  };
+  reviewFrame.addEventListener('load', function () {
+    reviewReady = false;
+    reviewFrame.contentWindow.postMessage({type:'category-review-get-state'}, '*');
+    if (requestedSpu) reviewFrame.contentWindow.postMessage({type:'category-review-open-request',spu:requestedSpu}, '*');
+  });
+  window.addEventListener('message', function (event) {
+    if (event.source !== reviewFrame.contentWindow || !event.data) return;
+    if (event.data.type === 'category-review-open-product') { navigateToProduct(event.data.spu); return; }
+    if (event.data.type === 'category-review-save-result') { if (typeof handleSpuEditSaveResult === 'function') handleSpuEditSaveResult(event.data); return; }
+    if (event.data.type !== 'category-review-state') return;
+    window.categoryReviewProducts = event.data.products || {};
+    window.categoryReviewRequests = event.data.requests || [];
+    window.categoryReviewOptions = event.data.categories || [];
+    reviewReady = true;
+    if (queuedSpuSave) { var payload = queuedSpuSave; queuedSpuSave = null; window.submitSpuEditChange(payload); }
+    spuData.forEach(function (item) { if (window.categoryReviewProducts[item.id]?.title) item.title=window.categoryReviewProducts[item.id].title; });
+    if (typeof renderTable === 'function') renderTable();
+    if (router.current() === 'product' && typeof activeProductSpu === 'string' && typeof renderProductCategoryReview === 'function') renderProductCategoryReview(activeProductSpu);
+  });
+  router.show('project');
 })();
