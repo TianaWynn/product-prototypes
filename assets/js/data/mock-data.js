@@ -27,6 +27,13 @@ spuData.push(
  {id:'PHK_3E90', title:'新品 DL 9000BTU 紧凑型移动空调 220-240V/50Hz 单制冷 欧规 ABS', region:'欧洲 / 欧规', score:'88.5', purchase:'1198.7000', prices:'DE Amazon - MSF：349.99', profit:'DE MSF：5.2%', img:1, status:'none', group:'', candidates:[]},
  {id:'PHK_3EPC', title:'新品 DL 12000BTU 商用移动空调 高风量 220-240V/50Hz 欧规 ABS', region:'欧洲 / 欧规', score:'89.8', purchase:'1488.9000', prices:'DE Amazon - MSF：529.99', profit:'DE MSF：4.8%', img:2, status:'none', group:'', candidates:[]}
 );
+const reviewImageStart = thumbs.length;
+['bed.png','cabinet.png','shelf.png'].forEach(file => thumbs.push(new URL('../../images/category-review/' + file, document.currentScript.src).href));
+spuData.push(
+ {id:'PHK_3FBD',title:'原木实木双人床架 1.8米 卧室家具 浅木色',region:'美国 / 美规',score:'96',purchase:'780.0000',prices:'US Amazon - MSF：329.99',profit:'US MSF：12.5%',img:reviewImageStart,productLine:'家具 > 卧室家具',status:'none',group:'',candidates:[]},
+ {id:'PHK_3FCB',title:'白色三抽屉卧室储物柜 组合收纳柜',region:'美国 / 美规',score:'94',purchase:'315.0000',prices:'US Amazon - MSF：149.99',profit:'US MSF：10.8%',img:reviewImageStart+1,productLine:'家具 > 收纳家具',status:'none',group:'',candidates:[]},
+ {id:'PHK_3FSH',title:'黑色金属框五层置物架 开放式收纳展示架',region:'美国 / 美规',score:'98',purchase:'186.0000',prices:'US Amazon - MSF：89.99',profit:'US MSF：13.2%',img:reviewImageStart+2,productLine:'家具 > 置物架',status:'none',group:'',candidates:[]}
+);
 const groupInfo = {
  'GRP-001': {name:'移动空调 · 制热 WiFi 区域款组', note:'模拟示例：同一核心产品因销售地区和电气制式不同拆分为多个 SPU。', created:'2026-10-23', members:['PHK_3ES4','PHK_3ERY']},
  'GRP-002': {name:'移动空调 · 制热区域款组', note:'模拟示例：同一产品的不同区域版本。', created:'2026-10-23', members:['PHK_3ERV','PHK_3ERU']}

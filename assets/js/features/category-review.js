@@ -17,7 +17,13 @@
     '家居、厨具、家装 > 家具 > 户外家具',
     '家居、厨具、家装 > 庭院 > 遮阳篷',
     '工具和家居装修 > 电动工具 > 清洁设备',
-    '工具和家居装修 > 户外动力设备 > 高压清洗机'
+    '工具和家居装修 > 户外动力设备 > 高压清洗机',
+    '家居、厨具、家装 > 家具 > 床架',
+    '家居、厨具、家装 > 卧室家具 > 床',
+    '家居、厨具、家装 > 收纳整理 > 储物柜',
+    '家居、厨具、家装 > 家具 > 抽屉柜',
+    '家居、厨具、家装 > 家具 > 书架',
+    '家居、厨具、家装 > 收纳整理 > 置物架'
   ];
   const englishCategories = [
     'Home & Kitchen > Heating & Cooling > Portable Air Conditioners',
@@ -27,13 +33,19 @@
     'Home & Kitchen > Furniture > Outdoor Furniture',
     'Home & Kitchen > Patio > Awnings',
     'Tools & Home Improvement > Power Tools > Cleaning Equipment',
-    'Tools & Home Improvement > Outdoor Power Equipment > Pressure Washers'
+    'Tools & Home Improvement > Outdoor Power Equipment > Pressure Washers',
+    'Home & Kitchen > Furniture > Bed Frames',
+    'Home & Kitchen > Bedroom Furniture > Beds',
+    'Home & Kitchen > Storage & Organization > Storage Cabinets',
+    'Home & Kitchen > Furniture > Chests of Drawers',
+    'Home & Kitchen > Furniture > Bookcases',
+    'Home & Kitchen > Storage & Organization > Shelving Units'
   ];
   const englishCategory = category => englishCategories[categoryOptions.indexOf(category)] || '—';
   const sourceBySpu = Object.fromEntries(spuData.map(item => [item.id, item]));
   function makeProduct(spu, owner, category) {
     const item = sourceBySpu[spu];
-    return {spu, title:item.title, project:'B20260530DEQK', productLine:'电器 > 空调', owner, approvedAt:'2026-10-18 15:34', category, region:item.region, score:item.score, purchase:item.purchase, img:item.img};
+    return {spu, title:item.title, project:item.productLine?'B20261120HOME':'B20260530DEQK', productLine:item.productLine||'电器 > 空调', owner, approvedAt:'2026-10-18 15:34', category, region:item.region, score:item.score, purchase:item.purchase, img:item.img};
   }
   const seed = {
     products: [
@@ -42,14 +54,20 @@
       makeProduct('PHK_3ERV','徐青武',categoryOptions[1]),
       makeProduct('PHK_3ERU','徐青武',categoryOptions[0]),
       makeProduct('PHK_3ERT','孔曼娜',categoryOptions[0]),
-      makeProduct('PHK_3EPQ','孔曼娜',categoryOptions[0])
+      makeProduct('PHK_3EPQ','孔曼娜',categoryOptions[0]),
+      makeProduct('PHK_3FBD','周雨婷',categoryOptions[8]),
+      makeProduct('PHK_3FCB','周雨婷',categoryOptions[10]),
+      makeProduct('PHK_3FSH','李文博',categoryOptions[13])
     ],
     requests: [
       { id:'PL20261128001', spu:'PHK_3ES4', title:sourceBySpu.PHK_3ES4.title, applicant:'孔曼娜', submittedAt:'2026-11-28 09:32', original:categoryOptions[0], target:categoryOptions[1], reason:'该款移动空调已经完成 SPU 审核。根据最新商品分类口径，申请将其从制热、制冷设备调整至大家电下的空调类目。', status:'pending', level:1, votes:[], history:[{time:'2026-11-28 09:32', who:'孔曼娜', action:'提交变更申请', comment:'原品类继续生效'}] },
       { id:'PL20261127003', spu:'PHK_3ERY', title:sourceBySpu.PHK_3ERY.title, applicant:'孔曼娜', submittedAt:'2026-11-27 14:08', original:categoryOptions[0], target:categoryOptions[1], reason:'欧规版本与同系列商品保持一致，申请调整到大家电空调类目。', status:'pending', level:1, votes:[], history:[{time:'2026-11-27 14:08',who:'孔曼娜',action:'提交变更申请',comment:'原品类继续生效'}] },
       { id:'PL20261126002', spu:'PHK_3ERV', title:sourceBySpu.PHK_3ERV.title, applicant:'徐青武', submittedAt:'2026-11-26 11:14', original:categoryOptions[0], target:categoryOptions[1], reason:'商品主要用途为室内制冷制热，申请调整到大家电空调类目。', status:'approved', level:1, votes:[{level:1,who:'连真真'}], history:[{time:'2026-11-26 11:14',who:'徐青武',action:'提交变更申请',comment:'原品类继续生效'},{time:'2026-11-26 13:15',who:'连真真',action:'一级审核通过，品类已生效',comment:'同意'}] },
       { id:'PL20261125001', spu:'PHK_3ERU', title:sourceBySpu.PHK_3ERU.title, applicant:'徐青武', submittedAt:'2026-11-25 10:05', original:categoryOptions[0], target:categoryOptions[1], reason:'申请同步到大家电空调类目。', status:'rejected', level:1, votes:[], history:[{time:'2026-11-25 10:05',who:'徐青武',action:'提交变更申请',comment:'原品类继续生效'},{time:'2026-11-25 16:22',who:'杨若娜',action:'一级审核驳回',comment:'请补充目标类目的匹配依据'}] },
-      { id:'PL20261124002', spu:'PHK_3ERT', title:sourceBySpu.PHK_3ERT.title, applicant:'孔曼娜', submittedAt:'2026-11-24 15:40', original:categoryOptions[0], target:categoryOptions[1], reason:'智能款移动空调功能和属性与空调类目一致，申请调整。', status:'pending', level:1, votes:[], history:[{time:'2026-11-24 15:40',who:'孔曼娜',action:'提交变更申请',comment:'原品类继续生效'}] }
+      { id:'PL20261124002', spu:'PHK_3ERT', title:sourceBySpu.PHK_3ERT.title, applicant:'孔曼娜', submittedAt:'2026-11-24 15:40', original:categoryOptions[0], target:categoryOptions[1], reason:'智能款移动空调功能和属性与空调类目一致，申请调整。', status:'pending', level:1, votes:[], history:[{time:'2026-11-24 15:40',who:'孔曼娜',action:'提交变更申请',comment:'原品类继续生效'}] },
+      { id:'PL20261202001', spu:'PHK_3FBD', title:sourceBySpu.PHK_3FBD.title, applicant:'周雨婷', submittedAt:'2026-12-02 10:18', original:categoryOptions[8], target:categoryOptions[9], reason:'床架商品申请调整至卧室家具下的床类目。', status:'pending', level:1, votes:[], history:[{time:'2026-12-02 10:18',who:'周雨婷',action:'提交变更申请',comment:'原品类继续生效'}] },
+      { id:'PL20261202002', spu:'PHK_3FCB', title:sourceBySpu.PHK_3FCB.title, applicant:'周雨婷', submittedAt:'2026-12-02 09:44', original:categoryOptions[10], target:categoryOptions[11], reason:'按柜体结构申请调整为抽屉柜类目。', status:'pending', level:1, votes:[], reviewers:['连真真'], history:[{time:'2026-12-02 09:44',who:'周雨婷',action:'提交变更申请',comment:'原品类继续生效'}] },
+      { id:'PL20261201001', spu:'PHK_3FSH', title:sourceBySpu.PHK_3FSH.title, applicant:'李文博', submittedAt:'2026-12-01 15:25', original:categoryOptions[12], target:categoryOptions[13], reason:'置物架用途对应收纳整理类目。', status:'approved', level:1, votes:[{level:1,who:'杨若娜'}], history:[{time:'2026-12-01 15:25',who:'李文博',action:'提交变更申请',comment:'原品类继续生效'},{time:'2026-12-01 16:40',who:'杨若娜',action:'一级审核通过，品类已生效',comment:'同意'}] }
     ]
   };
   const $ = id => document.getElementById(id);
@@ -57,6 +75,12 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   let data;
   try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); data = saved && Array.isArray(saved.products) && Array.isArray(saved.requests) ? saved : clone(seed); } catch (_) { data = clone(seed); }
+  // 已打开过原型的浏览器也补入新商品；已有审核结果保持原样。
+  ['PHK_3FBD','PHK_3FCB','PHK_3FSH'].forEach(spu=>{
+    if(!data.products.some(p=>p.spu===spu))data.products.push(clone(seed.products.find(p=>p.spu===spu)));
+    const request=seed.requests.find(r=>r.spu===spu);
+    if(!data.requests.some(r=>r.id===request.id))data.requests.push(clone(request));
+  });
   // 将浏览器中旧的多级演示记录收敛到一级；在审申请重新等待一级审核。
   data.requests.forEach(r=>{
     if(r.level===1 && !(r.history||[]).some(h=>/二级|三级/.test(h.action)))return;
@@ -85,7 +109,7 @@
   let toastTimer;
   function publishState() {
     if (window.parent === window) return;
-    window.parent.postMessage({type:'category-review-state',products:Object.fromEntries(data.products.map(p=>[p.spu,{category:p.category,title:p.title}])),requests:data.requests.map(r=>({spu:r.spu,status:r.status,level:r.level})),categories:categoryOptions},'*');
+    window.parent.postMessage({type:'category-review-state',products:Object.fromEntries(data.products.map(p=>[p.spu,{category:p.category,title:p.title,project:p.project,productLine:p.productLine,owner:p.owner}])),requests:data.requests.map(r=>({spu:r.spu,status:r.status,level:r.level})),categories:categoryOptions},'*');
   }
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} publishState(); }
   function now() { return new Date().toLocaleString('sv-SE', {hour12:false}).replace('T',' '); }

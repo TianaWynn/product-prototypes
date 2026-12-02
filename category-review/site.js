@@ -19,11 +19,11 @@
     $('productSpu').textContent='SPU：'+spu;
     $('breadcrumbSpu').textContent=spu;
     $('productImage').src=thumbs[item.img];
-    $('productProject').textContent='B20260530DEQK';
-    $('productLine').textContent='电器 > 空调';
+    $('productProject').textContent=product.project||'B20260530DEQK';
+    $('productLine').textContent=product.productLine||'电器 > 空调';
     $('productCategory').textContent=product.category||'—';
     $('productReviewStatus').textContent=request?'待1级审核':'暂无在审申请';
-    $('productOwner').textContent=['PHK_3ERV','PHK_3ERU'].includes(spu)?'徐青武':'孔曼娜';
+    $('productOwner').textContent=product.owner||'—';
     $('productRegion').textContent=item.region||'—';
     $('productScore').textContent=item.score||'—';
     $('productPurchase').textContent=item.purchase?item.purchase+' 元':'—';
