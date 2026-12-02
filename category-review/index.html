@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星商品牌中心 · 品类审核</title>
+  <link rel="stylesheet" href="./site.css">
+</head>
+<body>
+  <header class="topbar"><div class="logo">STAR<span>MERX</span></div><strong>星商品牌中心</strong></header>
+  <aside class="sidebar"><div class="sidebar-title">星商品牌中心</div><div class="sidebar-group">▣　商品管理</div><button id="navReview" class="sidebar-link active" type="button">品类审核</button></aside>
+  <main class="main">
+    <div class="crumb" id="crumb">☰　商品管理　/　品类审核</div>
+    <div class="tabs"><button id="tabReview" class="active" type="button">品类审核</button><button id="tabProduct" type="button" hidden>产品详情 ×</button></div>
+    <section id="reviewView" class="review-view" aria-label="品类审核"><iframe id="reviewFrame" src="../pages/category-review.html" title="品类审核列表"></iframe></section>
+    <section id="productView" class="product-view" hidden aria-label="产品详情">
+      <div class="product-breadcrumb"><button id="backButton" type="button">← 返回品类审核</button><span> / </span><span id="breadcrumbSpu"></span></div>
+      <div class="product-card">
+        <div class="product-heading"><div><small>产品详情</small><h1 id="productTitle"></h1><p id="productSpu"></p></div><div class="readonly-actions"><button type="button" disabled>编辑 SPU</button><button type="button" disabled>更多操作</button></div></div>
+        <div class="product-layout"><div class="image-panel"><img id="productImage" alt="商品主图"></div><div class="detail-grid">
+          <div><label>项目编号</label><strong id="productProject"></strong></div><div><label>品线</label><strong id="productLine"></strong></div>
+          <div><label>当前生效品类</label><strong id="productCategory"></strong></div><div><label>品类审核状态</label><strong id="productReviewStatus"></strong></div>
+          <div><label>产品负责人</label><strong id="productOwner"></strong></div><div><label>销售区域 / 规格</label><strong id="productRegion"></strong></div>
+          <div><label>信息质量评分</label><strong id="productScore"></strong></div><div><label>采购价（不含税）</label><strong id="productPurchase"></strong></div>
+        </div></div>
+      </div>
+    </section>
+  </main>
+  <script src="../assets/js/data/mock-data.js"></script>
+  <script src="./site.js"></script>
+</body>
+</html>
