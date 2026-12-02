@@ -16,7 +16,7 @@
         <label>项目编号<input id="filterProject" placeholder="请输入项目编号"></label>
         <label>产品负责人<input id="filterOwner" placeholder="请输入负责人"></label>
         <label>申请人<input id="filterApplicant" placeholder="请输入申请人"></label>
-        <label>申请时间<input id="filterStart" type="date" aria-label="申请开始日期"><span class="date-separator">至</span><input id="filterEnd" type="date" aria-label="申请结束日期"></label>
+        <label class="date-filter">申请时间<span class="date-range"><span class="calendar-icon" aria-hidden="true"></span><input id="filterStart" type="text" placeholder="开始日期" aria-label="申请开始日期" readonly><span class="date-separator">至</span><input id="filterEnd" type="text" placeholder="结束日期" aria-label="申请结束日期" readonly></span></label>
         <label>审核人<input id="filterReviewer" placeholder="请输入审核人"></label>
         <div class="filter-actions"><button class="primary" id="searchButton">搜索</button><button id="resetButton">重置</button><button id="reviewSelected" disabled>审核</button></div>
       </div>
