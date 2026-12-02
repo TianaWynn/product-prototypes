@@ -3,6 +3,7 @@
 (function () {
   var router = window.App && window.App.router;
   if (!router) { console.error('[main] router 未加载'); return; }
+  var shareMode = new URLSearchParams(location.search).get('category-review-only') === '1';
 
   router.register('project', document.getElementById('projectView'));
   router.register('product', document.getElementById('productView'));
@@ -16,18 +17,22 @@
     var labels = { project: '商品管理　/　商品列表', product: '商品管理　/　产品详情', spuEdit:'开发模板　/　编辑SPU', registration: '品牌管理　/　品牌注册', brandMatrix: '品牌管理　/　品牌矩阵', categoryReview: '商品管理　/　品类审核', productModule: '商品管理　/　' + (document.getElementById('productModuleTitle').textContent || '其他功能') };
     if (crumb) crumb.textContent = '☰　' + (labels[name] || labels.project);
     document.querySelectorAll('.workspace-side-link').forEach(function (el) {
-      var sidebarView = name === 'product' ? 'project' : name;
+      var sidebarView = name === 'product' ? (shareMode ? 'categoryReview' : 'project') : name;
       var matched = el.dataset.view === sidebarView;
       if (sidebarView === 'project') matched = matched && el.textContent.includes('商品列表');
       if (name === 'productModule') matched = matched && el.textContent.includes(document.getElementById('productModuleTitle').textContent);
       el.classList.toggle('active', matched);
     });
     document.querySelectorAll('[data-tab-view]').forEach(function (el) {
-      el.classList.toggle('active', el.dataset.tabView === (name === 'product' ? 'project' : name));
+      el.classList.toggle('active', el.dataset.tabView === (name === 'product' ? (shareMode ? 'categoryReview' : 'project') : name));
     });
+    if (shareMode) document.getElementById('shareBackButton').hidden = name !== 'product';
   }
   var originalShow = router.show;
-  router.show = function (name) { originalShow(name); updateShell(name); };
+  router.show = function (name) {
+    if (shareMode && name !== 'categoryReview' && name !== 'product') return;
+    originalShow(name); updateShell(name);
+  };
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
   window.showRegistrationPage = function () { router.show('registration'); };
   var reviewFrame = document.querySelector('#categoryReviewView iframe');
@@ -67,5 +72,5 @@
     if (typeof renderTable === 'function') renderTable();
     if (router.current() === 'product' && typeof activeProductSpu === 'string' && typeof renderProductCategoryReview === 'function') renderProductCategoryReview(activeProductSpu);
   });
-  router.show('project');
+  router.show(shareMode ? 'categoryReview' : 'project');
 })();

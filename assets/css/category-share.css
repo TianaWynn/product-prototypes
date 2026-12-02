@@ -1,0 +1,8 @@
+.category-share-mode .workspace-topbar nav,
+.category-share-mode .workspace-side-heading,
+.category-share-mode .workspace-side-link:not([data-view="categoryReview"]),
+.category-share-mode .workspace-tabs button:not([data-tab-view="categoryReview"]):not(#shareBackButton){display:none}
+.category-share-mode #shareBackButton[hidden]{display:none}
+.category-share-mode #productView button,
+.category-share-mode #productView a,
+.category-share-mode #productView [role="button"]{opacity:.45;cursor:not-allowed;pointer-events:none}

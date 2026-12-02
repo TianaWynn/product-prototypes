@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="assets/css/duplicate-detection.css" />
 <link rel="stylesheet" href="assets/css/cross-region.css" />
 <link rel="stylesheet" href="assets/css/spu-edit.css" />
+<link rel="stylesheet" href="assets/css/category-share.css" />
+<script>if(new URLSearchParams(location.search).get('category-review-only')==='1')document.documentElement.classList.add('category-share-mode');</script>
 </head>
 <body>
 <header class="workspace-topbar"><div class="workspace-logo">STAR<span>MERX</span></div><nav>▣ 销售中心　　▣ 开发中心　　▤ 订单中心　　▧ 店铺中心　　🌐 AI　　◉ 更多⌄</nav><div class="workspace-slogan">星商品牌中心</div></header>
@@ -31,7 +33,7 @@
 </aside>
 <main class="workspace-main">
 <div class="workspace-crumb" id="workspaceCrumb">☰　立项管理　/　详情</div>
-<div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="project" onclick="goProject()">商品列表</button><button data-tab-view="spuEdit" onclick="openSpuEditor()">编辑SPU</button><button data-tab-view="categoryReview" onclick="showCategoryReviewPage()">品类审核</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button></div>
+<div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="project" onclick="goProject()">商品列表</button><button data-tab-view="spuEdit" onclick="openSpuEditor()">编辑SPU</button><button data-tab-view="categoryReview" onclick="showCategoryReviewPage()">品类审核</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button><button id="shareBackButton" type="button" onclick="showCategoryReviewPage()" hidden>← 返回品类审核</button></div>
 <div class="app" id="projectView">
   <div class="tabline"><span class="tab active">详情 ×</span></div>
   <section class="project-card">
