@@ -8,12 +8,9 @@
 </head>
 <body>
   <div class="page">
-    <header class="page-head">
-      <div><div class="eyebrow">商品管理</div><h1>品类审核</h1><p>SPU 审核通过后的品类变更申请</p></div>
-      <div class="head-actions"><div class="identity"><label for="actor">审核人</label><select id="actor"></select></div><button class="text-button" id="viewRule">审批流程配置 ↗</button><button class="primary" id="newRequest" hidden>＋ 发起品类变更</button></div>
-    </header>
+    <input type="hidden" id="actor" value="杨若娜">
     <section class="review-board">
-      <div class="board-heading"><div><strong>品类变更审核</strong><span>审批期间商品沿用原品类，终审通过后自动生效</span></div></div>
+      <div class="board-heading"><div><strong>品类变更审核</strong><span>审批期间商品沿用原品类，审核通过后自动生效</span></div></div>
       <div class="filter-grid">
         <label>SPU<input id="filterSpu" placeholder="请输入 SPU"></label>
         <label>项目编号<input id="filterProject" placeholder="请输入项目编号"></label>
@@ -31,12 +28,9 @@
     </section>
   </div>
 
-  <div class="drawer-backdrop" id="detailDrawer" hidden><aside class="detail-drawer" role="dialog" aria-modal="true" aria-label="品类审核详情"><button class="drawer-close" id="closeDetail" aria-label="关闭详情">×</button><div class="detail-panel" id="detailPanel"></div></aside></div>
-
   <div class="dialog-backdrop" id="requestDialog" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="requestDialogTitle"><div class="dialog-head"><h2 id="requestDialogTitle">发起品类变更</h2><button class="icon-button" data-close-dialog aria-label="关闭">×</button></div><form id="requestForm"><div class="dialog-body"><div class="form-grid"><label>SPU 编号 <b>*</b><select name="spu" id="formSpu" required></select></label><label>标题<input id="formTitle" readonly></label></div><div class="form-grid"><label>当前生效品类<input id="formCurrent" readonly></label><label>申请变更为 <b>*</b><select name="target" id="formTarget" required></select></label></div><label>变更原因 <b>*</b><textarea name="reason" maxlength="500" minlength="8" required placeholder="说明为什么需要调整品类，以及商品与目标品类的匹配依据"></textarea></label><div class="form-help">提交后生成独立审批记录。审批期间当前生效品类保持不变；同一 SPU 不能重复提交在审申请。</div><div id="formError" class="form-error" role="alert"></div></div><div class="dialog-foot"><button type="button" data-close-dialog>取消</button><button type="submit" class="primary">提交审核</button></div></form></div></div>
   <div class="dialog-backdrop" id="decisionDialog" hidden><div class="dialog review-dialog" role="dialog" aria-modal="true" aria-labelledby="decisionTitle"><div class="dialog-head"><h2 id="decisionTitle">审批</h2><button class="icon-button" data-close-dialog aria-label="关闭">×</button></div><div class="dialog-body"><label>审批备注<textarea id="decisionComment" maxlength="300" placeholder="拒绝必须填写拒绝原因"></textarea></label><div id="decisionError" class="form-error" role="alert"></div></div><div class="dialog-foot review-dialog-actions"><button type="button" class="primary" id="decisionApprove">通过</button><button type="button" class="primary" id="decisionReject">拒绝</button></div></div></div>
   <div class="dialog-backdrop" id="progressDialog" hidden><div class="dialog progress-dialog" role="dialog" aria-modal="true" aria-labelledby="progressTitle"><div class="dialog-head"><h2 id="progressTitle">品类审核进度</h2><button class="icon-button" data-close-dialog aria-label="关闭">×</button></div><div id="progressContent" class="dialog-body"></div></div></div>
-  <div class="dialog-backdrop" id="ruleDialog" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="ruleTitle"><div class="dialog-head"><h2 id="ruleTitle">品类变更审批流程</h2><button class="icon-button" data-close-dialog aria-label="关闭">×</button></div><div class="dialog-body"><p class="config-note">审核人和会签规则由“基础配置 → 审批权限”维护。</p><div id="ruleSteps"></div></div><div class="dialog-foot"><button data-close-dialog>关闭</button></div></div></div>
   <div class="toast" id="toast" role="status"></div>
   <script src="../assets/js/data/mock-data.js"></script>
   <script src="../assets/js/features/category-review.js"></script>
