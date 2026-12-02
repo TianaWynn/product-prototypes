@@ -102,7 +102,7 @@
     return data.requests.filter(r=>{
       const p=product(r.spu);
       return (statusFilter==='all'||r.status===statusFilter)
-        &&includes(r.spu,f.spu)&&includes(p?.project,f.project)&&includes(r.title,f.title)
+        &&includes(r.spu,f.spu)&&includes(p?.project,f.project)
         &&includes(p?.owner,f.owner)&&includes(r.applicant,f.applicant)
         &&(!f.start||r.submittedAt.slice(0,10)>=f.start)&&(!f.end||r.submittedAt.slice(0,10)<=f.end)
         &&(!f.reviewer||[...r.votes.map(v=>v.who),...(r.reviewers||workflow[0].people)].some(name=>includes(name,f.reviewer)));
@@ -220,7 +220,7 @@
       fillProduct();render();
       $('formError').textContent='';openDialog('requestDialog');
     });
-    $('searchButton').addEventListener('click',()=>{appliedFilters={spu:$('filterSpu').value.trim(),project:$('filterProject').value.trim(),title:$('filterTitle').value.trim(),owner:$('filterOwner').value.trim(),applicant:$('filterApplicant').value.trim(),reviewer:$('filterReviewer').value.trim(),start:$('filterStart').value,end:$('filterEnd').value};page=1;renderTable();});
+    $('searchButton').addEventListener('click',()=>{appliedFilters={spu:$('filterSpu').value.trim(),project:$('filterProject').value.trim(),owner:$('filterOwner').value.trim(),applicant:$('filterApplicant').value.trim(),reviewer:$('filterReviewer').value.trim(),start:$('filterStart').value,end:$('filterEnd').value};page=1;renderTable();});
     $('resetButton').addEventListener('click',()=>{document.querySelectorAll('.filter-grid input,.filter-grid select').forEach(el=>el.value='');appliedFilters={};page=1;renderTable();});
     document.querySelectorAll('.filter-grid input').forEach(el=>el.addEventListener('keydown',event=>{if(event.key==='Enter'){$('searchButton').click();}}));
     $('statusTabs').addEventListener('click',event=>{const button=event.target.closest('[data-status]');if(!button)return;selectedIds.clear();statusFilter=button.dataset.status;page=1;render();});
