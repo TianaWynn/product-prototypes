@@ -154,7 +154,6 @@
     const rows=requested.map(id=>data.requests.find(r=>r.id===id)).filter(r=>r&&canApprove(r));
     if(rows.length!==requested.length||!rows.length){note('所选申请中有当前无权限审核的记录，请重新选择');renderTable();return;}
     pendingDecisionIds=rows.map(r=>r.id);
-    $('decisionSummary').textContent=rows.length===1?`当前审核：${rows[0].spu}`:`已选择 ${rows.length} 条申请，将统一进行审批。`;
     $('decisionComment').value='';$('decisionError').textContent='';
     openDialog('decisionDialog');
   }
