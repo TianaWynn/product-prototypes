@@ -43,6 +43,16 @@
   ];
   const englishCategory = category => englishCategories[categoryOptions.indexOf(category)] || '—';
   const sourceBySpu = Object.fromEntries(spuData.map(item => [item.id, item]));
+  const competitorAsins = {
+    PHK_3ES4:['B0G2XQT133'],
+    PHK_3ERY:['B0GY7B3712','B0F8LQ2M6K'],
+    PHK_3ERV:['B0D7R9K4T2'],
+    PHK_3ERU:['B0C9M5W8P1'],
+    PHK_3ERT:['B0F3N7Q6H4','B0D8K2V9S5','B0G1P4J7L3'],
+    PHK_3FBD:['B0CY8N4T2R'],
+    PHK_3FCB:['B0D6W3K9M5'],
+    PHK_3FSH:['B0F2Q7L4V8','B0C5R9H3N6']
+  };
   function makeProduct(spu, owner, category) {
     const item = sourceBySpu[spu];
     return {spu, title:item.title, project:item.productLine?'B20261120HOME':'B20260530DEQK', productLine:item.productLine||'电器 > 空调', owner, approvedAt:'2026-10-18 15:34', category, region:item.region, score:item.score, purchase:item.purchase, img:item.img};
@@ -141,8 +151,10 @@
     $('resultCount').textContent=`共 ${all.length} 条申请`;
     $('reviewTbody').innerHTML=rows.length?rows.map(r=>{
       const p=product(r.spu), item=sourceBySpu[r.spu], image=item&&thumbs[item.img];
-      return `<tr><td class="select-col"><input type="checkbox" data-select="${esc(r.id)}" aria-label="勾选 ${esc(r.spu)}" ${selectedIds.has(r.id)?'checked':''} ${canApprove(r)?'':'disabled'}></td><td>${esc(p?.project||'—')}</td><td><button class="cell-link mono" data-open="${esc(r.id)}">${esc(r.spu)}</button></td><td class="image-cell">${image?`<img src="${image}" alt="${esc(r.spu)} 主图">`:'—'}</td><td class="title-cell" title="${esc(r.title)}"><span>${esc(r.title)}</span></td><td>${esc(p?.productLine||'电器 > 空调')}</td><td class="category-cell" title="${esc(p?.category||r.original)}"><span class="category-text">${esc(p?.category||r.original)}</span><small class="category-en">${esc(englishCategory(p?.category||r.original))}</small></td><td class="category-cell target" title="${esc(r.target)}"><span class="category-text">${esc(r.target)}</span><small class="category-en">${esc(englishCategory(r.target))}</small></td><td>${esc(p?.owner||'—')}</td><td>${esc(r.applicant)}</td><td>${esc(r.submittedAt)}</td><td><button class="progress-link" data-progress="${esc(r.id)}">${esc(statusText(r))}</button></td></tr>`;
-    }).join(''):'<tr><td class="empty-row" colspan="12">没有符合条件的申请</td></tr>';
+      const asins=competitorAsins[r.spu]||[];
+      const asinCell=asins.length?asins.map(asin=>`<a href="https://www.amazon.com/dp/${encodeURIComponent(asin)}" target="_blank" rel="noopener noreferrer" aria-label="在亚马逊打开竞品 ${esc(asin)}">${esc(asin)}</a>`).join(''):'<span class="empty-value">—</span>';
+      return `<tr><td class="select-col"><input type="checkbox" data-select="${esc(r.id)}" aria-label="勾选 ${esc(r.spu)}" ${selectedIds.has(r.id)?'checked':''} ${canApprove(r)?'':'disabled'}></td><td>${esc(p?.project||'—')}</td><td><button class="cell-link mono" data-open="${esc(r.id)}">${esc(r.spu)}</button></td><td class="image-cell">${image?`<img src="${image}" alt="${esc(r.spu)} 主图">`:'—'}</td><td class="title-cell" title="${esc(r.title)}"><span>${esc(r.title)}</span></td><td class="asin-cell mono" title="${esc(asins.join('、'))}">${asinCell}</td><td>${esc(p?.productLine||'电器 > 空调')}</td><td class="category-cell" title="${esc(p?.category||r.original)}"><span class="category-text">${esc(p?.category||r.original)}</span><small class="category-en">${esc(englishCategory(p?.category||r.original))}</small></td><td class="category-cell target" title="${esc(r.target)}"><span class="category-text">${esc(r.target)}</span><small class="category-en">${esc(englishCategory(r.target))}</small></td><td>${esc(p?.owner||'—')}</td><td>${esc(r.applicant)}</td><td>${esc(r.submittedAt)}</td><td><button class="progress-link" data-progress="${esc(r.id)}">${esc(statusText(r))}</button></td></tr>`;
+    }).join(''):'<tr><td class="empty-row" colspan="13">没有符合条件的申请</td></tr>';
     $('reviewSelected').disabled=selectedIds.size===0;
     const selectAll=$('selectAllReviews');
     selectAll.disabled=selectable.length===0;
