@@ -7,3 +7,9 @@
 .category-share-mode #productView a,
 .category-share-mode #productView [role="button"]{opacity:.45;cursor:not-allowed;pointer-events:none}
 .category-share-mode #productView #productCategoryReviewBadge{opacity:1;cursor:pointer;pointer-events:auto}
+
+/* start=category-review：外壳完整展示，但只允许商品列表 / 编辑SPU / 品类审核跳转，
+   其余菜单项与页签保持可见、置灰且不可点击。 */
+.category-share-locked .workspace-side-link:not([data-share-allow]),
+.category-share-locked .workspace-tabs button:not([data-share-allow]):not(#shareBackButton){opacity:.36;cursor:not-allowed;pointer-events:none;filter:grayscale(1)}
+.category-share-locked #shareBackButton[hidden]{display:none}

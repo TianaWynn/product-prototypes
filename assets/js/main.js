@@ -4,6 +4,9 @@
   var router = window.App && window.App.router;
   if (!router) { console.error('[main] router 未加载'); return; }
   var shareMode = new URLSearchParams(location.search).get('category-review-only') === '1';
+  // start=category-review：完整外壳，仅放行品类审核相关的三个视图
+  var lockedMode = new URLSearchParams(location.search).get('start') === 'category-review';
+  var lockedViews = ['categoryReview', 'product', 'project', 'spuEdit'];
 
   router.register('project', document.getElementById('projectView'));
   router.register('product', document.getElementById('productView'));
@@ -33,6 +36,7 @@
   var originalShow = router.show;
   router.show = function (name) {
     if (shareMode && name !== 'categoryReview' && name !== 'product') return;
+    if (lockedMode && lockedViews.indexOf(name) === -1) return;
     originalShow(name); updateShell(name);
   };
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
