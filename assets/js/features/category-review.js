@@ -227,7 +227,12 @@
     const label=r.status==='approved'?'审核通过':r.status==='rejected'?'审核驳回':r.status==='cancelled'?statusText(r):'待审批';
     const cancellation=r.status==='cancelled'?history.slice().reverse().find(h=>/取消|撤回/.test(h.action)):null;
     const reviewer=r.status==='cancelled'?'--':decision?.who||(r.reviewers||workflow[0].people)[0];
-    $('progressContent').innerHTML=`<div class="progress-steps"><div class="progress-step ${state}"><span class="progress-dot"></span><strong>1级审核【${label}】</strong><span>${esc(reviewer)}</span><time>${esc(cancellation?.time||decision?.time||'--')}</time><span>${esc(cancellation?.comment||decision?.comment||'--')}</span></div></div>`;
+    // 被新申请替代的旧单：提示已有新品类变更申请，并可直接跳过去
+    const superseded=(r.status==='cancelled'&&r.cancelType==='superseded'&&r.supersededBy)?data.requests.find(x=>x.id===r.supersededBy):null;
+    const supersededHint=superseded?`<div class="superseded-hint"><span>该申请已被新的品类变更申请替代，当前以新申请为准。</span><button type="button" class="superseded-link" data-goto="${esc(superseded.id)}">已有新品类变更申请，查看 →</button></div>`:'';
+    $('progressContent').innerHTML=`<div class="progress-steps"><div class="progress-step ${state}"><span class="progress-dot"></span><strong>1级审核【${label}】</strong><span>${esc(reviewer)}</span><time>${esc(cancellation?.time||decision?.time||'--')}</time><span>${esc(cancellation?.comment||decision?.comment||'--')}</span></div></div>${supersededHint}`;
+    const goto=$('progressContent').querySelector('[data-goto]');
+    if(goto)goto.addEventListener('click',()=>openProgress(goto.dataset.goto));
     openDialog('progressDialog');
   }
   function openDecision(ids) {
