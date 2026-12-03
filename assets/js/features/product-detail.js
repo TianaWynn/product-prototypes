@@ -28,15 +28,35 @@ function detailMembersFor(item){
   if(item.group&&groupInfo[item.group])return groupInfo[item.group].members.map(getSpu).filter(Boolean);
   return [];
 }
+function compactSalePills(countries){
+  if(!countries.length)return '<span class="country-pill no">暂无可售</span>';
+  const shown=countries.slice(0,3).map(c=>`<span class="country-pill">${c}</span>`).join('');
+  return shown+(countries.length>3?`<span class="country-pill more">+${countries.length-3} 可售</span>`:'');
+}
 function renderProductCategoryReview(id){
   const record=window.categoryReviewProducts && window.categoryReviewProducts[id];
   const category=document.getElementById('productEffectiveCategory');
-  const status=document.getElementById('productCategoryReviewStatus');
-  if(category) category.textContent=record?.category || '家居、厨具、家装 > 制热、制冷设备 > 移动空调';
-  if(status){
-    const requests=(window.categoryReviewRequests || []).filter(r=>r.spu===id);
-    const pending=requests.find(r=>r.status==='pending');
-    status.textContent=pending?`待${pending.level}级审核 · 原品类继续生效`:requests[0]?.status==='approved'?'审核通过 · 新品类已生效':requests[0]?.status==='rejected'?'审核驳回 · 原品类保留':'暂无在审申请';
+  const badge=document.getElementById('productCategoryReviewBadge');
+  if(category){category.textContent=record?.category || '家居、厨具、家装 > 制热、制冷设备 > 移动空调';category.title=category.textContent;}
+  if(badge){
+    // 只有「待审核」需要在详情页提示；已通过/已驳回属于审批记录，统一归品类审核列表
+    const pending=(window.categoryReviewRequests || [])
+      .filter(r=>r.spu===id&&r.status==='pending')
+      .sort((a,b)=>(b.submittedAt||'').localeCompare(a.submittedAt||''))[0];
+    if(!pending){
+      badge.hidden=true;
+      badge.textContent='';
+      badge.className='category-review-badge';
+      badge.title='';
+      badge.removeAttribute('aria-label');
+      return;
+    }
+    const shortCat=path=>String(path||'').split('>').pop().trim();
+    badge.hidden=false;
+    badge.textContent='变更待审';
+    badge.className='category-review-badge pending';
+    badge.title='品类变更待审核：申请调整为 '+shortCat(pending.target)+'，点击查看审核进度';
+    badge.setAttribute('aria-label',badge.title);
   }
 }
 function renderProductDetail(id){
@@ -60,15 +80,17 @@ function renderProductDetail(id){
   const region=x.region||'';
   let pillHTML='';
   const countries=['美国','加拿大','墨西哥','德国','西班牙','法国','意大利','波兰','英国','日本','韩国','东南亚','中东','澳洲'];
+  const availableCountries=[];
   countries.forEach(c=>{
     let cls='no';
     if((region.includes('英国')||region.includes('英规'))&&c==='英国')cls='';
     else if((region.includes('欧规')||region.includes('德国')||region.includes('欧洲'))&&['德国','西班牙','法国','意大利','波兰'].includes(c))cls='';
     else if((region.includes('美国')||region.includes('美规'))&&c==='美国')cls='';
+    if(!cls)availableCountries.push(c);
     pillHTML+=`<span class="country-pill ${cls}">${c} ${cls?'不可售':'可售'}</span>`;
   });
-  document.getElementById('specSalePills').innerHTML=pillHTML;
-  document.getElementById('totalSalePills').innerHTML=pillHTML;
+  document.getElementById('specSalePills').innerHTML=compactSalePills(availableCountries);
+  document.getElementById('totalSalePills').innerHTML=compactSalePills(availableCountries);
   document.getElementById('bottomCountryPills').innerHTML=pillHTML;
   const strip=document.getElementById('productVariantStrip');
   const stripCards=(members.length?members:[x]).map(m=>`<div class="variant-card ${m.id===id?'active':''}" role="button" tabindex="0" onclick="navigateToProduct('${m.id}')" onkeydown="if(event.key==='Enter')navigateToProduct('${m.id}')"><img src="${thumbs[m.img]}" alt="商品图"><div><div class="variant-id">${detailSkuCode(m)}</div><div class="variant-desc">${escapeHtml(variantDesc(m))}</div><div class="variant-sub">${m.id} · ${m.id===id?'当前 SKU':'查看该区域产品'}</div></div></div>`).join('');
@@ -283,8 +305,9 @@ renderProductDetail = function(id){
   const region=current.region, allCountries=['美国','加拿大','墨西哥','德国','西班牙','法国','意大利','波兰','英国','日本','韩国','东南亚','中东','澳洲'];
   const available=new Set(countryTextForRegion(region).split('、'));
   const pills=allCountries.map(c=>`<span class="country-pill ${available.has(c)?'':'no'}">${c} ${available.has(c)?'可售':'不可售'}</span>`).join('');
-  document.getElementById('specSalePills').innerHTML=pills;
-  document.getElementById('totalSalePills').innerHTML=pills;
+  const summary=compactSalePills(allCountries.filter(c=>available.has(c)));
+  document.getElementById('specSalePills').innerHTML=summary;
+  document.getElementById('totalSalePills').innerHTML=summary;
   document.getElementById('bottomCountryPills').innerHTML=pills;
   const variants=skuVariantsForSpu(item);
   const strip=document.getElementById('productVariantStrip');

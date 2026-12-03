@@ -15,7 +15,9 @@
       <div class="fitem"><label for="matrixRegion">注册地</label><select id="matrixRegion"><option value="">请选择</option></select></div>
       <div class="fitem"><label for="matrixLevel">品牌等级</label><select id="matrixLevel"><option value="">请选择</option><option>公司级</option><option>BG级</option><option>BU级</option><option>通用级</option></select></div>
       <div class="fitem"><label for="matrixDepartment">归属部门</label><select id="matrixDepartment"><option value="">请选择</option></select></div>
-      <div class="fitem"><label for="matrixUsed">是否使用</label><select id="matrixUsed"><option value="">请选择</option><option>是</option><option>否</option></select></div>
+      <div class="fitem"><label for="matrixAuthorizedCategory">授权品类</label><select id="matrixAuthorizedCategory"><option value="">请选择</option></select></div>
+      <div class="fitem matrix-category-filter"><label for="matrixCurrentCategory">品牌使用品类</label><select id="matrixCurrentCategory"><option value="">请选择</option></select></div>
+      <div class="fitem matrix-category-filter"><label for="matrixHistoryCategory">品牌历史使用品类</label><select id="matrixHistoryCategory"><option value="">请选择</option></select></div>
       <div class="fitem"><label for="matrixGmvMin">近一年GMV</label><input id="matrixGmvMin" type="number" min="0" placeholder="最小值"><span style="color:#c3c7ce">~</span><input id="matrixGmvMax" type="number" min="0" placeholder="最大值" style="min-width:96px"></div>
       <div class="btns">
         <button class="btn primary" id="matrixSearch">搜索</button>
@@ -29,9 +31,9 @@
   <div class="card">
     <div class="toolbar">
       <span class="title">品牌矩阵</span>
-      <span class="count" id="matrixCount">共 0 行</span>
       <nav class="matrix-group-nav" aria-label="表格分组定位"><button type="button" data-group-target="b">基本信息</button><button type="button" data-group-target="c">当前使用</button><button type="button" data-group-target="h">历史使用</button><button type="button" data-group-target="p">产出情况</button></nav>
       <div class="right">
+        <span class="matrix-data-note" role="note">近 1/3/12 个月 GMV 滚动统计，结果随数据更新</span>
         <button class="btn" id="matrixColumns">列设置</button>
       </div>
     </div>
@@ -40,15 +42,14 @@
       <table id="tbl"></table>
     </div>
 
-    <div class="pager"><span id="matrixPaginationSummary">每页 10 条，共 0 页</span><div class="right"><button class="pg" id="matrixPrev">‹</button><span id="matrixPageNumber">1 / 1</span><button class="pg" id="matrixNext">›</button></div></div>
-  </div>
-  <div class="note">每行代表一个品牌在一个注册地，多个注册记录的授权号、品类等合并展示。两份导出表中有对应字段但值为空时保留空白；品牌类型、等级、状态及导出表没有提供的使用、历史和 GMV 为演示数据。Caroline's Home 店铺名称取自截图；Garvee 店铺仅部分名称取自截图，其他名称为模拟，显示数量不代表真实总数。</div>
-</div>
-<div class="matrix-shop-overlay" id="matrixShopOverlay" hidden>
-  <div class="matrix-shop-dialog" role="dialog" aria-modal="true" aria-labelledby="matrixShopTitle">
-    <div class="matrix-shop-head"><strong id="matrixShopTitle"></strong><button type="button" id="matrixShopClose" aria-label="关闭店铺列表">×</button></div>
-    <p id="matrixShopDescription"></p>
-    <ol id="matrixShopList"></ol>
+    <div class="pager" aria-label="分页">
+      <span id="matrixTotal">共 0 条</span>
+      <select id="matrixPageSize" aria-label="每页条数"><option value="10">10条/页</option><option value="20" selected>20条/页</option><option value="50">50条/页</option></select>
+      <button class="pg pager-arrow" id="matrixPrev" type="button" aria-label="上一页">‹</button>
+      <div class="pager-pages" id="matrixPages"></div>
+      <button class="pg pager-arrow" id="matrixNext" type="button" aria-label="下一页">›</button>
+      <label class="pager-jump">前往 <input id="matrixJump" type="number" min="1" value="1" aria-label="跳转页码"> 页</label>
+    </div>
   </div>
 </div>
 <script src="../assets/js/data/brand-matrix-data.js"></script>

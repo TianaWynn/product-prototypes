@@ -25,7 +25,22 @@
 .info-panel h4{margin:0 0 7px;color:#303133;font-size:12px;font-weight:600}
 .info-line{margin:4px 0;overflow-wrap:anywhere}
 .info-line .label{color:#909399}
+.product-category-line{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.product-category-line .label{flex:none}
+#productEffectiveCategory{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.category-review-badge{display:inline-flex;align-items:center;flex:none;vertical-align:middle;padding:2px 7px;border:1px solid #efd5a5;border-radius:3px;background:#fff7e9;color:#9b681f;font-family:inherit;font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap;cursor:pointer}
+.category-review-badge:hover{border-color:#dfbd7c;background:#fff0d6;color:#805313;text-decoration:underline}
+.category-review-badge.rejected{border-color:#f3d0cd;background:#fff2f1;color:#ca6760}
+.category-review-badge.rejected:hover{border-color:#e99c96;color:#b9524b}
+.category-review-badge.pending{border-color:#efd5a5;background:#fff7e9;color:#9b681f}
+.category-review-badge.pending:hover{border-color:#dfbd7c;background:#fff0d6;color:#805313}
+.category-review-badge.approved{border-color:#bfe4b5;background:#eef8e9;color:#4f8f42}
+.category-review-badge.approved:hover{border-color:#9bd08c;background:#e3f5db;color:#3f7534}
+.category-review-badge[hidden]{display:none}
 .country-pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.info-panel .country-pills{display:inline-flex;vertical-align:middle;margin:0 0 0 3px;max-width:calc(100% - 62px);gap:3px}
+.info-panel .country-pill{padding:1px 4px;font-size:10px;white-space:nowrap}
+.country-pill.more{background:#edf8f6;border-color:#c5e7e3;color:#238f87}
 .country-pill{padding:2px 5px;font-size:11px;border-radius:3px;background:#f0f9eb;border:1px solid #d7edc8;color:#67c23a}
 .country-pill.no{background:#fef0f0;border-color:#fde2e2;color:#f56c6c}
 .country-pill.pending{background:#fdf6ec;border-color:#f5dab1;color:#bd7815}

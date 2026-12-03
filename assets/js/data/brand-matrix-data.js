@@ -1,66 +1,68 @@
 const groups = [
   { id: 'b', name: '品牌基本信息（20）', cls: 'gb', cols: [
-    { t: '品牌类型', w: 120, sticky: 'first', hint: '注册记录级', reg: true },
-    { t: '品牌名', w: 152, sticky: 'second' },
-    { t: '注册地', w: 88 },
-    { t: '授权号', w: 130 },
-    { t: '品牌归属部门', w: 130 },
-    { t: '授权品类', w: 168 },
-    { t: '注册公司', w: 150 },
-    { t: '联系方式', w: 96, nodata: true },
-    { t: '品牌状态', w: 82, nodata: true },
-    { t: '注册成功时间', w: 100, nodata: true },
-    { t: '注册号', w: 92, nodata: true },
-    { t: '有效期', w: 96, nodata: true },
-    { t: '备案店铺', w: 150 },
-    { t: '授权店铺', w: 210 },
-    { t: '品牌归属', w: 92 },
-    { t: '支持品类组', w: 170 },
-    { t: '品牌负责人', w: 105 },
-    { t: '注册状态', w: 92 },
-    { t: '注册方式', w: 92 },
-    { t: '申请部门', w: 115 }
+    { t: '品牌类型', w: 112, sticky: 'first', reg: true },
+    { t: '品牌名', w: 146, sticky: 'second' },
+    { t: '注册地', w: 98 },
+    { t: '授权号', w: 148 },
+    { t: '品牌归属部门', w: 146 },
+    { t: '授权品类', w: 180 },
+    { t: '注册公司', w: 190 },
+    { t: '联系方式', w: 126, nodata: true },
+    { t: '品牌状态', w: 100, nodata: true },
+    { t: '注册成功时间', w: 142, nodata: true },
+    { t: '注册号', w: 124, nodata: true },
+    { t: '有效期', w: 124, nodata: true },
+    { t: '备案店铺', w: 176 },
+    { t: '授权店铺', w: 198 },
+    { t: '品牌归属', w: 104 },
+    { t: '支持品类组', w: 146 },
+    { t: '品牌负责人', w: 114 },
+    { t: '注册状态', w: 108 },
+    { t: '注册方式', w: 108 },
+    { t: '申请部门', w: 136 }
   ]},
   { id: 'c', name: '品牌当前使用情况（5）', cls: 'gc', cols: [
-    { t: '是否使用', w: 72 },
-    { t: '品牌使用品类', w: 190, hint: '近1年 GMV Top3' },
-    { t: '使用部门', w: 190, hint: '近1年 GMV Top3' },
-    { t: '使用平台', w: 190, hint: '近1年 GMV Top3' },
-    { t: '是否店铺停用', w: 110 }
+    { t: '是否使用', w: 100, hint: '存在正常在售 Listing，且其所属店铺为品牌备案或授权店铺，即视为已使用。' },
+    { t: '品牌使用品类', w: 214, hint: '统计该品牌在对应注册地站点近一年的 GMV，按一级品类汇总，展示排名前三的品类及其 GMV、占比。仅统计正常运营且在售的 Listing。' },
+    { t: '使用部门', w: 214, hint: '统计该品牌在对应注册地站点近一年的 GMV，按 BU 汇总，展示排名前三的部门及其 GMV、占比。仅统计正常运营且在售的 Listing。' },
+    { t: '使用平台', w: 214, hint: '统计该品牌在对应注册地站点近一年的 GMV，按平台汇总，展示排名前三的平台及其 GMV、占比。仅统计正常运营且在售的 Listing。' },
+    { t: '是否店铺停用', w: 184, hint: '解除该品牌备案或授权关系的店铺中，处于停用状态的店铺及其当前状态。' }
   ]},
   { id: 'h', name: '品牌历史使用情况（8）', cls: 'gh', cols: [
-    { t: '品牌历史使用品类', w: 190, hint: '不限 listing 状态' },
-    { t: '历史使用部门', w: 190, hint: '不限 listing 状态' },
-    { t: '历史使用平台', w: 190, hint: '不限 listing 状态' },
-    { t: '历史备案店铺', w: 200 },
-    { t: '历史授权店铺', w: 200 },
-    { t: '解除备案店铺', w: 150 },
-    { t: '解除授权店铺', w: 150 },
-    { t: '关闭店铺情况', w: 180 }
+    { t: '品牌历史使用品类', w: 214, hint: '统计该品牌在对应注册地站点近一年的 GMV，按一级品类汇总，展示排名前三的品类及其 GMV、占比。统计全部 Listing。' },
+    { t: '历史使用部门', w: 214, hint: '统计该品牌在对应注册地站点近一年的 GMV，按 BU 汇总，展示排名前三的部门及其 GMV、占比。统计全部 Listing。' },
+    { t: '历史使用平台', w: 214, hint: '统计该品牌在对应注册地站点近一年的 GMV，按平台汇总，展示排名前三的平台及其 GMV、占比。统计全部 Listing。' },
+    { t: '历史备案店铺', w: 190, hint: '曾备案该品牌的全部店铺，包括当前备案和已解除备案的店铺。' },
+    { t: '历史授权店铺', w: 198, hint: '曾获得该品牌授权的全部店铺，包括当前授权和已解除授权的店铺。' },
+    { t: '解除备案店铺', w: 184, hint: '曾备案该品牌、后续已解除备案的店铺。' },
+    { t: '解除授权店铺', w: 184, hint: '曾获得该品牌授权、后续已解除授权的店铺。' },
+    { t: '关闭店铺情况', w: 184, hint: '历史备案或授权店铺中，处于关闭弃号或暂时关闭状态的店铺。' }
   ]},
   { id: 'p', name: '产出情况（4）', cls: 'gp', cols: [
-    { t: '近1个月GMV', w: 108 },
-    { t: '近3个月GMV', w: 108 },
-    { t: '近一年GMV', w: 108, hint: '按注册地拆分' },
-    { t: '品牌等级', w: 92, hint: '注册记录级 · 规则待定', reg: true }
+    { t: '近1个月GMV', w: 132 },
+    { t: '近3个月GMV', w: 132 },
+    { t: '近一年GMV', w: 132 },
+    { t: '品牌等级', w: 100, reg: true }
   ]}
+];
+
+// 品牌注册的系统可选注册地；样例品牌不一定覆盖每个选项。
+const registrationRegionOptions = [
+  '中国', '美国', '欧盟', '德国', '英国', '法国', '日本', '韩国', '巴西', '印度',
+  '加拿大', '俄罗斯', '墨西哥', '澳大利亚', '土耳其', '埃及', '沙特阿拉伯',
+  '阿联酋', '南非', '马来西亚', '菲律宾', '泰国', '印度尼西亚', '新加坡', '越南'
 ];
 
 const dash = '<span style="color:#c3c7ce">—</span>';
 
 function top3(list) {
-  if (!list || !list.length) return '<span class="no">无销售</span>';
+  if (!list || !list.length) return dash;
   return '<div class="top3">' + list.map(function (x) {
     var percent = Math.max(0, Math.min(100, Number.parseFloat(x.p) || 0));
     return '<div class="top3-item"><div class="top3-line"><span class="top3-name" title="' + x.n + '">' + x.n + '</span>'
       + '<span class="top3-value">' + x.v + '</span><span class="top3-percent">' + x.p + '</span></div>'
       + '<div class="top3-track"><i style="width:' + percent + '%"></i></div></div>';
   }).join('') + '</div>';
-}
-
-function tags(list, cls) {
-  if (!list || !list.length) return '<span class="no">无</span>';
-  return '<span class="matrix-list ' + (cls || '') + '">' + list.join('、') + '</span>';
 }
 
 // 基础字段节选自 2026-11-19 品牌管理、品牌注册导出；类型、等级为原型单选示意。

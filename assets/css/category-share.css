@@ -6,3 +6,4 @@
 .category-share-mode #productView button,
 .category-share-mode #productView a,
 .category-share-mode #productView [role="button"]{opacity:.45;cursor:not-allowed;pointer-events:none}
+.category-share-mode #productView #productCategoryReviewBadge{opacity:1;cursor:pointer;pointer-events:auto}
