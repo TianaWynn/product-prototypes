@@ -227,11 +227,10 @@
     const label=r.status==='approved'?'审核通过':r.status==='rejected'?'审核驳回':r.status==='cancelled'?statusText(r):'待审批';
     const cancellation=r.status==='cancelled'?history.slice().reverse().find(h=>/取消|撤回/.test(h.action)):null;
     const reviewer=r.status==='cancelled'?'--':decision?.who||(r.reviewers||workflow[0].people)[0];
-    // 被新申请替代的旧单：只做文字说明，不做跳转
+    // 被新申请替代的旧单：把状态说明直接替换成取消原因，不额外加行
     const isSuperseded=r.status==='cancelled'&&r.cancelType==='superseded';
-    const supersededHint=isSuperseded?'<div class="superseded-hint"><span>已有新品类变更申请，该申请自动取消</span></div>':'';
-    const noteText=isSuperseded?'商品仍显示原品类':(cancellation?.comment||decision?.comment||'--');
-    $('progressContent').innerHTML=`<div class="progress-steps"><div class="progress-step ${state}"><span class="progress-dot"></span><strong>1级审核【${label}】</strong><span>${esc(reviewer)}</span><time>${esc(cancellation?.time||decision?.time||'--')}</time><span>${esc(noteText)}</span></div></div>${supersededHint}`;
+    const noteText=isSuperseded?'已有新品类变更申请，该申请自动取消':(cancellation?.comment||decision?.comment||'--');
+    $('progressContent').innerHTML=`<div class="progress-steps"><div class="progress-step ${state}"><span class="progress-dot"></span><strong>1级审核【${label}】</strong><span>${esc(reviewer)}</span><time>${esc(cancellation?.time||decision?.time||'--')}</time><span>${esc(noteText)}</span></div></div>`;
     openDialog('progressDialog');
   }
   function openDecision(ids) {
