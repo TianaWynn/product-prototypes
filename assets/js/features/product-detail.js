@@ -55,7 +55,7 @@ function renderProductCategoryReview(id){
     badge.hidden=false;
     badge.textContent='变更待审';
     badge.className='category-review-badge pending';
-    badge.title='品类变更待审核：申请调整为 '+shortCat(pending.target)+'，点击查看审核进度';
+    badge.title='品类变更待审核：申请调整为 '+shortCat(pending.target)+'，点击查看待审核申请';
     badge.setAttribute('aria-label',badge.title);
   }
 }

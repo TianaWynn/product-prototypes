@@ -63,8 +63,8 @@ document.getElementById('spuEditForm').addEventListener('submit',event=>{
   if(approved&&newRequest){
     const title=document.getElementById('spuEditConfirmTitle');
     const message=document.getElementById('spuEditConfirmMessage');
-    title.textContent=pending?'重新发起品类变更审核':'发起品类变更审核';
-    message.textContent=pending?'保存后将发起新的品类变更审核，原待审核申请会自动取消。新申请审核通过前，商品仍显示原品类。是否继续保存？':'保存后将发起品类变更审核。审核通过前，商品仍显示原品类。是否继续保存？';
+    title.textContent='保存提示';
+    message.textContent=pending?'当前 SPU 已审核通过，且已有一条品类修改正在审核中。保存后，本次修改会重新提交审核，原待审核申请将自动取消，是否继续保存？':'当前 SPU 已审核通过，保存后将发起品类变更审核；审核通过前，产品仍显示原品类，是否继续保存？';
     document.getElementById('spuEditConfirm').hidden=false;
     document.getElementById('spuEditContinueSave').focus();
     return;

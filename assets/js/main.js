@@ -45,7 +45,7 @@
   window.showRegistrationPage = function () { router.show('registration'); };
   var reviewFrame = document.querySelector('#categoryReviewView iframe');
   var requestedSpu = '';
-  var requestedProgressSpu = '';
+  var requestedReviewSpu = '';
   var reviewReady = false;
   var queuedSpuSave = null;
   window.categoryReviewProducts = {};
@@ -56,10 +56,10 @@
     reviewFrame.contentWindow.postMessage({type:'category-review-save-spu',payload:payload}, '*');
   };
   window.showCategoryReviewPage = function () { router.show('categoryReview'); };
-  window.openCategoryReviewProgress = function (spu) {
-    requestedProgressSpu = spu;
+  window.openCategoryReviewForSpu = function (spu) {
+    requestedReviewSpu = spu;
     router.show('categoryReview');
-    if (reviewReady) { reviewFrame.contentWindow.postMessage({type:'category-review-show-progress',spu:spu}, '*'); requestedProgressSpu=''; }
+    if (reviewReady) { reviewFrame.contentWindow.postMessage({type:'category-review-filter-pending',spu:spu}, '*'); requestedReviewSpu=''; }
   };
   window.showProductModule = function (title) { document.getElementById('productModuleTitle').textContent = title; router.show('productModule'); };
   window.openCategoryChangeFromProduct = function () {
@@ -81,7 +81,7 @@
     window.categoryReviewRequests = event.data.requests || [];
     window.categoryReviewOptions = event.data.categories || [];
     reviewReady = true;
-    if (requestedProgressSpu) { reviewFrame.contentWindow.postMessage({type:'category-review-show-progress',spu:requestedProgressSpu}, '*'); requestedProgressSpu=''; }
+    if (requestedReviewSpu) { reviewFrame.contentWindow.postMessage({type:'category-review-filter-pending',spu:requestedReviewSpu}, '*'); requestedReviewSpu=''; }
     if (queuedSpuSave) { var payload = queuedSpuSave; queuedSpuSave = null; window.submitSpuEditChange(payload); }
     spuData.forEach(function (item) { if (window.categoryReviewProducts[item.id]?.title) item.title=window.categoryReviewProducts[item.id].title; });
     if (typeof renderTable === 'function') renderTable();

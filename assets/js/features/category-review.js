@@ -285,10 +285,12 @@
     window.addEventListener('message', event=>{
       if(event.source!==window.parent)return;
       if(event.data?.type==='category-review-get-state'){publishState();return;}
-      if(event.data?.type==='category-review-show-progress'){
-        const requests=data.requests.filter(r=>r.spu===event.data.spu).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
-        const latest=requests.find(r=>r.status==='pending')||requests[0];
-        if(latest){statusFilter=latest.status;page=1;render();openProgress(latest.id);}
+      if(event.data?.type==='category-review-filter-pending'){
+        closeDialogs();selectedIds.clear();statusFilter='pending';page=1;
+        document.querySelectorAll('.filter-grid input').forEach(input=>input.value='');
+        $('filterSpu').value=event.data.spu||'';
+        appliedFilters={spu:$('filterSpu').value};
+        render();
         return;
       }
       if(event.data?.type==='category-review-save-spu'){
