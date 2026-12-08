@@ -109,6 +109,15 @@ const duplicateDetectionData = {
  }
 };
 
+// 新评分结果示意：仅这一条演示新版字段；其他旧记录保留缺分状态。
+{
+ const sample=duplicateDetectionData['PHK_3ES4'];
+ const rows=JSON.parse(sample.duplicate_items_json);
+ Object.assign(rows[0],{total_score:88.42,image_score:93,attribute_match_percent:83.33,attribute_match_count:5,title_score:84.6,title_judgement:'标题主体一致',purchase_judgement:'供应商与采购价一致'});
+ Object.assign(rows[1],{total_score:76.9,image_score:89,attribute_match_percent:50,attribute_match_count:3,title_score:87,title_judgement:'标题主体一致',purchase_judgement:'采购信息不同'});
+ sample.duplicate_items_json=JSON.stringify(rows);
+}
+
 
 // 原型补充案例。下列 taskState 为 ERP 的异步任务状态；mock_trace 是用于演示“没有候选”的扩展信息，当前 Skill 不返回。
 const duplicateCases = [
