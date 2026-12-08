@@ -1,6 +1,7 @@
 .workspace-topbar{height:40px;background:#27394c;color:#fff;display:flex;align-items:center;position:sticky;top:0;z-index:20;padding:0 22px 0 0;gap:32px;font-size:13px}
 .workspace-logo{width:218px;flex:none;background:#1d303b;height:40px;display:flex;align-items:center;padding-left:24px;font-size:21px;letter-spacing:1px;font-weight:700;color:#ec7900}.workspace-logo span{color:#37b8ac}
 .workspace-topbar nav{white-space:nowrap;font-weight:600}.workspace-slogan{margin-left:auto;font-size:12px;white-space:nowrap}
+.workspace-approval-entry{margin-left:auto;white-space:nowrap;border:1px solid #758595;border-radius:3px;background:#344a5b;color:#fff;padding:5px 11px;font-size:12px;cursor:pointer}.workspace-approval-entry:hover{background:#2db7ac}.workspace-approval-entry span{margin-left:5px;background:#f26368;color:#fff;border-radius:10px;padding:1px 5px}.workspace-approval-entry+.workspace-slogan{margin-left:0}
 .workspace-sidebar{position:fixed;top:40px;bottom:0;left:0;width:218px;background:#1d303b;color:#aabec9;z-index:19;overflow:auto}
 .workspace-side-title{height:99px;display:flex;align-items:flex-start;justify-content:center;padding-top:40px;color:#fff;font-size:17px;font-weight:700;letter-spacing:1px}
 .workspace-side-heading{padding:18px 16px;background:#203541;color:#c8d9e3;font-weight:600;margin-top:5px}

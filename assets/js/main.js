@@ -16,11 +16,13 @@
   router.register('brandMatrix', document.getElementById('brandMatrixView'));
   router.register('categoryReview', document.getElementById('categoryReviewView'));
   router.register('preProject', document.getElementById('preProjectView'));
+  router.register('approval', document.getElementById('approvalView'));
   router.register('productLine', document.getElementById('productLineView'));
   function updateShell(name) {
     var crumb = document.getElementById('workspaceCrumb');
     var labels = { project: '商品管理　/　商品列表', preProject: '立项管理　/　1-预立项阶段', productLine: '基础配置　/　2-品线配置', product: '商品管理　/　产品详情', spuEdit:'开发模板　/　编辑SPU', registration: '品牌管理　/　品牌注册', brandMatrix: '品牌管理　/　品牌矩阵', categoryReview: '商品管理　/　品类审核', productModule: '商品管理　/　' + (document.getElementById('productModuleTitle').textContent || '其他功能') };
     if (crumb) crumb.textContent = '☰　' + (labels[name] || labels.project);
+    if (crumb && name === 'approval') crumb.textContent = '☰　立项管理　/　审批管理　/　待审批/待办';
     document.querySelectorAll('.workspace-side-link').forEach(function (el) {
       var sidebarView = name === 'product' ? (shareMode ? 'categoryReview' : 'project') : name;
       var matched = el.dataset.view === sidebarView;
@@ -41,6 +43,7 @@
   };
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
   window.showPreProjectPage = function () { router.show('preProject'); };
+  window.showApprovalPage = function () { router.show('approval'); };
   window.showProductLinePage = function () { router.show('productLine'); };
   window.showRegistrationPage = function () { router.show('registration'); };
   var reviewFrame = document.querySelector('#categoryReviewView iframe');
@@ -87,5 +90,6 @@
     if (typeof renderTable === 'function') renderTable();
     if (router.current() === 'product' && typeof activeProductSpu === 'string' && typeof renderProductCategoryReview === 'function') renderProductCategoryReview(activeProductSpu);
   });
-  router.show(shareMode ? 'categoryReview' : (new URLSearchParams(location.search).get('start') === 'category-review' ? 'categoryReview' : 'project'));
+  router.show(shareMode ? 'categoryReview' : (new URLSearchParams(location.search).get('start') === 'category-review' ? 'categoryReview' : (new URLSearchParams(location.search).get('start') === 'approval' ? 'approval' : 'project')));
 })();
+
