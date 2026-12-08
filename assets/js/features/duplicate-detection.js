@@ -752,7 +752,7 @@ function detectionModalFooter(id,mode){
     const listed=all.filter(x=>x.duplicate_type!=='非重复');
     const priority={'相同产品':0,'同款产品':1,'疑似重复':2};
     const klass={'相同产品':'duplicate','同款产品':'style','疑似重复':'suspected'};
-    const sorted=[...listed].sort((a,b)=>(priority[a.duplicate_type]??5)-(priority[b.duplicate_type]??5));
+    const sorted=[...listed].sort((a,b)=>(priority[a.duplicate_type]??5)-(priority[b.duplicate_type]??5)||((b.total_score??-1)-(a.total_score??-1)));
     const counts={all:sorted.length,duplicate:0,style:0,suspected:0};
     sorted.forEach(x=>{const k=klass[x.duplicate_type]||'none';if(k in counts)counts[k]++;});
     const filtered=dupFilter==='all'?sorted:sorted.filter(x=>(klass[x.duplicate_type]||'none')===dupFilter);
@@ -766,13 +766,19 @@ function detectionModalFooter(id,mode){
       const img=x.similar_image&&/^https?:\/\//.test(x.similar_image)?x.similar_image:thumbs[y?.img ?? x.demo_img_index ?? 0];
       const code=escapeHtml(x.similar_spu||'');
       const vi=startIdx+i;
+      const score=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
+      const detail=(value,note)=>`${score(value)}<small class="dup-score-note">${escapeHtml(note||'')}</small>`;
       return `<tr>
         <td class="dup-result-first-col"><span class="dup-result-tag ${klass[x.duplicate_type]||'none'}">${escapeHtml(x.duplicate_type||'—')}</span></td>
+        <td><strong class="dup-score-main">${score(x.total_score)}</strong></td>
         <td><span class="dup-spu-static">${code||'-'}</span></td>
         <td class="dup-sku-col">${x.similar_sku?`<a class="spu-link dup-sku-link" href="javascript:void(0)" onclick="openDuplicateCandidate('${code}')">${escapeHtml(x.similar_sku)}</a>`:'-'}</td>
         <td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品图" title="点击放大" onclick="openDupImage(${vi})" onerror="this.style.display='none'">`:'—'}</td>
         <td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>
-        <td class="dup-reason-col">${fullReasonMarkup(x)}</td>
+        <td>${detail(x.title_ai_score??x.title_score,x.title_judgement||x.title_summary)}</td>
+        <td>${detail(x.image_ai_score??x.image_score,x.image_judgement||x.image_summary)}</td>
+        <td>${detail(x.attribute_match_percent,x.attribute_match_count==null?'':`命中 ${x.attribute_match_count}/6`)}</td>
+        <td class="dup-reason-col">${escapeHtml(x.purchase_judgement||x.purchase_comparison||'—')}<small class="dup-score-note">${escapeHtml(x.reason||x.difference||'')}</small></td>
       </tr>`;
     }).join('');
     const chips=[
@@ -787,9 +793,9 @@ function detectionModalFooter(id,mode){
       <div class="dup-rule-inline" id="dupRulesInline"${dupRulesOpen?'':' style="display:none"'}>${rulesReference()}</div>
       <div class="dup-filter-bar">${chips}</div>
       <div class="dup-table-wrap dup-all-list"><table class="dup-candidates-table">
-      <colgroup><col style="width:9%"><col style="width:11%"><col style="width:13%"><col style="width:8%"><col style="width:20%"><col style="width:39%"></colgroup>
-      <thead><tr><th>检测结果</th><th>SPU</th><th>代表 SKU</th><th>主图</th><th>产品标题</th><th>判断依据</th></tr></thead>
-      <tbody>${body||'<tr><td colspan="6"><div class="dup-empty">该分类下没有检测记录</div></td></tr>'}</tbody></table></div>${pager}`;
+      <colgroup><col style="width:100px"><col style="width:78px"><col style="width:105px"><col style="width:125px"><col style="width:75px"><col style="width:190px"><col style="width:145px"><col style="width:145px"><col style="width:105px"><col style="width:210px"></colgroup>
+      <thead><tr><th>重复判断</th><th>综合分</th><th>SPU</th><th>代表 SKU</th><th>主图</th><th>产品标题</th><th>标题分／主体判断</th><th>图片分／外形判断</th><th>属性分</th><th>采购及依据</th></tr></thead>
+      <tbody>${body||'<tr><td colspan="10"><div class="dup-empty">该分类下没有检测记录</div></td></tr>'}</tbody></table></div>${pager}<p class="dup-score-footnote">综合分＝图片×50%＋属性×30%＋标题×20%；“—”表示旧记录未提供该分数，不代表 0 分。检测结果供审核参考。</p>`;
   };
 renderDuplicateReportBody=function(){
     const item=getSpu(duplicateModalSpu);if(!item)return;
@@ -798,6 +804,9 @@ renderDuplicateReportBody=function(){
     try{items=JSON.parse(d.duplicate_items_json||'[]');if(!Array.isArray(items))items=[]}catch(e){items=[]}
     const state=detectionState(item.id);
     const listed=items.filter(x=>x.duplicate_type!=='非重复');
+    const highest=listed.map(x=>x.total_score).filter(x=>x!==null&&x!==undefined&&Number.isFinite(Number(x))).reduce((a,b)=>Math.max(a,Number(b)),-1);
+    const countTags=[['相同',d.same_product_count],['同款',d.same_style_count],['疑似',d.suspected_count]].filter(([,n])=>Number(n)>0).map(([name,n])=>`<span>${name} ${n}</span>`).join('');
+    const overview=listed.length?`<div class="dup-modal-overview"><strong>最高相似分 ${highest<0?'—':highest.toFixed(2)}</strong><div>${countTags}</div></div>`:'';
     const content=listed.length
       ? renderAllDuplicateCandidates(items)
       : '<div class="dup-zero"><div class="dup-zero-icon">✓</div><h4>本次未发现重复产品</h4><p>本次检测未发现相同、同款或疑似重复产品。</p></div>';
@@ -806,7 +815,7 @@ renderDuplicateReportBody=function(){
     // 检测报告内容宽（判断依据列要放 4 行文字），单独加宽这个弹窗。
     document.getElementById('modal').classList.add('modal-dup');
     // 不再单独开「检测结果 / 判定规则」tab，规则挂到「检测明细」标题右侧下拉。
-    document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+content;
+    document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+overview+content;
 };
 openDuplicateDetection=function(id){
   if(detectionState(id)==='not-applicable')return;

@@ -52,6 +52,13 @@
 .dup-layout-tag{font-size:10px;color:#708192;padding:1px 6px;border:1px solid #dae3ed;border-radius:2px;background:#f7f9fc}
 .dup-all-list .dup-candidates-table{min-width:800px}
 .dup-all-list .dup-candidates-table td{line-height:1.6}
+.dup-all-list .dup-candidates-table{min-width:1380px}
+.dup-score-main{font-size:14px;color:#3c5261;font-variant-numeric:tabular-nums}
+.dup-score-note{display:block;color:#7b8996;line-height:1.45;margin-top:4px;white-space:normal}
+.dup-score-footnote{font-size:11px;color:#8794a0;margin:9px 0 0}
+.dup-modal-overview{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:13px 0 4px;padding:11px 13px;border:1px solid #dce9e8;border-left:3px solid #69c9c0;background:#f8fbfb;color:#3b5160;font-size:13px}
+.dup-modal-overview strong{font-size:15px}
+.dup-modal-overview>div{display:flex;gap:12px;flex-wrap:wrap}
 .dup-result-tag{font-size:11px;white-space:nowrap;display:inline-block;border-radius:3px;padding:2px 6px;font-weight:500}
 .dup-result-tag.duplicate{color:#bf5f5f;background:#fdf2f2;border:1px solid #f4dede}
 .dup-result-tag.style{color:#a9782f;background:#fdf8ef;border:1px solid #f0e2c8}
