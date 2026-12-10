@@ -324,9 +324,13 @@
 .dup-img-nav.prev{left:-48px}
 .dup-img-nav.next{right:-48px}
 
-/* 候选来源：只在「同项目」时给 SPU+代表 SKU 两格套一个框，框内居中；跨项目不标记，不影响排序与判定。 */
-.dup-preview-list .dup-candidates-table td.dup-scope-cell{vertical-align:middle;padding-top:0;padding-bottom:0}
-.dup-scope-box{display:block;background:#fdf8ef;border:1px solid #f0e2c8;border-radius:3px;padding:5px 4px;margin:6px -6px}
-.dup-scope-box>.dup-spu-static,.dup-scope-box>.dup-sku-link{display:block;text-align:center;white-space:normal;word-break:break-all}
-.dup-scope-inline{display:block;font-style:normal;font-size:10px;line-height:1.5;color:#a9782f;text-align:center;margin:0 0 4px;cursor:default}
+/* 候选来源：同项目时在 SPU 编码下方单独一行小标签，与 SPU 分开；仅标记，不影响排序与判定。 */
+.dup-scope-inline{display:block;font-style:normal;font-size:10px;line-height:1.6;color:#a9782f;background:#fdf8ef;border:1px solid #f0e2c8;border-radius:2px;padding:0 4px;margin:4px auto 0;width:fit-content;cursor:default}
 
+/* 弹窗候选表：SPU、代表 SKU、产品标题三列统一居中；SPU 允许换行（兼容双字段写法）。 */
+.dup-preview-list .dup-candidates-table .dup-spu-col,
+.dup-preview-list .dup-candidates-table .dup-sku-col,
+.dup-preview-list .dup-candidates-table .dup-title-col{text-align:center}
+.dup-preview-list .dup-candidates-table .dup-spu-static,
+.dup-preview-list .dup-candidates-table .dup-sku-link{display:block;white-space:normal;word-break:break-word;line-height:1.55}
+.dup-preview-list .dup-candidates-table .dup-title-col{line-height:1.6}
