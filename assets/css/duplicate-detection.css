@@ -324,6 +324,5 @@
 .dup-img-nav.prev{left:-48px}
 .dup-img-nav.next{right:-48px}
 
-/* 候选来源：只在「同项目」时于检测结果后追加小字，跨项目不额外标记；仅影响排序与筛选，不改变重复类别判定。 */
-.dup-scope-inline{display:block;font-style:normal;font-size:11px;line-height:1.5;color:#a9782f;margin-top:3px;white-space:nowrap;cursor:default}
-.dup-filter-split{width:1px;height:14px;background:#e4e7ed;margin:4px 5px 0 4px;align-self:flex-start}
+/* 候选来源：只在「同项目」时于 SPU 后追加一个小角标，跨项目不标记；仅影响排序，不改变重复类别判定。 */
+.dup-scope-inline{display:inline-block;font-style:normal;font-size:10px;line-height:1.5;color:#a9782f;background:#fdf8ef;border:1px solid #f0e2c8;border-radius:2px;padding:0 3px;margin-left:4px;vertical-align:1px;cursor:default}

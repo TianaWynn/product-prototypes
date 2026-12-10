@@ -803,9 +803,9 @@ function detectionModalFooter(id,mode){
     const scopeRank={'跨项目':0,'同项目组':1,'同项目':2,'无项目':3};
     const klass={'相同产品':'duplicate','同款产品':'style','疑似重复':'suspected'};
     const sorted=[...listed].sort((a,b)=>(scopeRank[a.candidate_scope]??9)-(scopeRank[b.candidate_scope]??9)||(priority[a.duplicate_type]??5)-(priority[b.duplicate_type]??5)||(!preview?0:(b.total_score??-1)-(a.total_score??-1)));
-    const counts={all:sorted.length,duplicate:0,style:0,suspected:0,cross:0,same:0};
-    sorted.forEach(x=>{const k=klass[x.duplicate_type]||'none';if(k in counts)counts[k]++;if(x.candidate_scope==='跨项目')counts.cross++;else if(x.candidate_scope==='同项目')counts.same++;});
-    const filtered=dupFilter==='all'?sorted:dupFilter==='cross'?sorted.filter(x=>x.candidate_scope==='跨项目'):dupFilter==='same'?sorted.filter(x=>x.candidate_scope==='同项目'):sorted.filter(x=>(klass[x.duplicate_type]||'none')===dupFilter);
+    const counts={all:sorted.length,duplicate:0,style:0,suspected:0};
+    sorted.forEach(x=>{const k=klass[x.duplicate_type]||'none';if(k in counts)counts[k]++;});
+    const filtered=dupFilter==='all'?sorted:sorted.filter(x=>(klass[x.duplicate_type]||'none')===dupFilter);
     dupViewerRows=filtered;
     const totalPages=Math.max(1,Math.ceil(filtered.length/DUP_PAGE_SIZE));
     dupPage=Math.min(Math.max(1,dupPage),totalPages);
@@ -833,11 +833,11 @@ function detectionModalFooter(id,mode){
       const purchaseBasis=reasonLines.find(line=>line.includes('供应商')||line.includes('采购价'))||'';
       const purchaseEvidence=preview?`<td class="dup-evidence-col">${comparison.supplier?`<span>供应商${escapeHtml(comparison.supplier)}</span>`:''}${comparison.price?`<span>采购价${escapeHtml(comparison.price)}</span>`:''}${!comparison.supplier&&!comparison.price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`:'';
       const reason=preview?'':fullReasonMarkup(x);
-      const scopeTag=x.candidate_scope==='同项目'?`<em class="dup-scope-inline" title="候选所属项目 ${escapeHtml(x.candidate_project||'—')}">· 同项目</em>`:'';
+      const scopeTag=x.candidate_scope==='同项目'?`<em class="dup-scope-inline" title="与目标属于同一项目 ${escapeHtml(x.candidate_project||'')}">同项目</em>`:'';
       return `<tr>
-        <td class="dup-result-first-col"><span class="dup-result-tag ${klass[x.duplicate_type]||'none'}">${escapeHtml(x.duplicate_type||'—')}</span>${scopeTag}</td>
+        <td class="dup-result-first-col"><span class="dup-result-tag ${klass[x.duplicate_type]||'none'}">${escapeHtml(x.duplicate_type||'—')}</span></td>
         ${scoreCell}
-        <td><span class="dup-spu-static">${code||'-'}</span></td>
+        <td><span class="dup-spu-static">${code||'-'}</span>${scopeTag}</td>
         <td class="dup-sku-col">${x.similar_sku?`<a class="spu-link dup-sku-link" href="javascript:void(0)" onclick="openDuplicateCandidate('${code}')">${escapeHtml(x.similar_sku)}</a>`:'-'}</td>
         ${preview?`<td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>`:''}
         <td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品图" title="点击放大" onclick="openDupImage(${vi})" onerror="this.style.display='none'">`:'—'}</td>
@@ -847,21 +847,15 @@ function detectionModalFooter(id,mode){
     }).join('');
     const chips=[
       ['all','全部',counts.all],
-      ['cross','跨项目',counts.cross],
-      ['same','同项目',counts.same]
-    ].filter(([k,label,n])=>k==='all'||n>0)
-     .map(([k,label,n])=>`<button class="dup-filter-chip ${dupFilter===k?'active':''}" onclick="setDupFilter('${k}')">${label} <b>${n}</b></button>`).join('');
-    const typeChips=[
       ['duplicate','相同产品',counts.duplicate],
       ['style','同款产品',counts.style],
       ['suspected','疑似重复',counts.suspected]
-    ].filter(([k,label,n])=>n>0)
+    ].filter(([k,label,n])=>k==='all'||n>0)
      .map(([k,label,n])=>`<button class="dup-filter-chip ${dupFilter===k?'active':''}" onclick="setDupFilter('${k}')">${label} <b>${n}</b></button>`).join('');
-    const filterBar=`<div class="dup-filter-bar">${chips}<span class="dup-filter-split"></span>${typeChips}</div>`;
     const pager=filtered.length>DUP_PAGE_SIZE?`<div class="dup-pager"><span>共 ${filtered.length} 条 · 第 ${dupPage} / ${totalPages} 页</span><div class="dup-pager-btns"><button class="btn-small" onclick="dupChangePage(-1)" ${dupPage<=1?'disabled':''}>上一页</button><button class="btn-small" onclick="dupChangePage(1)" ${dupPage>=totalPages?'disabled':''}>下一页</button></div></div>`:'';
     return `<div class="dup-table-section-label dup-section-head"><span>检测明细</span><button class="dup-rule-toggle" id="dupRulesToggle" onclick="toggleDupRules()">判定规则 ${dupRulesOpen?'▴':'▾'}</button></div>
       <div class="dup-rule-inline" id="dupRulesInline"${dupRulesOpen?'':' style="display:none"'}>${rulesReference()}</div>
-      ${filterBar}
+      <div class="dup-filter-bar">${chips}</div>
       <div class="dup-table-wrap dup-all-list ${preview?'dup-preview-list':''}"><table class="dup-candidates-table">
       ${preview?'<colgroup><col style="width:100px"><col style="width:155px"><col style="width:120px"><col style="width:145px"><col style="width:220px"><col style="width:85px"><col style="width:230px"><col style="width:230px"><col style="width:310px"><col style="width:220px"></colgroup>':'<colgroup><col style="width:9%"><col style="width:11%"><col style="width:13%"><col style="width:8%"><col style="width:20%"><col style="width:39%"></colgroup>'}
       <thead><tr><th>检测结果</th>${preview?'<th>综合分</th>':''}<th>SPU</th><th>代表 SKU</th>${preview?'<th>产品标题</th><th>主图</th><th>标题主体判断</th><th>外形主体判断</th><th>属性比对</th><th>采购判断</th>':'<th>主图</th><th>产品标题</th><th>判断依据</th>'}</tr></thead>
