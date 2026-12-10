@@ -831,12 +831,12 @@ function detectionModalFooter(id,mode){
       const purchaseBasis=reasonLines.find(line=>line.includes('供应商')||line.includes('采购价'))||'';
       const purchaseEvidence=preview?`<td class="dup-evidence-col">${comparison.supplier?`<span>供应商${escapeHtml(comparison.supplier)}</span>`:''}${comparison.price?`<span>采购价${escapeHtml(comparison.price)}</span>`:''}${!comparison.supplier&&!comparison.price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`:'';
       const reason=preview?'':fullReasonMarkup(x);
-      // 同项目标记：单独一行小标签，放在 SPU 编码下方，与 SPU 本身分开；不影响排序与判定。
+      // 同项目标记：与 SPU 同一格，水平垂直都居中；SPU 靠左、标签靠右，互不覆盖，标签纵向居中于单元格。
       const scopeTag=x.candidate_scope==='同项目'?`<em class="dup-scope-inline" title="与目标属于同一项目 ${escapeHtml(x.candidate_project||'')}">同项目</em>`:'';
       return `<tr>
         <td class="dup-result-first-col"><span class="dup-result-tag ${klass[x.duplicate_type]||'none'}">${escapeHtml(x.duplicate_type||'—')}</span></td>
         ${scoreCell}
-        <td class="dup-spu-col"><span class="dup-spu-static">${code||'-'}</span>${scopeTag}</td>
+        <td class="dup-spu-col ${scopeTag?'is-same':''}"><span class="dup-spu-static">${code||'-'}</span>${scopeTag}</td>
         <td class="dup-sku-col">${x.similar_sku?`<a class="spu-link dup-sku-link" href="javascript:void(0)" onclick="openDuplicateCandidate('${code}')">${escapeHtml(x.similar_sku)}</a>`:'-'}</td>
         ${preview?`<td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>`:''}
         <td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品图" title="点击放大" onclick="openDupImage(${vi})" onerror="this.style.display='none'">`:'—'}</td>
