@@ -109,12 +109,51 @@ const duplicateDetectionData = {
  }
 };
 
-// 新评分结果示意：仅这一条演示新版字段；其他旧记录保留缺分状态。
+// 复用项目已有的 SPU 数据作为可点击的候选产品展示，不涉及真实检测结果。
+// 示意评分：按候选类型给一组稳定的分值与依据，保证同一候选每次渲染结果一致。
+function demoScoreOf(type,i){
+ const T={
+  '相同产品':{img:[93,95,92,96],attr:[83.33,100,66.67,83.33],ttl:[89.4,92.6,87.8,91.2],cnt:[5,6,4,5]},
+  '同款产品':{img:[87,89,85,88],attr:[50,66.67,33.33,50],ttl:[86.2,84.8,88,85.4],cnt:[3,4,2,3]},
+  '疑似重复':{img:[76,72,79,74],attr:[33.33,50,16.67,33.33],ttl:[78.5,72.3,80.1,75.6],cnt:[2,3,1,2]}
+ };
+ const t=T[type]||T['疑似重复'],k=i%4;
+ return {image:t.img[k],attribute:t.attr[k],title:t.ttl[k],count:t.cnt[k]};
+}
+const demoEvidenceText={
+ '相同产品':{title:'标题主体一致：产品对象、型号与核心规格描述对应，差异集中在销售区域、包装写法与颜色配置。',image:'主图主体结构一致：机身轮廓、出风结构及底部部件位置可逐项对应，仅局部配色与贴纸不同。'},
+ '同款产品':{title:'标题主体一致：产品对象相同，但规格、功能配置或区域版本描述存在差异，未达到相同产品判断标准。',image:'外形主体一致：整体结构与主要部件布局相同，局部开孔、附件与配色存在差异。'},
+ '疑似重复':{title:'标题主体不一致：产品对象表述不同，仅部分关键词重合，需人工复核。',image:'外形主体无法确认：图片角度或清晰度不足，主体结构与连接方式无法逐项比对。'}
+};
+const demoComparisonText={
+ '相同产品':{matched:'变体属性、尺寸、重量、材质、包装清单、功能',different:'',supplier:'一致（SUP24086918582 vs SUP24086918582）',price:'一致（1360.7965 vs 1360.7965）'},
+ '同款产品':{matched:'材质、包装清单',different:'变体属性、尺寸、重量、功能存在差异',supplier:'一致（SUP24086918582 vs SUP24086918582）',price:'不同（1360.7965 vs 1245.3000）'},
+ '疑似重复':{matched:'材质',different:'变体属性、尺寸、重量、功能均无法确认',supplier:'不同（SUP24086918582 vs SUP24086918584）',price:'不同（1360.7965 vs 1198.7000）'}
+};
+function demoScoreFields(type,i){
+ const sc=demoScoreOf(type,i);
+ const evidence=demoEvidenceText[type]||demoEvidenceText['疑似重复'];
+ const comparison=demoComparisonText[type]||demoComparisonText['疑似重复'];
+ return {
+  image_score:sc.image,title_score:sc.title,
+  attribute_match_percent:sc.attribute,attribute_match_count:sc.count,
+  total_score:Number((sc.image*.5+sc.attribute*.3+sc.title*.2).toFixed(2)),
+  preview_evidence:evidence,preview_comparison:comparison
+ };
+}
+// 新评分结果示意：评分字段按候选类型补齐，页面不再出现成片的「—」。
 {
  const sample=duplicateDetectionData['PHK_3ES4'];
  const rows=JSON.parse(sample.duplicate_items_json);
  Object.assign(rows[0],{total_score:88.42,image_score:93,attribute_match_percent:83.33,attribute_match_count:5,title_score:84.6,title_judgement:'标题主体一致',purchase_judgement:'供应商与采购价一致'});
  Object.assign(rows[1],{total_score:76.9,image_score:89,attribute_match_percent:50,attribute_match_count:3,title_score:87,title_judgement:'标题主体一致',purchase_judgement:'采购信息不同'});
+ sample.duplicate_items_json=JSON.stringify(rows);
+}
+// PHK_3ERY 的两条疑似候选同样补齐评分与依据。
+{
+ const sample=duplicateDetectionData['PHK_3ERY'];
+ const rows=JSON.parse(sample.duplicate_items_json);
+ rows.forEach((x,i)=>Object.assign(x,demoScoreFields(x.duplicate_type,i)));
  sample.duplicate_items_json=JSON.stringify(rows);
 }
 
@@ -130,7 +169,6 @@ const duplicateCases = [
  ['PHK_3EH1',0,0,1,2],
  ['PHK_3EPC',1,1,1,3]
 ];
-// 复用项目已有的 SPU 数据作为可点击的候选产品展示，不涉及真实检测结果。
 function makeDemoDuplicateRecord(spu,a,b,c,d){
  const item=spuData.find(x=>x.id===spu);
  const pool=spuData.filter(x=>x.id!==spu && (!item.group || x.group!==item.group) && !/^PHK_3(?:TB|FL)/.test(x.id));
@@ -144,7 +182,8 @@ function makeDemoDuplicateRecord(spu,a,b,c,d){
   image_summary:types[i]==='疑似重复'?'示例图片未提供可核验内容，本次外形无法确认。':'示意：产品主体结构及主要部件布局一致（模拟数据，非真实视觉判定）。',
   reason:types[i]==='相同产品'?'示意：标题及外形主体一致，供应商与采购价整数部分一致。':types[i]==='同款产品'?'示意：标题及外形主体一致，但采购和关键规格不足以判为相同产品。':'示意：标题主体相似，但图片不足以确认外形一致。',
   difference:types[i]==='同款产品'?'采购价或产品关键规格存在差异。':'',
-  suggestion:types[i]==='相同产品'?'建议删除重复产品':types[i]==='同款产品'?'建议人工确认是否合并保留':'建议人工复核后再判断'
+  suggestion:types[i]==='相同产品'?'建议删除重复产品':types[i]==='同款产品'?'建议人工确认是否合并保留':'建议人工复核后再判断',
+  ...demoScoreFields(types[i],i)
  }));
  const conclusion=a+b?'是':c?'疑似':'否';
  return {taskState:'completed',taskId:'DEMO-'+spu,status:'已完成',is_duplicate:conclusion,

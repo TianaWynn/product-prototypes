@@ -332,6 +332,43 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
     demoRows.forEach(x=>{
       if(!rows.some(r=>r.similar_spu===x.similar_spu)) rows.push(x);
     });
+    // 这条 SPU 专用于新版弹窗样式对比，补齐每个候选的模拟评分。
+    const previewScores={
+      PHK_3EDE:[93,83.33,84.6,5,'供应商与采购价一致'],
+      PHK_3EPC:[89,50,87,3,'采购价与关键规格不同'],
+      PHK_3E90:[65,33.33,90,2,'采购信息待核对'],
+      PHK_3DMO01:[95,100,90,6,'供应商与采购价一致'],
+      PHK_3DMO02:[89,50,88,3,'供应商一致，采购价不同'],
+      PHK_3DMO03:[88,33.33,65,2,'采购信息不同']
+    };
+    const previewEvidence={
+      PHK_3EDE:{title:'目标与候选均为 DL 系列立式移动空调，额定制冷量同为 9600BTU，且都采用 220–240V/50Hz 供电；目标为带制热、WiFi 的英规款，候选为单制冷欧规款，差异集中在配置和销售规格。',image:'两张主图均为白色立式移动空调，正面数显区、顶部出风口、侧面进风格栅和底部滚轮的位置基本对应；候选机身侧边装饰线和出风栅细节略有不同，整体产品轮廓与主体结构一致。'},
+      PHK_3EPC:{title:'两者标题都指向 DL 移动空调，但目标为 9600BTU 家用静音制热 WiFi 款，候选标注 12000BTU 商用高风量款；制冷量、使用场景和功能配置均有差别，仍可识别为同类产品主体。',image:'两张图片都能看到白色立式机身、顶部出风区域和底部滚轮；候选正面出风栅更宽，侧面开孔与控制面板位置也有变化，属于同类移动空调的外观结构差异。'},
+      PHK_3E90:{title:'目标标题为 9600BTU 静音制冷制热移动空调，候选标题为 9000BTU 紧凑型单制冷移动空调；虽然型号、制冷量与功能不同，核心产品对象仍是移动空调。',image:'目标图呈高机身、顶部出风口和前置数显布局，候选图的机身比例更矮宽，出风区及操作面板位置也不同；可见外观结构不能对应，因此判为外形主体不一致。'},
+      PHK_3DMO01:{title:'目标与候选标题均指向 DL 9600BTU 静音移动空调，带制热、WiFi、前置数显及英规供电配置；型号写法和标题词序略有差异，未改变产品主体或主要配置。',image:'两张主图均呈白色直立机身，顶部出风栅、前置数显面板、侧面进风格栅和底部万向轮的布局相同；外壳轮廓、面板比例及可见部件位置均可对应。'},
+      PHK_3DMO02:{title:'两者均是 DL 9600BTU 立式移动空调，标题中的电压频率及 ABS 外壳信息一致；目标标注英规、WiFi 和制热，候选标注欧规及带制热，属于区域版本与配置差异。',image:'两张图片均显示白色立式空调机身和底部滚轮，顶部出风口、正面操作区的位置接近；候选的前面板分割线及侧面格栅形状略有不同，但主体形态仍可对应。'},
+      PHK_3DMO03:{title:'目标是 9600BTU 家用静音制热 WiFi 移动空调，候选写明 12000BTU 商用高风量移动空调；虽然都属于移动空调，制冷量和使用定位不同，因此标题主体判断为不一致。',image:'候选图同样为带底部滚轮的白色立式移动空调，顶部出风区与正面控制区可辨；机身更高宽，出风栅面积较大，局部结构不同，但外形主体仍是同一类立式移动空调。'}
+    };
+    const previewComparisons={
+      PHK_3EDE:{matched:'变体属性、重量、材质、包装清单、功能',different:'尺寸（目标 44×42×80cm → 候选 45×42×80cm）',supplier:'一致（SUP24086918582 vs SUP24086918582）',price:'不同（1360.7965 vs 1280.5000）'},
+      PHK_3EPC:{matched:'材质、包装清单、功能',different:'变体属性（家用制热 WiFi → 商用高风量）、尺寸（44×42×80cm → 50×45×85cm）、重量（28kg → 32kg）',supplier:'不同（SUP24086918582 vs SUP24086918583）',price:'不同（1360.7965 vs 1488.9000）'},
+      PHK_3E90:{matched:'材质、包装清单',different:'变体属性（制热 WiFi → 单制冷）、尺寸（44×42×80cm → 42×40×76cm）、重量（28kg → 24kg）、功能（制冷制热 → 制冷）',supplier:'不同（SUP24086918582 vs SUP24086918584）',price:'不同（1360.7965 vs 1198.7000）'},
+      PHK_3DMO01:{matched:'变体属性、尺寸、重量、材质、包装清单、功能',different:'无',supplier:'一致（SUP24086918582 vs SUP24086918582）',price:'一致（1360.7965 vs 1360.7965）'},
+      PHK_3DMO02:{matched:'尺寸、重量、材质',different:'变体属性（英规 WiFi → 欧规制热）、包装清单（遥控器×1 → 未填）、功能（制冷制热 → 制冷）',supplier:'一致（SUP24086918582 vs SUP24086918582）',price:'不同（1360.7965 vs 1245.3000）'},
+      PHK_3DMO03:{matched:'材质、包装清单',different:'变体属性（家用制热 WiFi → 商用高风量）、尺寸（44×42×80cm → 51×46×86cm）、重量（28kg → 33kg）、功能（制冷制热 → 制冷）',supplier:'不同（SUP24086918582 vs SUP24086918585）',price:'不同（1360.7965 vs 1488.9000）'}
+    };
+    rows.forEach(x=>{
+      const v=previewScores[x.similar_spu];if(!v)return;
+      [x.image_score,x.attribute_match_percent,x.title_score,x.attribute_match_count,x.purchase_judgement]=v;
+      x.total_score=Number((v[0]*.5+v[1]*.3+v[2]*.2).toFixed(2));
+      Object.assign(x,{preview_evidence:previewEvidence[x.similar_spu],preview_comparison:previewComparisons[x.similar_spu]});
+      if(x.similar_spu==='PHK_3E90'){
+        x.image_judgement='外形主体不一致';
+        x.image_summary='机身轮廓和出风结构存在明显差异。';
+        x.reason_brief='标题主体一致，外形主体不一致，需人工复核';
+        x.reason='标题主体一致；机身轮廓和出风结构存在明显差异，外形主体不一致。';
+      }
+    });
     main.duplicate_items_json=JSON.stringify(rows);
     main.same_product_count=2;
     main.same_style_count=2;
@@ -371,7 +408,8 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
         image_judgement:(type==='疑似重复'&&i%3===0)?'外形主体无法确认':'外形主体一致',
         purchase:pricePool[(i-1)%pricePool.length],
         region:region,
-        suggestion:type==='相同产品'?'建议删除重复产品':type==='同款产品'?'建议人工确认是否合并保留':type==='疑似重复'?'建议人工复核后再判断':'无需处理'
+        suggestion:type==='相同产品'?'建议删除重复产品':type==='同款产品'?'建议人工确认是否合并保留':type==='疑似重复'?'建议人工复核后再判断':'无需处理',
+        ...demoScoreFields(type,i)
       });
     }
     duplicateDetectionData['PHK_3EPC']={
@@ -665,15 +703,16 @@ function detectionModalFooter(id,mode){
   /* 判定规则：只给判定口径，不写处理建议。 */
   function rulesReference(){
     // 只用普通文字，不做颜色标签。
-    const items=[
+    const judgementItems=[
       ['相同产品','标题/外形主体均一致，并且供应商与采购价整数部分一致，或尺寸、重量、材质、功能基本一致。'],
       ['同款产品','标题/外形主体均一致，但采购价与关键规格均未达到相同产品标准。'],
       ['疑似重复','标题/外形主体只有一项一致，另一项不一致或无法确认。']
     ];
-    const body=items.map(([name,text])=>
+    const scoreItems=[['属性分','属性、尺寸、重量、材质、包装清单、功能共 6 项；每项同权，属性分＝一致项数÷6×100。'],['综合分','图片分×50%＋属性分×30%＋标题分×20%；综合分仅供参考，不直接决定重复类别。']];
+    const lines=items=>items.map(([name,text])=>
       `<div class="dup-rule-line"><span class="dup-rule-label">${name}：</span><span class="dup-rule-line-text">${text}</span></div>`
     ).join('');
-    return `<div class="dup-rule-lines">${body}</div>`;
+    return `${scoreItems.length?'<div class="dup-rule-section-title">重复类别判断</div>':''}<div class="dup-rule-lines">${lines(judgementItems)}</div>${scoreItems.length?`<div class="dup-rule-score-section"><div class="dup-rule-section-title">分数计算</div><div class="dup-rule-lines">${lines(scoreItems)}</div></div>`:''}`;
   }
   /* 判定规则不再占一个 tab，改为「检测明细」标题右侧的下拉展开。 */
   window.toggleDupRules=function(){
@@ -746,13 +785,15 @@ function detectionModalFooter(id,mode){
   let dupViewerRows=[];
   setDupFilter=function(kind){dupFilter=kind;dupPage=1;renderDuplicateReportBody();};
   dupChangePage=function(delta){dupPage+=delta;renderDuplicateReportBody();};
+  const dupScoreColor=value=>value===null||value===undefined||!Number.isFinite(Number(value))?'':Number(value)>=85?'dup-score-red':Number(value)>=60?'dup-score-yellow':'dup-score-green';
   renderAllDuplicateCandidates=function(rows){
+    const preview=true;
     // 非重复结果只在标题处计数，不列入比对明细表格。
     const all=rows||[];
     const listed=all.filter(x=>x.duplicate_type!=='非重复');
     const priority={'相同产品':0,'同款产品':1,'疑似重复':2};
     const klass={'相同产品':'duplicate','同款产品':'style','疑似重复':'suspected'};
-    const sorted=[...listed].sort((a,b)=>(priority[a.duplicate_type]??5)-(priority[b.duplicate_type]??5)||((b.total_score??-1)-(a.total_score??-1)));
+    const sorted=[...listed].sort((a,b)=>(priority[a.duplicate_type]??5)-(priority[b.duplicate_type]??5)||(!preview?0:(b.total_score??-1)-(a.total_score??-1)));
     const counts={all:sorted.length,duplicate:0,style:0,suspected:0};
     sorted.forEach(x=>{const k=klass[x.duplicate_type]||'none';if(k in counts)counts[k]++;});
     const filtered=dupFilter==='all'?sorted:sorted.filter(x=>(klass[x.duplicate_type]||'none')===dupFilter);
@@ -767,18 +808,31 @@ function detectionModalFooter(id,mode){
       const code=escapeHtml(x.similar_spu||'');
       const vi=startIdx+i;
       const score=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
-      const detail=(value,note)=>`${score(value)}<small class="dup-score-note">${escapeHtml(note||'')}</small>`;
+      const scoreCell=preview?`<td><strong class="dup-score-main ${dupScoreColor(x.total_score)}">${score(x.total_score)}</strong><div class="dup-score-breakdown"><span>图片 <b>${score(x.image_ai_score??x.image_score)}</b></span><span>属性 <b>${score(x.attribute_match_percent)}</b></span><span>标题 <b>${score(x.title_ai_score??x.title_score)}</b></span></div></td>`:'';
+      const reasonLines=String(x.reason||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      const evidence=x.preview_evidence||{};
+      const comparison=x.preview_comparison||{};
+      const titleSource=x.title_ai_score!=null&&!String(x.recall_source||'').includes('标题')?'（AI补评）':'';
+      const imageSource=x.image_ai_score!=null&&!String(x.recall_source||'').includes('图片')?'（AI补评）':'';
+      const evidenceCell=(value,source,judgement,description)=>`<td class="dup-evidence-col"><strong>${score(value)}${source}</strong><b>${escapeHtml(judgement||'无法比较')}</b><span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(description||'')}">${escapeHtml(description||'')}</span></td>`;
+      const titleBasis=evidence.title||reasonLines.find(line=>line.startsWith('标题'))||x.reason_brief||'—';
+      const imageBasis=evidence.image||reasonLines.find(line=>line.startsWith('外形'))||x.image_summary||'—';
+      const titleEvidence=preview?evidenceCell(x.title_ai_score??x.title_score,titleSource,x.title_judgement,titleBasis):'';
+      const imageEvidence=preview?evidenceCell(x.image_ai_score??x.image_score,imageSource,x.image_judgement,imageBasis):'';
+      const attributeLabel=x.attribute_match_percent==null?'—':`${score(x.attribute_match_percent)}%（一致${x.attribute_match_count??'—'}/6）`;
+      const attributeEvidence=preview?`<td class="dup-evidence-col"><strong>${attributeLabel}</strong>${comparison.matched?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('一致：'+comparison.matched)}">一致：${escapeHtml(comparison.matched)}</span>`:''}${comparison.different?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('不同：'+comparison.different)}">不同：${escapeHtml(comparison.different)}</span>`:''}</td>`:'';
+      const purchaseBasis=reasonLines.find(line=>line.includes('供应商')||line.includes('采购价'))||'';
+      const purchaseEvidence=preview?`<td class="dup-evidence-col">${comparison.supplier?`<span>供应商${escapeHtml(comparison.supplier)}</span>`:''}${comparison.price?`<span>采购价${escapeHtml(comparison.price)}</span>`:''}${!comparison.supplier&&!comparison.price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`:'';
+      const reason=preview?'':fullReasonMarkup(x);
       return `<tr>
         <td class="dup-result-first-col"><span class="dup-result-tag ${klass[x.duplicate_type]||'none'}">${escapeHtml(x.duplicate_type||'—')}</span></td>
-        <td><strong class="dup-score-main">${score(x.total_score)}</strong></td>
+        ${scoreCell}
         <td><span class="dup-spu-static">${code||'-'}</span></td>
         <td class="dup-sku-col">${x.similar_sku?`<a class="spu-link dup-sku-link" href="javascript:void(0)" onclick="openDuplicateCandidate('${code}')">${escapeHtml(x.similar_sku)}</a>`:'-'}</td>
+        ${preview?`<td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>`:''}
         <td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品图" title="点击放大" onclick="openDupImage(${vi})" onerror="this.style.display='none'">`:'—'}</td>
-        <td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>
-        <td>${detail(x.title_ai_score??x.title_score,x.title_judgement||x.title_summary)}</td>
-        <td>${detail(x.image_ai_score??x.image_score,x.image_judgement||x.image_summary)}</td>
-        <td>${detail(x.attribute_match_percent,x.attribute_match_count==null?'':`命中 ${x.attribute_match_count}/6`)}</td>
-        <td class="dup-reason-col">${escapeHtml(x.purchase_judgement||x.purchase_comparison||'—')}<small class="dup-score-note">${escapeHtml(x.reason||x.difference||'')}</small></td>
+        ${preview?'':`<td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>`}
+        ${preview?`${titleEvidence}${imageEvidence}${attributeEvidence}${purchaseEvidence}`:`<td class="dup-reason-col">${reason}</td>`}
       </tr>`;
     }).join('');
     const chips=[
@@ -792,10 +846,10 @@ function detectionModalFooter(id,mode){
     return `<div class="dup-table-section-label dup-section-head"><span>检测明细</span><button class="dup-rule-toggle" id="dupRulesToggle" onclick="toggleDupRules()">判定规则 ${dupRulesOpen?'▴':'▾'}</button></div>
       <div class="dup-rule-inline" id="dupRulesInline"${dupRulesOpen?'':' style="display:none"'}>${rulesReference()}</div>
       <div class="dup-filter-bar">${chips}</div>
-      <div class="dup-table-wrap dup-all-list"><table class="dup-candidates-table">
-      <colgroup><col style="width:100px"><col style="width:78px"><col style="width:105px"><col style="width:125px"><col style="width:75px"><col style="width:190px"><col style="width:145px"><col style="width:145px"><col style="width:105px"><col style="width:210px"></colgroup>
-      <thead><tr><th>重复判断</th><th>综合分</th><th>SPU</th><th>代表 SKU</th><th>主图</th><th>产品标题</th><th>标题分／主体判断</th><th>图片分／外形判断</th><th>属性分</th><th>采购及依据</th></tr></thead>
-      <tbody>${body||'<tr><td colspan="10"><div class="dup-empty">该分类下没有检测记录</div></td></tr>'}</tbody></table></div>${pager}<p class="dup-score-footnote">综合分＝图片×50%＋属性×30%＋标题×20%；“—”表示旧记录未提供该分数，不代表 0 分。检测结果供审核参考。</p>`;
+      <div class="dup-table-wrap dup-all-list ${preview?'dup-preview-list':''}"><table class="dup-candidates-table">
+      ${preview?'<colgroup><col style="width:100px"><col style="width:155px"><col style="width:120px"><col style="width:145px"><col style="width:220px"><col style="width:85px"><col style="width:230px"><col style="width:230px"><col style="width:310px"><col style="width:220px"></colgroup>':'<colgroup><col style="width:9%"><col style="width:11%"><col style="width:13%"><col style="width:8%"><col style="width:20%"><col style="width:39%"></colgroup>'}
+      <thead><tr><th>检测结果</th>${preview?'<th>综合分</th>':''}<th>SPU</th><th>代表 SKU</th>${preview?'<th>产品标题</th><th>主图</th><th>标题主体判断</th><th>外形主体判断</th><th>属性比对</th><th>采购判断</th>':'<th>主图</th><th>产品标题</th><th>判断依据</th>'}</tr></thead>
+      <tbody>${body||`<tr><td colspan="${preview?10:6}"><div class="dup-empty">该分类下没有检测记录</div></td></tr>`}</tbody></table></div>${pager}`;
   };
 renderDuplicateReportBody=function(){
     const item=getSpu(duplicateModalSpu);if(!item)return;
@@ -804,9 +858,6 @@ renderDuplicateReportBody=function(){
     try{items=JSON.parse(d.duplicate_items_json||'[]');if(!Array.isArray(items))items=[]}catch(e){items=[]}
     const state=detectionState(item.id);
     const listed=items.filter(x=>x.duplicate_type!=='非重复');
-    const highest=listed.map(x=>x.total_score).filter(x=>x!==null&&x!==undefined&&Number.isFinite(Number(x))).reduce((a,b)=>Math.max(a,Number(b)),-1);
-    const countTags=[['相同',d.same_product_count],['同款',d.same_style_count],['疑似',d.suspected_count]].filter(([,n])=>Number(n)>0).map(([name,n])=>`<span>${name} ${n}</span>`).join('');
-    const overview=listed.length?`<div class="dup-modal-overview"><strong>最高相似分 ${highest<0?'—':highest.toFixed(2)}</strong><div>${countTags}</div></div>`:'';
     const content=listed.length
       ? renderAllDuplicateCandidates(items)
       : '<div class="dup-zero"><div class="dup-zero-icon">✓</div><h4>本次未发现重复产品</h4><p>本次检测未发现相同、同款或疑似重复产品。</p></div>';
@@ -815,7 +866,15 @@ renderDuplicateReportBody=function(){
     // 检测报告内容宽（判断依据列要放 4 行文字），单独加宽这个弹窗。
     document.getElementById('modal').classList.add('modal-dup');
     // 不再单独开「检测结果 / 判定规则」tab，规则挂到「检测明细」标题右侧下拉。
-    document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+overview+content;
+    document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+content;
+    const bottomScroll=document.getElementById('dupBottomScroll');
+    const tableScroll=document.querySelector('#modalBody .dup-preview-list');
+    bottomScroll.classList.toggle('is-visible',!!tableScroll);
+    if(tableScroll){
+      bottomScroll.querySelector('.dup-bottom-scroll-inner').style.width=`${tableScroll.scrollWidth}px`;
+      bottomScroll.onscroll=()=>{if(tableScroll.scrollLeft!==bottomScroll.scrollLeft)tableScroll.scrollLeft=bottomScroll.scrollLeft;};
+      tableScroll.onscroll=()=>{if(bottomScroll.scrollLeft!==tableScroll.scrollLeft)bottomScroll.scrollLeft=tableScroll.scrollLeft;};
+    }
 };
 openDuplicateDetection=function(id){
   if(detectionState(id)==='not-applicable')return;
@@ -967,7 +1026,7 @@ function openDuplicateCandidate(spu){
     const arrow=Math.min(Math.max(14,r.left+r.width/2-left),Math.max(14,tw-14));
     t.style.setProperty('--tip-arrow',arrow+'px');
   }
-  const HOVER_SEL='.dup-reason-hover,.dup-tip-hover';
+  const HOVER_SEL='.dup-reason-hover,.dup-tip-hover,.dup-evidence-detail';
   document.addEventListener('mouseover',function(e){
     const el=e.target&&e.target.closest?e.target.closest(HOVER_SEL):null;
     if(el===current)return;
