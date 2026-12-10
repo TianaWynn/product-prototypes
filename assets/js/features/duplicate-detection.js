@@ -341,7 +341,7 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
       PHK_3DMO02:[89,50,88,3,'供应商一致，采购价不同'],
       PHK_3DMO03:[88,33.33,65,2,'采购信息不同']
     };
-    // 候选来源：区分「跨项目」与「同项目」，仅用于打标与展示，不改变重复类别判定。
+    // 候选来源：区分「跨项目」与「同项目」，仅用于打标与展示，不影响排序与重复类别判定。
     const previewScope={
       PHK_3EDE:'跨项目',PHK_3EPC:'跨项目',PHK_3E90:'同项目组',
       PHK_3DMO01:'同项目',PHK_3DMO02:'同项目',PHK_3DMO03:'同项目'
@@ -799,10 +799,8 @@ function detectionModalFooter(id,mode){
     const all=rows||[];
     const listed=all.filter(x=>x.duplicate_type!=='非重复');
     const priority={'相同产品':0,'同款产品':1,'疑似重复':2};
-    // 来源优先：跨项目 → 同项目组 → 同项目 → 无项目，再看类别、再看综合分。
-    const scopeRank={'跨项目':0,'同项目组':1,'同项目':2,'无项目':3};
     const klass={'相同产品':'duplicate','同款产品':'style','疑似重复':'suspected'};
-    const sorted=[...listed].sort((a,b)=>(scopeRank[a.candidate_scope]??9)-(scopeRank[b.candidate_scope]??9)||(priority[a.duplicate_type]??5)-(priority[b.duplicate_type]??5)||(!preview?0:(b.total_score??-1)-(a.total_score??-1)));
+    const sorted=[...listed].sort((a,b)=>(priority[a.duplicate_type]??5)-(priority[b.duplicate_type]??5)||(!preview?0:(b.total_score??-1)-(a.total_score??-1)));
     const counts={all:sorted.length,duplicate:0,style:0,suspected:0};
     sorted.forEach(x=>{const k=klass[x.duplicate_type]||'none';if(k in counts)counts[k]++;});
     const filtered=dupFilter==='all'?sorted:sorted.filter(x=>(klass[x.duplicate_type]||'none')===dupFilter);
