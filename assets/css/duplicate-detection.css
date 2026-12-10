@@ -325,7 +325,7 @@
 .dup-img-nav.next{right:-48px}
 
 /* 候选来源：同项目标签与 SPU 同格，整格 flex 居中；SPU 与标签分开、不重叠，标签纵向居中于单元格高度。 */
-.dup-preview-list .dup-candidates-table td.dup-spu-col{vertical-align:middle;padding-top:8px;padding-bottom:8px}
+.dup-preview-list .dup-candidates-table td.dup-spu-col{vertical-align:middle;text-align:center;padding-top:8px;padding-bottom:8px}
 .dup-preview-list .dup-candidates-table td.dup-spu-col.is-same{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;text-align:center}
 .dup-scope-inline{display:inline-block;flex:0 0 auto;font-style:normal;font-size:10px;line-height:1.5;color:#a9782f;background:#fdf8ef;border:1px solid #f0e2c8;border-radius:2px;padding:1px 4px;cursor:default;white-space:nowrap}
 
@@ -335,5 +335,7 @@
 .dup-preview-list .dup-candidates-table td.dup-sku-col,
 .dup-preview-list .dup-candidates-table td.dup-title-col{vertical-align:middle}
 .dup-preview-list .dup-candidates-table .dup-spu-static,
-.dup-preview-list .dup-candidates-table .dup-sku-link{display:block;white-space:normal;word-break:break-word;line-height:1.55}
+.dup-preview-list .dup-candidates-table .dup-sku-link{display:inline-block;white-space:normal;word-break:break-word;line-height:1.55}
+.dup-preview-list .dup-candidates-table td.dup-spu-col.is-same .dup-spu-static{display:inline-block}
 .dup-preview-list .dup-candidates-table .dup-title-col{line-height:1.6}
+.dup-preview-list .dup-candidates-table .dup-spu-static{max-width:100%}
