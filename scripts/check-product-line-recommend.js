@@ -12,6 +12,10 @@ if (!context.productLineSkillSimulation.valid) throw Error('配置校验失败')
 const byCode = new Map(context.productLineSkillData.records.map(record => [record.code, record]));
 const cases = [
   ['仿真绿植', 'SUCCESS', ['绿植装饰']],
+  ['园艺车', 'SUCCESS', ['户外推车']],
+  ['车棚', 'NEED_MANUAL_REVIEW', []],
+  ['收纳用品', 'NEED_MANUAL_REVIEW', ['收纳用品']],
+  ['延长围栏', 'NEED_MANUAL_REVIEW', ['花架屏风']],
   ['仿真绿植盆栽', 'SUCCESS', ['绿植装饰']],
   ['户外露营桌椅', 'NEED_MANUAL_REVIEW', ['露营系列', '桌子类', '椅子类']],
   ['草坪修剪机', 'SUCCESS', ['庭院工具']],

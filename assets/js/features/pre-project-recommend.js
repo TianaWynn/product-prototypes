@@ -3,14 +3,15 @@
   const nameInput = document.getElementById('name');
   const lineInput = document.getElementById('formLine');
   const linePicker = document.getElementById('linePicker');
+  const lineInlineLoading = document.getElementById('lineInlineLoading');
+  const lineAiBadge = document.getElementById('lineAiBadge');
   const lineDropdown = document.getElementById('lineDropdown');
   const lineRoots = document.getElementById('lineRoots');
   const lineChildren = document.getElementById('lineChildren');
   const lineStatus = document.getElementById('lineStatus');
-  const scenarioSelect = document.getElementById('scenarioSelect');
   const createButton = document.getElementById('createBtn');
   const simulation = window.productLineSkillSimulation;
-  if (!nameInput || !lineInput || !linePicker || !lineStatus || !simulation) return;
+  if (!nameInput || !lineInput || !linePicker || !lineInlineLoading || !lineAiBadge || !lineStatus || !simulation) return;
 
   let catalog = [];
   let byCode = new Map();
@@ -19,7 +20,8 @@
   let requestId = 0;
   let matchTimer = 0;
   let lastRequestedName = '';
-  const simulatedMatchDelay = 12000;
+  let hasRequestedMatch = false;
+  const simulatedMatchDelay = 10000;
   window.getProductLineRecommendations = name => simulation.recommend(name);
 
   function escapeHtml(value) {
@@ -27,9 +29,16 @@
   }
   function path(item) { return item.parentName + ' → ' + item.name; }
   function setStatus(message, tone) {
-    lineStatus.textContent = message;
+    lineStatus.textContent = tone === 'loading' ? '' : message;
     lineStatus.className = 'line-status' + (tone ? ' ' + tone : '');
-    lineStatus.hidden = !message;
+    lineStatus.hidden = !message || tone === 'loading';
+    lineInlineLoading.hidden = tone !== 'loading';
+    lineAiBadge.hidden = !(tone === 'success' && (selectionSource === 'ai' || selectionSource === 'ai-confirmed'));
+    if (!lineAiBadge.hidden) lineAiBadge.textContent = selectionSource === 'ai-confirmed' ? '✓ 已确认 AI 推荐' : '✧ AI 已匹配';
+    if (tone === 'loading') linePicker.classList.add('matching');
+    else linePicker.classList.remove('matching');
+    if (tone === 'loading') linePicker.setAttribute('aria-label', '归属品线正在匹配，可手动选择');
+    else if (!lineInput.value) linePicker.setAttribute('aria-label', '选择归属品线');
   }
   function cancelPendingMatch() {
     requestId++;
@@ -80,9 +89,10 @@
       '" data-code="' + escapeHtml(item.code) + '">' + escapeHtml(item.name) + '</button>'
     ).join('') : '<div class="line-child-empty">暂无可选的二级品线</div>';
     lineChildren.querySelectorAll('.line-child').forEach(button => button.addEventListener('click', () => {
+      const confirmingAi = button.dataset.code === lineInput.value && (selectionSource === 'ai' || selectionSource === 'ai-confirmed');
       cancelPendingMatch();
-      if (choose(button.dataset.code, 'manual')) lastRequestedName = nameInput.value.trim();
-      setStatus('', '');
+      if (choose(button.dataset.code, confirmingAi ? 'ai-confirmed' : 'manual')) lastRequestedName = nameInput.value.trim();
+      setStatus(confirmingAi ? '✧ 默认品线由 AI 根据项目名称匹配，可手动调整。' : '', confirmingAi ? 'success' : '');
     }));
   }
   function closeLineDropdown() {
@@ -97,8 +107,8 @@
     linePicker.textContent = path(item);
     linePicker.classList.add('chosen');
     linePicker.classList.remove('invalid', 'ai-filled');
-    if (source === 'ai') linePicker.classList.add('ai-filled');
-    linePicker.setAttribute('aria-label', (source === 'ai' ? 'AI 已推荐归属品线：' : '归属品线：') + path(item));
+    if (source === 'ai' || source === 'ai-confirmed') linePicker.classList.add('ai-filled');
+    linePicker.setAttribute('aria-label', (source === 'ai-confirmed' ? '已确认 AI 推荐归属品线：' : source === 'ai' ? 'AI 已推荐归属品线：' : '归属品线：') + path(item));
     if (!keepDropdownOpen) activeRootCode = item.parentCode;
     selectionSource = source;
     if (!keepDropdownOpen) renderRoots();
@@ -106,12 +116,9 @@
     if (!keepDropdownOpen) closeLineDropdown();
     return true;
   }
-  function syncScenarioSelect() {
-    const value = nameInput.value.trim();
-    scenarioSelect.value = Array.from(scenarioSelect.options).some(option => option.value === value) ? value : '';
-  }
   function recommend() {
     const query = nameInput.value.trim();
+    if (selectionSource === 'manual') return;
     if (!query) {
       setStatus('', '');
       return;
@@ -121,24 +128,25 @@
     const currentRequest = requestId;
     lastRequestedName = query;
     refreshCatalog();
+    lineInlineLoading.textContent = hasRequestedMatch ? 'AI 正在重新匹配品线…' : 'AI 正在匹配品线…';
+    hasRequestedMatch = true;
     setStatus('正在匹配品线，请稍候…', 'loading');
     matchTimer = setTimeout(() => {
       matchTimer = 0;
       if (currentRequest !== requestId || nameInput.value.trim() !== query) return;
-      const result = simulation.recommend(query);
-      if (result.status === 'SUCCESS' && result.recommendations.length === 1) {
+      let result;
+      try { result = simulation.recommend(query); } catch (error) { result = null; }
+      if (result?.status === 'SUCCESS' && result.recommendations?.length === 1) {
+        if (selectionSource === 'manual') {
+          setStatus('', '');
+          return;
+        }
         if (choose(result.recommendations[0].line_code, 'ai')) {
           setStatus('✧ 默认品线由 AI 根据项目名称匹配，可手动调整。', 'success');
           return;
         }
-        setStatus('品线配置异常，请手动选择', 'neutral');
-        return;
       }
-      if (selectionSource === 'ai') clearLine();
-      if (result.status === 'NEED_MANUAL_REVIEW') setStatus('需人工确认，请手动选择品线', 'review');
-      else if (result.status === 'NO_MATCH') setStatus('暂无匹配品线，请手动选择', 'neutral');
-      else if (result.status === 'CONFIG_ERROR') setStatus('品线配置异常，请手动选择', 'neutral');
-      else setStatus('请先填写项目名称', 'neutral');
+      setStatus('暂未匹配到合适品线，请手动选择', 'neutral');
     }, simulatedMatchDelay);
   }
 
@@ -153,27 +161,24 @@
   document.addEventListener('click', event => {
     if (!event.target.closest('.line-picker-wrap')) closeLineDropdown();
   });
-  scenarioSelect.addEventListener('change', () => {
-    nameInput.value = scenarioSelect.value;
-    nameInput.dispatchEvent(new Event('input', {bubbles: true}));
-    if (scenarioSelect.value) recommend();
-    else nameInput.focus();
-  });
   nameInput.addEventListener('input', () => {
     cancelPendingMatch();
-    if (lineInput.value) clearLine();
+    if (selectionSource === 'ai' || selectionSource === 'ai-confirmed') {
+      selectionSource = 'ai-stale';
+      linePicker.classList.remove('ai-filled');
+      linePicker.setAttribute('aria-label', '请重新确认归属品线：' + linePicker.textContent);
+    }
     setStatus('', '');
-    syncScenarioSelect();
   });
   nameInput.addEventListener('blur', () => {
-    if (nameInput.value.trim()) recommend();
+    if (nameInput.value.trim() && selectionSource !== 'manual') recommend();
   });
   createButton.addEventListener('click', () => {
     cancelPendingMatch();
+    hasRequestedMatch = false;
     refreshCatalog();
     clearLine();
     closeLineDropdown();
-    syncScenarioSelect();
     setStatus('', '');
     if (nameInput.value.trim()) recommend();
   });
@@ -194,9 +199,11 @@
       emptyField.focus();
     }
     if (!lineValid) {
-      linePicker.textContent = '请选择二级品线';
-      linePicker.classList.add('invalid');
-      if (!emptyField) linePicker.focus();
+      if (!emptyField) {
+        linePicker.focus();
+        lineDropdown.hidden = false;
+        linePicker.setAttribute('aria-expanded', 'true');
+      }
     }
   }, true);
   document.addEventListener('keydown', event => {
