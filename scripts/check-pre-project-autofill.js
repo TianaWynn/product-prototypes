@@ -90,10 +90,10 @@ if (element('linePicker').textContent !== '请选择' || element('lineInlineLoad
   throw Error('品线框右侧应显示匹配进度，展开下拉时仍可看见');
 }
 if (!element('lineAiBadge').hidden) throw Error('匹配期间不应提前显示 AI 已匹配标识');
-advance(5000);
+advance(3500);
 element('name').fire('blur');
-advance(4999);
-if (element('formLine').value) throw Error('不足 10 秒时不应带出品线');
+advance(3499);
+if (element('formLine').value) throw Error('不足 7 秒时不应带出品线');
 advance(1);
 if (element('formLine').value !== 'XS-3624C05' || !element('linePicker').classList.contains('ai-filled') || element('lineStatus').textContent !== '✧ 默认品线由 AI 根据项目名称匹配，可手动调整。') {
   throw Error('打开弹窗后确定推荐未自动回填品线');
@@ -104,8 +104,8 @@ element('linePicker').fire('click');
 const confirmedAiLine = element('lineChildren').childButtons.find(button => button.dataset.code === 'XS-3624C05');
 if (!confirmedAiLine) throw Error('下拉列表中应能找到 AI 已带出的品线');
 confirmedAiLine.fire('click');
-if (element('formLine').value !== 'XS-3624C05' || element('lineAiBadge').textContent !== '✓ 已确认 AI 推荐' || element('lineDropdown').hidden !== true) {
-  throw Error('再次点击 AI 已推荐品线应保留原值并显示已确认 AI 推荐');
+if (element('formLine').value !== 'XS-3624C05' || element('lineAiBadge').textContent !== '✧ AI 已匹配' || element('lineDropdown').hidden !== true) {
+  throw Error('再次点击 AI 已推荐品线应保留原值和 AI 已匹配标识');
 }
 element('name').value = '户外露营桌椅';
 element('name').fire('input');
@@ -117,7 +117,7 @@ if (element('lineStatus').textContent) throw Error('改名后不应自动推荐'
 element('name').fire('blur');
 if (element('lineInlineLoading').textContent !== 'AI 正在重新匹配品线…') throw Error('改名后应显示 AI 正在重新匹配品线');
 if (element('form').fire('submit').defaultPrevented) throw Error('重新匹配期间已有品线时应允许确认');
-advance(10000);
+advance(7000);
 if (element('lineStatus').textContent !== '暂未匹配到合适品线，请手动选择' || element('formLine').value !== 'XS-3624C05') {
   throw Error('人工确认场景应保留旧品线并提示手动选择');
 }
@@ -125,34 +125,34 @@ if (element('form').fire('submit').defaultPrevented) throw Error('未匹配到�
 element('name').value = '新品项目';
 element('name').fire('input');
 element('name').fire('blur');
-advance(10000);
+advance(7000);
 if (element('lineStatus').textContent !== '暂未匹配到合适品线，请手动选择' || element('formLine').value !== 'XS-3624C05') {
   throw Error('无匹配场景应保留旧品线并提示手动选择');
 }
 element('name').value = '草坪修剪机';
 element('name').fire('input');
 element('name').fire('blur');
-advance(10000);
+advance(7000);
 if (element('formLine').value !== 'XS-CC61B17') {
   throw Error('改名后离开名称框应回填确定的品线');
 }
 element('name').value = '仿真绿植';
 element('name').fire('input');
 element('name').fire('blur');
-advance(5000);
+advance(3500);
 element('name').value = '草坪修剪机';
 element('name').fire('input');
 element('name').fire('blur');
-advance(5000);
+advance(3500);
 if (element('formLine').value !== 'XS-CC61B17') throw Error('旧名称的匹配结果不应覆盖当前保留的品线');
-advance(5000);
+advance(3500);
 if (element('formLine').value !== 'XS-CC61B17') throw Error('新名称的匹配结果未按时带出');
 element('name').value = '仿真绿植';
 element('name').fire('input');
 element('name').fire('blur');
 element('lineDropdown').hidden = true;
 element('linePicker').fire('click');
-advance(10000);
+advance(7000);
 if (element('formLine').value !== 'XS-3624C05' || element('lineDropdown').hidden) {
   throw Error('查看下拉框时应带出 AI 结果，但不能收起列表');
 }
@@ -168,7 +168,7 @@ element('name').fire('input');
 if (element('formLine').value !== manualLine.dataset.code) throw Error('修改名称时应保留手动选择的品线');
 element('name').fire('blur');
 if (!element('lineInlineLoading').hidden || timers.size) throw Error('人工选定品线后改名不应再次启动无展示的 AI 匹配');
-advance(10000);
+advance(7000);
 if (element('formLine').value !== manualLine.dataset.code) throw Error('改名后应保留开发手动选择的品线');
 if (element('form').fire('submit').defaultPrevented) throw Error('人工品线在改名后应允许提交');
 element('createBtn').fire('click');
@@ -180,8 +180,32 @@ element('linePicker').fire('click');
 const duringMatchChoice = element('lineChildren').childButtons.find(button => button.dataset.code !== 'XS-3624C05');
 if (!duringMatchChoice) throw Error('缺少匹配期间可手动选择的品线');
 duringMatchChoice.fire('click');
-advance(10000);
+advance(7000);
 if (element('formLine').value !== duringMatchChoice.dataset.code || element('linePicker').classList.contains('ai-filled')) {
   throw Error('匹配期间手动选择后，不应被晚到的 AI 结果覆盖');
 }
-console.log('10 秒模拟等待、自由填写顺序、最终有品线即可确认、改名保留品线和手动选择优先通过');
+element('createBtn').fire('click');
+element('name').value = '收纳用品';
+element('name').fire('input');
+element('name').fire('blur');
+advance(7000);
+if (element('formLine').value !== 'XS-045-009' || element('lineAiBadge').textContent !== '✧ AI 已匹配' || element('lineStatus').textContent !== '✧ 默认品线由 AI 根据项目名称匹配，可手动调整。') {
+  throw Error('单条最优候选应自动带出并统一显示 AI 已匹配');
+}
+element('linePicker').fire('click');
+const reviewLine = element('lineChildren').childButtons.find(button => button.dataset.code === 'XS-045-009');
+reviewLine.fire('click');
+if (element('lineAiBadge').textContent !== '✧ AI 已匹配') throw Error('再次选择同一条 AI 候选不应出现额外确认状态');
+element('createBtn').fire('click');
+element('name').value = '延长围栏';
+element('name').fire('input');
+element('name').fire('blur');
+advance(7000);
+if (element('formLine').value !== 'XS-F82587F' || element('lineAiBadge').textContent !== '✧ AI 已匹配') throw Error('延长围栏的单条最优候选应带出并统一标识');
+element('createBtn').fire('click');
+element('name').value = '车棚';
+element('name').fire('input');
+element('name').fire('blur');
+advance(7000);
+if (element('formLine').value || element('lineStatus').textContent !== '暂未匹配到合适品线，请手动选择') throw Error('零候选人工复核场景不应自动带出');
+console.log('7 秒模拟等待、自由填写顺序、最终有品线即可确认、改名保留品线和手动选择优先通过');
