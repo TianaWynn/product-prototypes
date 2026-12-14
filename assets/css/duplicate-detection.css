@@ -324,18 +324,21 @@
 .dup-img-nav.prev{left:-48px}
 .dup-img-nav.next{right:-48px}
 
-/* 候选来源：同项目标签与 SPU 同格，整格 flex 居中；SPU 与标签分开、不重叠，标签纵向居中于单元格高度。 */
-.dup-preview-list .dup-candidates-table td.dup-spu-col{vertical-align:middle;text-align:center;padding-top:8px;padding-bottom:8px}
-.dup-preview-list .dup-candidates-table td.dup-spu-col.is-same{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;text-align:center}
-.dup-scope-inline{display:inline-block;flex:0 0 auto;font-style:normal;font-size:10px;line-height:1.5;color:#a9782f;background:#fdf8ef;border:1px solid #f0e2c8;border-radius:2px;padding:1px 4px;cursor:default;white-space:nowrap}
+/* 候选表整行垂直居中：覆盖上面的 vertical-align:top，避免所有列内容贴顶。 */
+.dup-preview-list .dup-candidates-table th,
+.dup-preview-list .dup-candidates-table td{vertical-align:middle}
 
-/* 弹窗候选表：SPU、代表 SKU、产品标题三列水平居中，单元格内容纵向居中；SPU 允许换行（兼容双字段写法）。 */
+/* SPU 列：水平居中；同项目标签单独一行居中，与 SPU 编码分开；SPU 允许双字段换行。 */
+.dup-preview-list .dup-candidates-table td.dup-spu-col{text-align:center;vertical-align:middle;padding-top:8px;padding-bottom:8px}
+.dup-preview-list .dup-candidates-table td.dup-spu-col.is-same{display:table-cell;text-align:center;vertical-align:middle}
+.dup-preview-list .dup-candidates-table .dup-spu-static{display:inline-block;max-width:100%;white-space:normal;word-break:break-word;line-height:1.55}
+.dup-scope-inline{display:block;width:fit-content;margin:5px auto 0;font-style:normal;font-size:10px;line-height:1.5;color:#a9782f;background:#fdf8ef;border:1px solid #f0e2c8;border-radius:2px;padding:1px 4px;cursor:default;white-space:nowrap}
+
+/* 代表 SKU、产品标题也水平垂直居中。 */
 .dup-preview-list .dup-candidates-table .dup-sku-col,
-.dup-preview-list .dup-candidates-table .dup-title-col{text-align:center}
-.dup-preview-list .dup-candidates-table td.dup-sku-col,
-.dup-preview-list .dup-candidates-table td.dup-title-col{vertical-align:middle}
-.dup-preview-list .dup-candidates-table .dup-spu-static,
-.dup-preview-list .dup-candidates-table .dup-sku-link{display:inline-block;white-space:normal;word-break:break-word;line-height:1.55}
-.dup-preview-list .dup-candidates-table td.dup-spu-col.is-same .dup-spu-static{display:inline-block}
-.dup-preview-list .dup-candidates-table .dup-title-col{line-height:1.6}
-.dup-preview-list .dup-candidates-table .dup-spu-static{max-width:100%}
+.dup-preview-list .dup-candidates-table .dup-title-col{text-align:center;vertical-align:middle;line-height:1.6}
+.dup-preview-list .dup-candidates-table .dup-sku-link{display:inline-block;max-width:100%;white-space:normal;word-break:break-word;line-height:1.55}
+
+/* 综合分列：总分与三个分项整体居中，与其他列对齐。 */
+.dup-preview-list .dup-candidates-table td.dup-score-col{text-align:center;vertical-align:middle}
+.dup-preview-list .dup-candidates-table .dup-score-breakdown{justify-content:center;text-align:center}

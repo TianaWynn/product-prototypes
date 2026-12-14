@@ -430,6 +430,29 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
       summary:'本次共 45 条比对记录：3 个相同产品、8 个同款产品、14 个疑似重复，另有 20 个非重复。'
     };
   }
+  /* ---- 候选来源统一打标：对所有检测记录的候选补 candidate_scope（原型演示用，确定性规则） ---- */
+  // PHK_3ES4 已在 previewScope 里手工指定，按同样口径给其余 SPU 的候选补标：
+  // 同项目 ≈ 1/3、同项目组 ≈ 1/5，其余为跨项目；跨项目是默认，不额外强调。
+  function applyCandidateScopeAll(){
+    const projectOf={跨项目:'PRJ-2026-0148',同项目组:'PRJ-2026-0152',同项目:'PRJ-2026-0231'};
+    Object.values(duplicateDetectionData).forEach(d=>{
+      if(!d||!d.duplicate_items_json)return;
+      let rows=[];try{rows=JSON.parse(d.duplicate_items_json||'[]')}catch(e){return}
+      if(!Array.isArray(rows)||!rows.length)return;
+      let changed=false;
+      rows.forEach(x=>{
+        if(x.candidate_scope)return; // 已明确指定的保留
+        const key=String(x.similar_spu||'');
+        let sum=0;for(let i=0;i<key.length;i++)sum+=key.charCodeAt(i);
+        const scope=sum%5===0?'同项目组':sum%3===0?'同项目':'跨项目';
+        x.candidate_scope=scope;
+        x.candidate_project=projectOf[scope];
+        changed=true;
+      });
+      if(changed)d.duplicate_items_json=JSON.stringify(rows);
+    });
+  }
+  applyCandidateScopeAll();
   const flowNote=document.querySelector('.duplicate-flow-note');
   if(flowNote){
     flowNote.textContent='重复品检测（拟接入）：商品创建完成后自动触发检测，Webhook 回传结果。后台区分任务状态与检测结论；检测结果悬浮查看重复数量，点击查看详情；「无需检测」悬浮查看未触发原因，不提供详情弹窗。所有交互均为模拟。';
