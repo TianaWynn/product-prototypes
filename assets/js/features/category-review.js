@@ -109,7 +109,7 @@
       r.history=[submitted,{time:decision?.time||r.submittedAt,who:decision?.who||workflow[0].people[0],action:approved?'一级审核通过，品类已生效':'一级审核驳回',comment:decision?.comment||''}];
     }
   });
-  data.requests.filter(r=>r.status==='approved').forEach(r=>{const p=data.products.find(item=>item.spu===r.spu);if(p)p.category=r.target;});
+  data.requests.filter(r=>r.status==='approved').forEach(r=>{const p=data.products.find(item=>item.spu===r.spu);if(p)p.category=r.correctedTarget||r.target;});
   // 演示用：把“改过两版”的申请同步给已打开过的浏览器（只补历史，不动审核状态）
   const revisedDemo=data.requests.find(r=>r.id==='PL20261124002');
   const revisedSeed=seed.requests.find(r=>r.id==='PL20261124002');
@@ -142,7 +142,7 @@
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {} publishState(); }
   function now() { return new Date().toLocaleString('sv-SE', {hour12:false}).replace('T',' '); }
   function product(spu) { return data.products.find(p => p.spu === spu); }
-  function statusText(r) { return r.status === 'pending' ? '待1级审核' : ({approved:'审核通过',rejected:'审核驳回',cancelled:r.cancelType==='superseded'?'已取消':'已撤回',draft:'草稿'}[r.status] || r.status); }
+  function statusText(r) { return r.status === 'pending' ? '待1级审核' : r.status==='approved'&&r.correctedTarget?'更正后通过':({approved:'审核通过',rejected:'审核驳回',cancelled:r.cancelType==='superseded'?'已取消':'已撤回',draft:'草稿'}[r.status] || r.status); }
   function note(text) { const el=$('toast'); el.textContent=text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2800); }
   function renderTabs() {
     const tabs=[['pending','待审核'],['approved','审核通过'],['rejected','审核驳回'],['cancelled','已取消'],['all','全部']];
@@ -222,15 +222,16 @@
     const r=data.requests.find(item=>item.id===id);if(!r)return;
     $('progressTitle').textContent='品类审核进度';
     const history=Array.isArray(r.history)?r.history:[];
-    const decision=history.slice().reverse().find(h=>/审核通过|审核驳回/.test(h.action));
+    const decision=history.slice().reverse().find(h=>/通过|审核驳回/.test(h.action));
     const state=r.status==='approved'?'done':r.status==='rejected'?'failed':r.status==='cancelled'?'cancelled':'current';
-    const label=r.status==='approved'?'审核通过':r.status==='rejected'?'审核驳回':r.status==='cancelled'?statusText(r):'待审批';
+    const label=r.status==='approved'?statusText(r):r.status==='rejected'?'审核驳回':r.status==='cancelled'?statusText(r):'待审批';
     const cancellation=r.status==='cancelled'?history.slice().reverse().find(h=>/取消|撤回/.test(h.action)):null;
     const reviewer=r.status==='cancelled'?'--':decision?.who||(r.reviewers||workflow[0].people)[0];
     // 被新申请替代的旧单：把状态说明直接替换成取消原因，不额外加行
     const isSuperseded=r.status==='cancelled'&&r.cancelType==='superseded';
     const noteText=isSuperseded?'已有新品类变更申请，该申请自动取消':(cancellation?.comment||decision?.comment||'--');
-    $('progressContent').innerHTML=`<div class="progress-steps"><div class="progress-step ${state}"><span class="progress-dot"></span><strong>1级审核【${label}】</strong><span>${esc(reviewer)}</span><time>${esc(cancellation?.time||decision?.time||'--')}</time><span>${esc(noteText)}</span></div></div>`;
+    const correctionDetail=r.correctedTarget?`<div class="progress-correction"><div><span>原申请变更品类</span><strong>${esc(r.target)}</strong><small>${esc(englishCategory(r.target))}</small></div><div><span>更正后生效品类</span><strong>${esc(r.correctedTarget)}</strong><small>${esc(englishCategory(r.correctedTarget))}</small></div></div>`:'';
+    $('progressContent').innerHTML=`<div class="progress-steps"><div class="progress-step ${state}"><span class="progress-dot"></span><strong>1级审核【${label}】</strong><span>${esc(reviewer)}</span><time>${esc(cancellation?.time||decision?.time||'--')}</time><span>${esc(noteText)}</span></div></div>${correctionDetail}`;
     openDialog('progressDialog');
   }
   function openDecision(ids) {
@@ -239,6 +240,17 @@
     if(rows.length!==requested.length||!rows.length){note('所选申请中有当前无权限审核的记录，请重新选择');renderTable();return;}
     pendingDecisionIds=rows.map(r=>r.id);
     $('decisionComment').value='';$('decisionError').textContent='';
+    $('correctionOption').hidden=rows.length!==1;
+    $('decisionCorrect').checked=false;
+    $('decisionApprove').textContent='通过';
+    $('decisionReject').disabled=false;
+    $('decisionRejectHint').hidden=true;
+    $('decisionReject').parentElement.tabIndex=-1;
+    $('correctionTargetField').hidden=true;
+    if(rows.length===1){
+      const r=rows[0],current=product(r.spu)?.category||r.original;
+      $('correctionTarget').innerHTML='<option value="">请选择更正后的品类</option>'+categoryOptions.filter(category=>category!==r.target&&category!==current).map(category=>`<option value="${esc(category)}">${esc(category)}</option>`).join('');
+    }
     openDialog('decisionDialog');
   }
   function fillProduct() { const p=product($('formSpu').value); $('formTitle').value=p?.title||''; $('formCurrent').value=p?.category||''; $('formTarget').innerHTML='<option value="">请选择目标品类</option>'+categoryOptions.filter(c=>c!==p?.category).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(''); }
@@ -267,6 +279,10 @@
     if(!rows.length||rows.some(r=>!r||!canApprove(r))){closeDialogs();render();note('审核状态已变化，请重新选择');return;}
     const comment=$('decisionComment').value.trim();
     if(kind==='reject'&&!comment){$('decisionError').textContent='拒绝必须填写拒绝原因';$('decisionComment').focus();return;}
+    if(kind==='reject'&&$('decisionCorrect').checked)return;
+    const corrected=kind==='approve'&&rows.length===1&&$('decisionCorrect').checked;
+    const correctedTarget=corrected?$('correctionTarget').value:'';
+    if(corrected&&(!categoryOptions.includes(correctedTarget)||correctedTarget===rows[0].target||correctedTarget===(product(rows[0].spu)?.category||rows[0].original))){$('decisionError').textContent='请选择正确的品类路径';$('correctionTarget').focus();return;}
     const actor=$('actor').value,stamp=now();
     rows.forEach(r=>{
       const step=workflow[r.level-1];
@@ -274,11 +290,11 @@
       r.votes.push({level:r.level,who:actor});
       const count=r.votes.filter(v=>v.level===r.level).length,finished=step.mode==='or'||count===step.people.length;
       let action=`${step.name}通过`;
-      if(finished){r.status='approved';const p=product(r.spu);if(p)p.category=r.target;action+='，品类已生效';}
-      r.history.push({time:stamp,who:actor,action,comment:comment||'同意变更'});
+      if(finished){r.status='approved';const p=product(r.spu);if(corrected){r.correctedTarget=correctedTarget;action=`${step.name}更正后通过`;}if(p)p.category=correctedTarget||r.target;action+='，品类已生效';}
+      r.history.push({time:stamp,who:actor,action,comment:comment||(corrected?'':'同意变更')});
     });
     const count=rows.length;
-    selectedIds.clear();save();closeDialogs();render();note(`${count} 条申请已${kind==='reject'?'拒绝':'通过当前级审核'}`);
+    selectedIds.clear();save();closeDialogs();render();note(corrected?'已更正品类并通过审核':`${count} 条申请已${kind==='reject'?'拒绝':'通过当前级审核'}`);
   }
   function init() {
     initForm(); render(); save();
@@ -335,6 +351,7 @@
     $('pageSize').addEventListener('change',event=>{pageSize=Number(event.target.value);page=1;renderTable();});
     $('formSpu').addEventListener('change',fillProduct);
     $('requestForm').addEventListener('submit',submitRequest);
+    $('decisionCorrect').addEventListener('change',event=>{$('correctionTargetField').hidden=!event.target.checked;$('decisionApprove').textContent=event.target.checked?'更正后通过':'通过';$('decisionReject').disabled=event.target.checked;$('decisionRejectHint').hidden=!event.target.checked;$('decisionReject').parentElement.tabIndex=event.target.checked?0:-1;$('decisionError').textContent='';});
     $('decisionApprove').addEventListener('click',()=>submitDecision('approve'));
     $('decisionReject').addEventListener('click',()=>submitDecision('reject'));
     document.querySelectorAll('[data-close-dialog]').forEach(el=>el.addEventListener('click',closeDialogs));
