@@ -487,8 +487,33 @@ function inferTaskStatus(d){
  if(task==='completed'&&d.status==='已完成')return 'SUCCESS';
  return 'FAILED';
 }
+/* 列表与弹窗统一口径：自己明细（剔除「非重复」）＋ 反向检出（别人检出本产品），
+   与弹窗「检测明细」表同一份数据、同一套计数；数据库存的 same/style/suspected_count 仍为检测时快照，仅作留痕，页面不读。 */
+function dupMergedCounts(id){
+ const d=duplicateDetectionData[id];
+ if(!d||inferTaskStatus(d)!=='SUCCESS')return null;
+ let rows=[];try{rows=JSON.parse(d.duplicate_items_json||'[]')}catch(e){rows=[]}
+ const own=(Array.isArray(rows)?rows:[]).filter(x=>x&&x.duplicate_type&&x.duplicate_type!=='非重复');
+ const rev=(typeof collectReverseHits==='function')?collectReverseHits(id,own):[];
+ const all=[...own,...rev];
+ const c={duplicate:0,style:0,suspected:0,total:all.length};
+ all.forEach(x=>{
+  if(x.duplicate_type==='相同产品')c.duplicate++;
+  else if(x.duplicate_type==='同款产品')c.style++;
+  else if(x.duplicate_type==='疑似重复')c.suspected++;
+ });
+ return c;
+}
 function inferResultStatus(d,taskStatus){
  if(taskStatus!=='SUCCESS')return '';
+ const id=d&&d.target_spu;
+ const c=id?dupMergedCounts(id):null;
+ if(c){
+  if(c.duplicate>0)return 'DUPLICATE';
+  if(c.style>0)return 'SAME_STYLE';
+  if(c.suspected>0)return 'SUSPECTED';
+  return 'NO_DUPLICATE';
+ }
  if(Number(d?.same_product_count||0)>0)return 'DUPLICATE';
  if(Number(d?.same_style_count||0)>0)return 'SAME_STYLE';
  if(Number(d?.suspected_count||0)>0)return 'SUSPECTED';
@@ -562,24 +587,17 @@ function dupHeaderExtra(d,state){
     return '该 SPU 命中检测排除规则，不参与重复品检测';
   }
   function resultCountTooltip(id){
-    const d=duplicateDetectionData[id]||{};
-    const parts=[
-      ['相同','same_product_count'],
-      ['同款','same_style_count'],
-      ['疑似','suspected_count']
-    ].map(([label,key])=>{
-      const count=Number(d[key]||0);
-      return count>0?`${label} ${count}`:'';
-    }).filter(Boolean);
-    return parts.join(' · ');
+    const c=dupMergedCounts(id);
+    if(!c)return '';
+    return [['相同',c.duplicate],['同款',c.style],['疑似',c.suspected]].map(([label,n])=>n>0?`${label} ${n}`:'').filter(Boolean).join(' · ');
   }
   /* 重复构成摘要：标签小字、数字放大加重，形成主次；详情为绿色文字链接，不加边框。 */
   function dupMixMarkup(item){
-    const d=duplicateDetectionData[item.id]||{};
+    const c=dupMergedCounts(item.id)||{duplicate:0,style:0,suspected:0};
     const parts=[
-      ['相同',Number(d.same_product_count||0)],
-      ['同款',Number(d.same_style_count||0)],
-      ['疑似',Number(d.suspected_count||0)]
+      ['相同',c.duplicate],
+      ['同款',c.style],
+      ['疑似',c.suspected]
     ].filter(([,n])=>n>0);
     if(!parts.length)return '';
     return parts.map(([label,n])=>`<span class="dup-mix-item">${label}<b>${n}</b></span>`).join('<span class="dup-mix-dot">·</span>');
@@ -816,10 +834,63 @@ function detectionModalFooter(id,mode){
   setDupFilter=function(kind){dupFilter=kind;dupPage=1;renderDuplicateReportBody();};
   dupChangePage=function(delta){dupPage+=delta;renderDuplicateReportBody();};
   const dupScoreColor=value=>value===null||value===undefined||!Number.isFinite(Number(value))?'':Number(value)>=85?'dup-score-red':Number(value)>=60?'dup-score-yellow':'dup-score-green';
-  renderAllDuplicateCandidates=function(rows){
+  /* 反向检出：别的 SPU 的检测明细里包含本产品（本产品先创建时对方还不存在，对方创建后检出了它）。
+     纯展示，不改本 SPU 自己的检测记录；与自己明细按 SPU 去重（自己明细优先），
+     以伪候选行并入「检测明细」表，行内用「反向」标记区分。 */
+  collectReverseHits=function(spu, ownRows){
+    const ownSet=new Set((ownRows||[]).map(x=>x.similar_spu));
+    const hits=[];
+    Object.keys(duplicateDetectionData).forEach(id=>{
+      if(id===spu)return;
+      const d=duplicateDetectionData[id];if(!d||!d.duplicate_items_json)return;
+      if(ownSet.has(id))return; // 自己明细里已有该 SPU，不重复展示
+      let rows=[];try{rows=JSON.parse(d.duplicate_items_json||'[]')}catch(e){return}
+      if(!Array.isArray(rows))return;
+      const hit=rows.find(x=>x&&x.similar_spu===spu&&x.duplicate_type!=='非重复');
+      if(!hit)return;
+      const item=getSpu(id);
+      // 带上检出方明细里指向本产品那一行的全部评分与依据字段（分项分、属性比对、采购判断等）
+      hits.push(Object.assign({},hit,{
+        reverse:true,
+        similar_spu:id,
+        similar_sku:d.target_sku||'',
+        similar_title:d.target_title||(item&&item.title)||'',
+        similar_image:d.target_image||'',
+        reverse_time:d.detected_at||d.completed_at||''
+      }));
+    });
+    return hits;
+  };
+  const dupFmtScore=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
+  // 综合分单元格：总分 + 图片/属性/标题三个分项（正向行与反向行共用）
+  dupScoreCellHtml=function(x){
+    return `<td><strong class="dup-score-main ${dupScoreColor(x.total_score)}">${dupFmtScore(x.total_score)}</strong><div class="dup-score-breakdown"><span>图片 <b>${dupFmtScore(x.image_ai_score??x.image_score)}</b></span><span>属性 <b>${dupFmtScore(x.attribute_match_percent)}</b></span><span>标题 <b>${dupFmtScore(x.title_ai_score??x.title_score)}</b></span></div></td>`;
+  };
+  // 四个依据单元格：标题主体判断 / 外形主体判断 / 属性比对 / 采购判断（正向行与反向行共用）
+  dupEvidenceCellsHtml=function(x){
+    // 反向记录保留原检测依据，原文中的目标与候选不能只靠字符串替换可靠地对调。
+    const conv=v=>v;
+    const reasonLines=String(x.reason||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    const evidence=x.preview_evidence||{};
+    const comparison=x.preview_comparison||{};
+    const titleSource=x.title_ai_score!=null&&!String(x.recall_source||'').includes('标题')?'（AI补评）':'';
+    const imageSource=x.image_ai_score!=null&&!String(x.recall_source||'').includes('图片')?'（AI补评）':'';
+    const evidenceCell=(value,source,judgement,description)=>`<td class="dup-evidence-col"><strong>${dupFmtScore(value)}${source}</strong><b>${escapeHtml(judgement||'无法比较')}</b><span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(description||'')}">${escapeHtml(description||'')}</span></td>`;
+    const titleBasis=conv(evidence.title||reasonLines.find(line=>line.startsWith('标题'))||x.reason_brief||'—');
+    const imageBasis=conv(evidence.image||reasonLines.find(line=>line.startsWith('外形'))||x.image_summary||'—');
+    const titleEvidence=evidenceCell(x.title_ai_score??x.title_score,titleSource,x.title_judgement,titleBasis);
+    const imageEvidence=evidenceCell(x.image_ai_score??x.image_score,imageSource,x.image_judgement,imageBasis);
+    const attributeLabel=x.attribute_match_percent==null?'—':`${dupFmtScore(x.attribute_match_percent)}%（一致${x.attribute_match_count??'—'}/6）`;
+    const matched=conv(comparison.matched),different=conv(comparison.different),supplier=conv(comparison.supplier),price=conv(comparison.price);
+    const attributeEvidence=`<td class="dup-evidence-col"><strong>${attributeLabel}</strong>${matched?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('一致：'+matched)}">一致：${escapeHtml(matched)}</span>`:''}${different?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('不同：'+different)}">不同：${escapeHtml(different)}</span>`:''}</td>`;
+    const purchaseBasis=conv(reasonLines.find(line=>line.includes('供应商')||line.includes('采购价'))||'');
+    const purchaseEvidence=`<td class="dup-evidence-col">${supplier?`<span>供应商${escapeHtml(supplier)}</span>`:''}${price?`<span>采购价${escapeHtml(price)}</span>`:''}${!supplier&&!price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`;
+    return titleEvidence+imageEvidence+attributeEvidence+purchaseEvidence;
+  };
+  renderAllDuplicateCandidates=function(rows, reverseHits){
     const preview=true;
     // 非重复结果只在标题处计数，不列入比对明细表格。
-    const all=rows||[];
+    const all=[...(rows||[]),...(reverseHits||[])];
     const listed=all.filter(x=>x.duplicate_type!=='非重复');
     const priority={'相同产品':0,'同款产品':1,'疑似重复':2};
     const klass={'相同产品':'duplicate','同款产品':'style','疑似重复':'suspected'};
@@ -833,26 +904,29 @@ function detectionModalFooter(id,mode){
     const startIdx=(dupPage-1)*DUP_PAGE_SIZE;
     const pageRows=filtered.slice(startIdx,startIdx+DUP_PAGE_SIZE);
     const body=pageRows.map((x,i)=>{
+      if(x.reverse){
+        const code=escapeHtml(x.similar_spu||'');
+        const y=getSpu(x.similar_spu);
+        const img=x.similar_image&&/^https?:\/\//.test(x.similar_image)?x.similar_image:thumbs[y?.img ?? 0];
+        const vi=startIdx+i;
+        const spuText=`<span class="dup-spu-static">${code}</span>`;
+        return `<tr>
+          <td class="dup-result-first-col"><span class="dup-result-tag ${klass[x.duplicate_type]||'none'}">${escapeHtml(x.duplicate_type||'—')}</span></td>
+          ${dupScoreCellHtml(x)}
+          <td class="dup-spu-col">${spuText}<em class="dup-reverse-badge dup-tip-hover" tabindex="0" data-tip="该记录来源于其他 SPU 的检测结果，不是当前产品自己检出的。\n分数与依据为当时的原文，请对调理解依据。">其他 SPU 检出</em></td>
+          <td class="dup-sku-col">${x.similar_sku?`<a class="spu-link dup-sku-link" href="javascript:void(0)" onclick="openDuplicateCandidate('${code}')">${escapeHtml(x.similar_sku)}</a>`:'-'}</td>
+          <td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>
+          <td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品图" title="点击放大" onclick="openDupImage(${vi})" onerror="this.style.display='none'">`:'—'}</td>
+          <td class="dup-state-col"><span data-current-product-state="${code}">正在获取…</span></td>
+          ${dupEvidenceCellsHtml(x)}
+        </tr>`;
+      }
       const y=getSpu(x.similar_spu);
       const img=x.similar_image&&/^https?:\/\//.test(x.similar_image)?x.similar_image:thumbs[y?.img ?? x.demo_img_index ?? 0];
       const code=escapeHtml(x.similar_spu||'');
       const vi=startIdx+i;
-      const score=v=>v===null||v===undefined||v===''?'—':Number.isFinite(Number(v))?Number(v).toFixed(2):'—';
-      const scoreCell=preview?`<td><strong class="dup-score-main ${dupScoreColor(x.total_score)}">${score(x.total_score)}</strong><div class="dup-score-breakdown"><span>图片 <b>${score(x.image_ai_score??x.image_score)}</b></span><span>属性 <b>${score(x.attribute_match_percent)}</b></span><span>标题 <b>${score(x.title_ai_score??x.title_score)}</b></span></div></td>`:'';
-      const reasonLines=String(x.reason||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
-      const evidence=x.preview_evidence||{};
-      const comparison=x.preview_comparison||{};
-      const titleSource=x.title_ai_score!=null&&!String(x.recall_source||'').includes('标题')?'（AI补评）':'';
-      const imageSource=x.image_ai_score!=null&&!String(x.recall_source||'').includes('图片')?'（AI补评）':'';
-      const evidenceCell=(value,source,judgement,description)=>`<td class="dup-evidence-col"><strong>${score(value)}${source}</strong><b>${escapeHtml(judgement||'无法比较')}</b><span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(description||'')}">${escapeHtml(description||'')}</span></td>`;
-      const titleBasis=evidence.title||reasonLines.find(line=>line.startsWith('标题'))||x.reason_brief||'—';
-      const imageBasis=evidence.image||reasonLines.find(line=>line.startsWith('外形'))||x.image_summary||'—';
-      const titleEvidence=preview?evidenceCell(x.title_ai_score??x.title_score,titleSource,x.title_judgement,titleBasis):'';
-      const imageEvidence=preview?evidenceCell(x.image_ai_score??x.image_score,imageSource,x.image_judgement,imageBasis):'';
-      const attributeLabel=x.attribute_match_percent==null?'—':`${score(x.attribute_match_percent)}%（一致${x.attribute_match_count??'—'}/6）`;
-      const attributeEvidence=preview?`<td class="dup-evidence-col"><strong>${attributeLabel}</strong>${comparison.matched?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('一致：'+comparison.matched)}">一致：${escapeHtml(comparison.matched)}</span>`:''}${comparison.different?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('不同：'+comparison.different)}">不同：${escapeHtml(comparison.different)}</span>`:''}</td>`:'';
-      const purchaseBasis=reasonLines.find(line=>line.includes('供应商')||line.includes('采购价'))||'';
-      const purchaseEvidence=preview?`<td class="dup-evidence-col">${comparison.supplier?`<span>供应商${escapeHtml(comparison.supplier)}</span>`:''}${comparison.price?`<span>采购价${escapeHtml(comparison.price)}</span>`:''}${!comparison.supplier&&!comparison.price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`:'';
+      const scoreCell=preview?dupScoreCellHtml(x):'';
+      const evidenceCells=preview?dupEvidenceCellsHtml(x):'';
       const reason=preview?'':fullReasonMarkup(x);
       // 同项目标记：与 SPU 同一格，水平垂直都居中；SPU 靠左、标签靠右，互不覆盖，标签纵向居中于单元格。
       const scopeTag=x.candidate_scope==='同项目'?`<em class="dup-scope-inline" title="与目标属于同一项目 ${escapeHtml(x.candidate_project||'')}">同项目</em>`:'';
@@ -863,8 +937,9 @@ function detectionModalFooter(id,mode){
         <td class="dup-sku-col">${x.similar_sku?`<a class="spu-link dup-sku-link" href="javascript:void(0)" onclick="openDuplicateCandidate('${code}')">${escapeHtml(x.similar_sku)}</a>`:'-'}</td>
         ${preview?`<td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>`:''}
         <td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品图" title="点击放大" onclick="openDupImage(${vi})" onerror="this.style.display='none'">`:'—'}</td>
+        <td class="dup-state-col"><span data-current-product-state="${code}">正在获取…</span></td>
         ${preview?'':`<td class="dup-title-col">${escapeHtml(x.similar_title||'-')}</td>`}
-        ${preview?`${titleEvidence}${imageEvidence}${attributeEvidence}${purchaseEvidence}`:`<td class="dup-reason-col">${reason}</td>`}
+        ${preview?evidenceCells:`<td class="dup-reason-col">${reason}</td>`}
       </tr>`;
     }).join('');
     const chips=[
@@ -879,9 +954,9 @@ function detectionModalFooter(id,mode){
       <div class="dup-rule-inline" id="dupRulesInline"${dupRulesOpen?'':' style="display:none"'}>${rulesReference()}</div>
       <div class="dup-filter-bar">${chips}</div>
       <div class="dup-table-wrap dup-all-list ${preview?'dup-preview-list':''}"><table class="dup-candidates-table">
-      ${preview?'<colgroup><col style="width:100px"><col style="width:155px"><col style="width:120px"><col style="width:145px"><col style="width:220px"><col style="width:85px"><col style="width:230px"><col style="width:230px"><col style="width:310px"><col style="width:220px"></colgroup>':'<colgroup><col style="width:9%"><col style="width:11%"><col style="width:13%"><col style="width:8%"><col style="width:20%"><col style="width:39%"></colgroup>'}
-      <thead><tr><th>检测结果</th>${preview?'<th>综合分</th>':''}<th>SPU</th><th>代表 SKU</th>${preview?'<th>产品标题</th><th>主图</th><th>标题主体判断</th><th>外形主体判断</th><th>属性比对</th><th>采购判断</th>':'<th>主图</th><th>产品标题</th><th>判断依据</th>'}</tr></thead>
-      <tbody>${body||`<tr><td colspan="${preview?10:6}"><div class="dup-empty">该分类下没有检测记录</div></td></tr>`}</tbody></table></div>${pager}`;
+      ${preview?'<colgroup><col style="width:100px"><col style="width:155px"><col style="width:120px"><col style="width:145px"><col style="width:220px"><col style="width:85px"><col style="width:130px"><col style="width:230px"><col style="width:230px"><col style="width:310px"><col style="width:220px"></colgroup>':'<colgroup><col style="width:9%"><col style="width:11%"><col style="width:11%"><col style="width:8%"><col style="width:13%"><col style="width:20%"><col style="width:28%"></colgroup>'}
+      <thead><tr><th>检测结果</th>${preview?'<th>综合分</th>':''}<th>SPU</th><th>代表 SKU</th>${preview?'<th>产品标题</th><th>主图</th><th>产品状态</th><th>标题主体判断</th><th>外形主体判断</th><th>属性比对</th><th>采购判断</th>':'<th>主图</th><th>产品状态</th><th>产品标题</th><th>判断依据</th>'}</tr></thead>
+      <tbody>${body||`<tr><td colspan="${preview?11:7}"><div class="dup-empty">该分类下没有检测记录</div></td></tr>`}</tbody></table></div>${pager}`;
   };
 renderDuplicateReportBody=function(){
     const item=getSpu(duplicateModalSpu);if(!item)return;
@@ -890,8 +965,9 @@ renderDuplicateReportBody=function(){
     try{items=JSON.parse(d.duplicate_items_json||'[]');if(!Array.isArray(items))items=[]}catch(e){items=[]}
     const state=detectionState(item.id);
     const listed=items.filter(x=>x.duplicate_type!=='非重复');
-    const content=listed.length
-      ? renderAllDuplicateCandidates(items)
+    const reverseHits=collectReverseHits(item.id, listed);
+    const content=(listed.length||reverseHits.length)
+      ? renderAllDuplicateCandidates(items, reverseHits)
       : '<div class="dup-zero"><div class="dup-zero-icon">✓</div><h4>本次未发现重复产品</h4><p>本次检测未发现相同、同款或疑似重复产品。</p></div>';
     const head=completedReportHead(d,state);
     setModalHeaderExtra(dupHeaderExtra(d,state));
@@ -899,6 +975,7 @@ renderDuplicateReportBody=function(){
     document.getElementById('modal').classList.add('modal-dup');
     // 不再单独开「检测结果 / 判定规则」tab，规则挂到「检测明细」标题右侧下拉。
     document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+content;
+    window.duplicateProductStatus?.refresh(document.getElementById('modalBody'));
     const bottomScroll=document.getElementById('dupBottomScroll');
     const tableScroll=document.querySelector('#modalBody .dup-preview-list');
     bottomScroll.classList.toggle('is-visible',!!tableScroll);

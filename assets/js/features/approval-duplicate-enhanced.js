@@ -41,7 +41,7 @@ renderDuplicateSummary=function(record){
   const counts=[['相同',same],['同款',style],['疑似',suspected]].filter(([,n])=>n>0).map(([t,n])=>`${t} ${n}`).join(' · ');
   const scored=result.items.map(x=>x.total).filter(x=>Number.isFinite(Number(x)));
   const highest=scored.length?Math.max(...scored).toFixed(2):'—';
-  return `<a class="duplicate-result variant-b" href="#" data-duplicate-detail="1" aria-label="查看重复开品检测详情，最高综合参考分 ${highest}，${counts}"><span class="result-score">最高综合参考分 <b>${highest}</b></span><span class="result-counts">${counts}</span></a>`;
+  return `<a class="duplicate-result variant-b" href="#" data-duplicate-detail="1" aria-label="查看重复开品检测详情，最高相似分 ${highest}，${counts}"><span class="result-score">最高相似分 <b>${highest}</b></span><span class="result-counts">${counts}</span></a>`;
 };
 
 function approvalEvidenceCell(score,source,judgement,basis){
@@ -81,7 +81,7 @@ renderDuplicateCheck=function(record){
     const imageSource=d.imageScoreType?`AI${d.imageScoreType}`:'';
     return `<tr><td class="dup-result-first-col"><span class="dup-result-tag ${dupKindClass(item.type)}">${esc(item.type)}</span></td>
       <td><strong class="dup-score-main ${record.category.includes('家具')?'':dupColor(item.total)}">${dupScore(item.total)}</strong><div class="dup-score-breakdown"><span>图片 <b>${dupScore(item.image)}</b></span><span>属性 <b>${dupScore(item.attributes)}</b></span><span>标题 <b>${dupScore(item.title)}</b></span></div></td>
-      <td><span class="dup-spu-static">${esc(item.spu)}</span></td><td class="dup-sku-col"><span class="candidate">${esc(item.sku)}</span></td><td class="dup-title-col">${esc(d.title||'—')}</td><td class="dup-photo-col">${approvalImage(item,d)}</td>
+      <td><span class="dup-spu-static">${esc(item.spu)}</span></td><td class="dup-sku-col"><span class="candidate">${esc(item.sku)}</span></td><td class="dup-title-col">${esc(d.title||'—')}</td><td class="dup-photo-col">${approvalImage(item,d)}</td><td class="dup-state-col"><span data-current-product-state="${esc(item.spu)}">正在获取…</span></td>
       ${approvalEvidenceCell(item.title,'',d.titleJudgement||'标题主体无法比较',d.titleBasis||item.reason)}
       ${approvalEvidenceCell(item.image,imageSource,d.imageJudgement||'外形主体无法确认',d.imageBasis||item.reason)}
       ${approvalTextCell(d.attributeDisplay)}${approvalTextCell(d.purchaseDisplay)}</tr>`;
@@ -91,7 +91,7 @@ renderDuplicateCheck=function(record){
     ${approvalTargetTable(record)}
     <div class="dup-table-section-label dup-section-head"><span>检测明细</span><button type="button" class="dup-rule-toggle" data-dup-rules="1">判定规则 ${approvalRulesOpen?'▴':'▾'}</button></div><div class="dup-rule-inline" ${approvalRulesOpen?'':'hidden'}>${approvalRules()}</div>
     <div class="dup-filter-bar">${filtersHtml}</div>
-    <div class="dup-table-wrap dup-preview-list duplicate-review-table-wrap"><table class="dup-candidates-table duplicate-review-table"><colgroup><col style="width:100px"><col style="width:155px"><col style="width:120px"><col style="width:145px"><col style="width:220px"><col style="width:85px"><col style="width:230px"><col style="width:230px"><col style="width:310px"><col style="width:220px"></colgroup><thead><tr><th>检测结果</th><th>综合分</th><th>SPU</th><th>代表 SKU</th><th>产品标题</th><th>主图</th><th>标题主体判断</th><th>外形主体判断</th><th>属性比对</th><th>采购判断</th></tr></thead><tbody>${rows||'<tr><td colspan="10">该分类下没有检测记录</td></tr>'}</tbody></table></div>
+    <div class="dup-table-wrap dup-preview-list duplicate-review-table-wrap"><table class="dup-candidates-table duplicate-review-table"><colgroup><col style="width:100px"><col style="width:155px"><col style="width:120px"><col style="width:145px"><col style="width:220px"><col style="width:85px"><col style="width:130px"><col style="width:230px"><col style="width:230px"><col style="width:310px"><col style="width:220px"></colgroup><thead><tr><th>检测结果</th><th>综合分</th><th>SPU</th><th>代表 SKU</th><th>产品标题</th><th>主图</th><th>产品状态</th><th>标题主体判断</th><th>外形主体判断</th><th>属性比对</th><th>采购判断</th></tr></thead><tbody>${rows||'<tr><td colspan="11">该分类下没有检测记录</td></tr>'}</tbody></table></div>
   </div></section>`;
 };
 function syncApprovalBottomRail(){
@@ -108,6 +108,7 @@ openDuplicateCheck=function(){
   approvalDupFilter='all';approvalRulesOpen=false;$('duplicateDialogTitle').textContent='重复品检测报告';
   $('duplicateDialogTime').textContent=`检测时间：${result.checkedAt}`;
   $('duplicateDialogBody').innerHTML=renderDuplicateCheck(record);$('duplicateShade').classList.add('open');
+  window.duplicateProductStatus?.refresh($('duplicateDialogBody'));
   requestAnimationFrame(syncApprovalBottomRail);
 };
 const originalCloseDuplicateCheck=closeDuplicateCheck;
@@ -117,7 +118,7 @@ $('duplicateDialogBody').addEventListener('click',e=>{
   const button=e.target.closest('[data-dup-filter]');if(!button)return;
   approvalDupFilter=button.dataset.dupFilter;
   const record=records.find(r=>r.id===selected);if(!record)return;
-  $('duplicateDialogBody').innerHTML=renderDuplicateCheck(record);requestAnimationFrame(syncApprovalBottomRail);
+  $('duplicateDialogBody').innerHTML=renderDuplicateCheck(record);window.duplicateProductStatus?.refresh($('duplicateDialogBody'));requestAnimationFrame(syncApprovalBottomRail);
 });
 function placeApprovalTip(el){
   const value=el?.dataset.tip;if(!value)return;

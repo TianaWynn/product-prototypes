@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>重复开品检测｜产品方案 V2.0</title>
+<title>重复开品检测｜产品方案 V2.1</title>
 <style>
   :root { --bg:#f3f5f9; --paper:#fff; --ink:#182b45; --body:#263953; --muted:#62738b; --line:#dbe3ed; --head:#f1f5fa; --teal:#087f83; --teal-soft:#e8f6f5; --amber:#a96c11; --amber-soft:#fff5e4; --red:#a94449; --red-soft:#fff0f1; --green:#287452; --green-soft:#eaf7ef; }
   * { box-sizing:border-box; }
@@ -17,6 +17,7 @@
   .toc a { display:block; padding:5px 8px; border-radius:6px; color:#536781; text-decoration:none; line-height:1.45; }
   .toc a:hover,.toc a.active { color:var(--teal); background:var(--teal-soft); }
   .toc a.sub { padding-left:20px; font-size:12px; }
+  .toc a.sub2 { padding-left:32px; font-size:11.5px; color:#6b7d92; }
   main { min-width:0; }
   .cover,.panel { margin-bottom:20px; padding:26px 28px; border:1px solid var(--line); border-radius:15px; background:var(--paper); box-shadow:0 10px 28px rgba(27,53,86,.045); }
   .cover { padding:32px 34px; }
@@ -41,11 +42,20 @@
   .note { margin:14px 0; padding:11px 15px; border-left:3px solid var(--amber); border-radius:5px; background:var(--amber-soft); font-size:13px; }
   .note.teal { border-color:var(--teal); background:var(--teal-soft); }
   .note.red { border-color:var(--red); background:var(--red-soft); }
+  .key-block { margin:14px 0; padding:12px 16px 6px; border:1px solid #cfe9e7; border-left:4px solid var(--teal); border-radius:8px; background:#f2faf9; }
+  .key-block h4 { margin-top:0; }
+  .key-block p:last-child,.key-block ul:last-child { margin-bottom:8px; }
+  .key-block .table-wrap { background:#fff; }
+  .key-block details:last-child { margin-bottom:8px; }
   .table-wrap { margin:12px 0 16px; overflow-x:auto; border:1px solid var(--line); border-radius:10px; }
   table { width:100%; border-collapse:collapse; text-align:left; }
   th { padding:9px 12px; background:var(--head); color:#38516e; font-size:12px; font-weight:700; white-space:nowrap; }
   td { padding:10px 12px; border-top:1px solid var(--line); vertical-align:top; font-size:13px; }
   tr:nth-child(even) td { background:#fcfdff; }
+  .ver-hl { margin:10px 0 14px; padding:10px 14px 6px; border:1px solid #cfe9e7; border-radius:10px; background:#f4fbfa; }
+  .ver-hl > h3:first-child { margin-top:2px; }
+  .ver-hl > :last-child { margin-bottom:8px; }
+  .key-line { padding:6px 10px; border-left:3px solid var(--teal); border-radius:5px; background:#f2faf9; }
   td:first-child { color:var(--ink); font-weight:600; }
   .wide { min-width:760px; }
   .changelog-list { margin:2px 0 0; padding-left:17px; }
@@ -53,6 +63,11 @@
   .changelog-list li:first-child { margin-top:0; }
   .changelog-list li:last-child { margin-bottom:0; }
   .changelog-list strong { color:var(--ink); }
+  .changelog-list a { display:block; color:inherit; text-decoration:none; margin:-3px -6px; padding:3px 6px; border-radius:5px; }
+  .changelog-list a:hover { background:#f5f9fa; }
+  .changelog-list a:hover strong { color:var(--teal); }
+  .changelog-list a .go { color:var(--muted); font-size:11px; margin-left:4px; white-space:nowrap; }
+  .changelog-list a:hover .go { color:var(--teal); }
   .mark { padding:1px 6px; border-radius:4px; background:var(--amber-soft); color:var(--amber); font-weight:700; }
   tr.grp td { background:#f6fafd; }
   tr.grp td[rowspan] { background:#eaf3fa; font-weight:700; }
@@ -106,7 +121,7 @@
 <body>
 <div class="shell">
   <aside class="toc">
-    <div class="toc-title">重复开品检测<small>产品方案 V2.0 · 一期</small></div>
+    <div class="toc-title">重复开品检测<small>产品方案 V2.1 · 一期</small></div>
     <nav>
       <div class="toc-group">背景</div>
       <a href="#changelog">版本记录</a>
@@ -131,6 +146,9 @@
       <a href="#detail-1" class="sub">（一）检测中</a>
       <a href="#detail-2" class="sub">（二）未检测</a>
       <a href="#detail-3" class="sub">（三）检测成功：评分详情弹窗</a>
+      <a href="#dup-2" class="sub2">1. 页面字段与对应 JSON</a>
+      <a href="#dup-3" class="sub2">2. 流程状态与驳回筛选</a>
+      <a href="#dup-4" class="sub2">3. 反向检出</a>
       <a href="#detail-4" class="sub">（四）检测失败</a>
       <a href="#detail-5" class="sub">（五）无需检测</a>
       <a href="#approval">六、审核页展示</a>
@@ -149,6 +167,7 @@
       <a href="#fields-3" class="sub">（三）检测明细表</a>
       <a href="#fields-4" class="sub">（四）变更记录表</a>
       <a href="#fields-5" class="sub">（五）查看记录表</a>
+      <a href="#fields-6" class="sub">（六）重复关联表</a>
       <a href="#next">十、后续规划</a>
       <a href="#next-1" class="sub">（一）近期</a>
       <a href="#next-2" class="sub">（二）暂不做</a>
@@ -164,8 +183,8 @@
       <div class="cover-meta">
         <span class="tag proposal">修订 · 待评审</span>
         <span class="tag">一期方案</span>
-        <span class="tag">V2.0</span>
-        <span class="tag">2026-12-10</span>
+        <span class="tag">V2.1</span>
+        <span class="tag">2026-12-15</span>
       </div>
     </section>
 
@@ -177,13 +196,24 @@
           <thead><tr><th>版本</th><th>日期</th><th>状态</th><th>变更内容</th></tr></thead>
           <tbody>
             <tr>
+              <td>V2.1</td><td>2026-12-15</td><td><span class="chip amber">修改</span></td>
+              <td>
+                <ul class="changelog-list">
+                  <li><a href="#detail-3"><strong>同项目标记</strong>：候选与目标同项目时在 SPU 下方标「同项目」，仅展示，不影响排序与判定。<span class="go">查看 →</span></a></li>
+                  <li><a href="#detail-3"><strong>候选范围与流程状态</strong>：候选范围不变；流程状态由系统展示时实时读取，弹窗加「流程状态」列，当前已驳回的候选不展示。<span class="go">查看 →</span></a></li>
+                  <li><a href="#fields-6"><strong>双向关联</strong>：新增重复关联表，B 检出 A 后 A 也能看到；并入检测明细表展示，行内标「其他 SPU 检出」并配悬停说明；依据按原文存储展示，语义转换一期暂不做（上线后约一个月看数据再定）；Skill 无需改动。<span class="go">查看 →</span></a></li>
+                  <li><a href="#state-2"><strong>列表计数与弹窗统一</strong>：列表与弹窗共用合并口径实时计算（自己明细 + 反向检出、去重、剔驳回），不读快照计数。<span class="go">查看 →</span></a></li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
               <td>V2.0</td><td>2026-12-10</td><td><span class="chip amber">修改</span></td>
               <td>
                 <ul class="changelog-list">
-                  <li><strong>Skill 变更</strong>：接入评分版 Skill，输出在类别判定之外增加综合参考分、标题／图片分项分、六维属性比对与采购判断；类别判定规则不变。JSON 与检测任务表、检测明细表同步补齐 <code>total_score</code>、<code>title_score</code>、<code>image_score</code>、<code>attribute_match_percent</code>、<code>warning_level</code> 等字段。非重复候选只保留数量，六维只存一致数、百分制分数与展示话术，不拆存逐维依据。</li>
-                  <li><strong>弹窗展示变更</strong>：详情弹窗增加综合分（含图片／属性／标题三个分项）与六维属性比对列，内容变长、需要横向滚动。<strong>列表展示与 5 种检测状态都不变</strong>，只是弹窗里的内容更细。</li>
-                  <li><strong>新增审核页展示</strong>：SPU 待审页右侧详情面板增加「重复开品检测」，显示最高综合参考分与非零的三类计数；有结果时点绿色文字打开共用的详情弹窗，无结果只读，不提供检测或重检按钮。</li>
-                  <li><strong>检测范围变化</strong>：地毯由按品类判断改为<strong>按品线判断</strong>，与服装一致（整条品线排除）。范围判断优先于记录——项目品线改为排除品线后立即显示「无需检测」，旧记录只留库不展示；品线改回正常、重新进入范围时按项目批量发起检测（<code>trigger_reason = 范围变更</code>）；SPU 层级改品类不重检。</li>
+                  <li><a href="#cap-4"><strong>Skill 变更</strong>：接入评分版 Skill，新增综合分、标题／图片分项分、六维属性比对与采购判断；JSON 与两张表补齐对应字段，非重复只留数量。<span class="go">查看 →</span></a></li>
+                  <li><a href="#detail-3"><strong>弹窗展示</strong>：增加综合分（含三个分项）与六维属性比对列，需横向滚动；列表与 5 种检测状态不变。<span class="go">查看 →</span></a></li>
+                  <li><a href="#approval-1"><strong>审核页展示</strong>：SPU 待审页增加「重复开品检测」字段，点开共用弹窗，不提供检测／重检按钮。<span class="go">查看 →</span></a></li>
+                  <li><a href="#trigger-4"><strong>检测范围</strong>：地毯改为按品线判断（与服装一致）；范围判断优先于记录，改为排除品线显示「无需检测」，改回正常也不自动检测。<span class="go">查看 →</span></a></li>
                 </ul>
               </td>
             </tr>
@@ -276,7 +306,7 @@
       <p class="fine">外形无法确认时不得仅凭图片召回分判为一致，记为「无法确认」。供应商与采购价作为判断参考，采购价按整数部分比较。</p>
 
       <h4>评分</h4>
-      <p>属性分按<strong>变体属性、尺寸、重量、材质、包装清单、功能</strong>六个维度计数，每维一致记 1，未填或不同记 0；属性分＝一致数÷6×100。尺寸与重量按 ±5% 口径比较。</p>
+      <p>属性分按<strong>变体属性、尺寸、重量、材质、包装清单、功能</strong>六个维度计数，每维一致记 1，未填或不同记 0；属性分＝一致数÷6×100。尺寸与重量按 ±5% 口径比较；功能按主体用途语义判断，包装清单按同义物品对齐后的主件、关键配件及数量判断，不要求文字相同。</p>
       <p><strong>综合参考分＝图片有效展示分×50%＋属性分×30%＋标题有效展示分×20%</strong>，保留两位小数。标题或图片有效分缺失时综合分为空、显示「—」，不按 0 算，也不重新分配权重。综合分只用于展示与同类别内排序，<strong>不决定重复判断</strong>。</p>
       <p>图片或标题未召回时，完成实际主体比较后可由 AI 补评；接口已有分但主体判断不一致时由 AI 重评，保留接口原分。</p>
 
@@ -297,9 +327,10 @@
       <h3 id="cap-4">（四）输出结果</h3>
       <p>对话场景输出业务可读报告，系统场景接收结构化 JSON，两者出自同一份候选判断结果，不是从报告文本反解析 JSON。</p>
       <h4>报告</h4>
-      <p>按<strong>目标产品 → 相似召回 → 结论</strong>呈现。召回表一款候选一行，列为重复判断、综合分、相似 SPU / SKU、标题、主图、标题主体判断、外形主体判断、属性比对、采购判断；只含相同、同款、疑似，类别内按综合分降序，没有候选时省略召回表。多目标先列目标表，再按目标分别给召回表和一句结论。</p>
+      <p class="key-line">按<strong>目标产品 → 相似召回 → 结论</strong>呈现。召回表一款候选一行，列为重复判断、综合分、相似 SPU / SKU、标题、主图、标题主体判断、外形主体判断、属性比对、采购判断；只含相同、同款、疑似，类别内按综合分降序，没有候选时省略召回表。多目标先列目标表，再按目标分别给召回表和一句结论。</p>
       <h4>系统 JSON</h4>
-      <p>顶层为目标数组，系统每次输入一个 SPU 得到长度为 1 的数组。目标层带 <code>status</code>、四类计数、<code>summary</code>、<code>suggestion</code>；<code>duplicate_items</code> 是唯一逐候选明细，只含相同、同款、疑似，非重复只计数量、不存编码。字段在页面上的落点见「五（三）3」。</p>
+      <p class="key-line">顶层为目标数组，系统每次输入一个 SPU 得到长度为 1 的数组。目标层带 <code>status</code>、四类计数、<code>summary</code>、<code>suggestion</code>；<code>duplicate_items</code> 是唯一逐候选明细，只含相同、同款、疑似，非重复只计数量、不存编码。字段在页面上的落点见「五（三）2」。</p>
+      <p class="key-line"><strong>候选范围与流程状态</strong>：候选范围不变；候选的流程状态由系统在展示时实时读取产品库。当前状态为「已驳回」的候选在打开弹窗时剔除不展示；之后状态不再是「已驳回」，再次打开自动出现，无需重检。候选与目标 <code>project_code</code> 相同时另标「同项目」，仅展示、不影响判断与排序。</p>
       <details class="codebox">
         <summary>展开示例：单目标返回（1 个同款 + 3 个疑似，14 个非重复只计数量）</summary>
         <pre><code>[
@@ -339,6 +370,7 @@
         "similar_title": "1只承重5T液压汽车坡道   碳钢 黑色（美区） MERXENG",
         "similar_category": "汽车用品&gt;汽车外部配件&gt;车箱和后挡板配件&gt;车箱和后挡板斜坡&gt;",
         "similar_image": "https://imageosscn.oss-cn-shenzhen.aliyuncs.com/small/86cac736eb0ee42bcf5c73dd30747b43.jpg",
+        "same_project_label": null,
         "recall_source": "图片",
         "title_score": null,
         "image_score": 91.6,
@@ -349,7 +381,7 @@
         "total_score": 72.8,
         "warning_level": "黄色提醒",
         "title_judgement": "标题主体一致",
-        "title_basis": "标题主体一致：核心产品均为成对钢制汽车坡道，用途同为抬高车辆以便维修保养；候选为液压升降款、承重5T，与目标6000磅固定式属规格与升降方式差异。",
+        "title_summary": "标题主体一致：核心产品均为成对钢制汽车坡道，用途同为抬高车辆以便维修保养；候选为液压升降款、承重5T，与目标6000磅固定式属规格与升降方式差异。",
         "image_judgement": "外形主体一致",
         "image_summary": "外形主体一致：两者均为成对黑色钢制坡道，结构为前端长斜坡面＋顶端水平驻车平台＋末端立式挡板，横梁镂空承载面；候选顶端托盘下集成红色液压千斤顶与操作杆，主体框架形态与连接方式一致。",
         "image_analysis_source": "多模态",
@@ -365,6 +397,7 @@
         "similar_title": "2pcs汽车维修举升器 黑色 碳钢",
         "similar_category": "汽车用品&gt;维修工具&gt;车辆维修车间设备&gt;停车器具&gt;",
         "similar_image": "https://imageosscn.oss-cn-shenzhen.aliyuncs.com/brand/preset_materials/202606/fe17810887319146nyekg.jpg",
+        "same_project_label": null,
         "recall_source": "图片",
         "title_score": null,
         "image_score": 92.91,
@@ -375,7 +408,7 @@
         "total_score": 69.45,
         "warning_level": "黄色提醒",
         "title_judgement": "标题主体不一致",
-        "title_basis": "标题主体不一致：候选标题主体为“汽车维修举升器”，目标为“汽车坡道”，产品对象表述不同（候选为带液压升降机构的举升款，目标为固定式坡道）。",
+        "title_summary": "标题主体不一致：候选标题主体为“汽车维修举升器”，目标为“汽车坡道”，产品对象表述不同（候选为带液压升降机构的举升款，目标为固定式坡道）。",
         "image_judgement": "外形主体一致",
         "image_summary": "外形主体一致：两者均为成对黑色钢制坡道，前端斜坡面配等距横梁、后端水平驻车平台、末端立式防冲出挡板，梯形框架与支腿结构一致；候选图中未见外露液压部件。",
         "image_analysis_source": "多模态",
@@ -391,6 +424,7 @@
         "similar_title": "2pcs汽车液压举升器 黑色 碳钢",
         "similar_category": "汽车用品&gt;维修工具&gt;车辆维修车间设备&gt;停车器具&gt;",
         "similar_image": "https://imageosscn.oss-cn-shenzhen.aliyuncs.com/brand/preset_materials/202606/fe17809953711173gubvo.jpg",
+        "same_project_label": null,
         "recall_source": "图片",
         "title_score": null,
         "image_score": 91.91,
@@ -401,7 +435,7 @@
         "total_score": 68.95,
         "warning_level": "黄色提醒",
         "title_judgement": "标题主体不一致",
-        "title_basis": "标题主体不一致：候选标题主体为“汽车液压举升器”，目标为“汽车坡道”，产品对象表述不同（候选标注液压顶升功能）。",
+        "title_summary": "标题主体不一致：候选标题主体为“汽车液压举升器”，目标为“汽车坡道”，产品对象表述不同（候选标注液压顶升功能）。",
         "image_judgement": "外形主体一致",
         "image_summary": "外形主体一致：两者均为成对黑色钢制坡道，前端斜坡面＋顶端平整车轮托盘＋尾端上翻限位挡板；候选托盘下方集成立式液压千斤顶与安全锁定插销，主体框架形态与斜坡结构一致。",
         "image_analysis_source": "多模态",
@@ -417,6 +451,7 @@
         "similar_title": "汽车铝制坡道 折叠坡道 OLT-301_套装2个 1500磅_89*12英寸 厚度2英寸_银色",
         "similar_category": "工业与科研用品&gt;物料搬运&gt;坡道&gt;",
         "similar_image": "https://imageosscn.oss-cn-shenzhen.aliyuncs.com/small/185ab484bea2e0c8d353f756512225bb.jpg",
+        "same_project_label": null,
         "recall_source": "标题",
         "title_score": 81.1,
         "image_score": null,
@@ -427,7 +462,7 @@
         "total_score": 31.22,
         "warning_level": "绿色正常",
         "title_judgement": "标题主体一致",
-        "title_basis": "标题主体一致：核心产品均为汽车坡道，用于车辆上下及维修举升；候选为铝制折叠两件套1500磅银色，与目标钢制6000磅黑色属材质、承重、数量与颜色规格差异。",
+        "title_summary": "标题主体一致：核心产品均为汽车坡道，用于车辆上下及维修举升；候选为铝制折叠两件套1500磅银色，与目标钢制6000磅黑色属材质、承重、数量与颜色规格差异。",
         "image_judgement": "外形主体不一致",
         "image_summary": "外形主体不一致：目标为一体焊接固定的黑色钢制楔形坡道框架，含长斜坡面、顶部水平驻车平台与末端立式挡板；候选为银色铝制格栅坡道，两段坡体经顶部铰链对折连接、下端为伸出式爪脚，无顶部驻车平台，主体结构与连接方式不同。",
         "image_analysis_source": "多模态",
@@ -471,7 +506,7 @@
       <h3 id="state-1">（一）状态模型</h3>
       <ul>
         <li><strong>页面检测状态</strong>：未检测 / 检测中 / 检测成功 / 检测失败 / 无需检测。只有检测中、检测成功、检测失败会写记录。</li>
-        <li><strong>三类计数</strong>：相同 / 同款 / 疑似，检测成功时才有值，直接决定列表上写什么。</li>
+        <li><strong>三类计数</strong>：相同 / 同款 / 疑似，检测成功时才有值，直接决定列表上写什么（计算口径见（二）下方说明）。</li>
       </ul>
 
       <h3 id="state-2">（二）状态判定</h3>
@@ -491,7 +526,19 @@
           </tbody>
         </table>
       </div>
-      <p class="fine">先判范围、再看记录：项目改成地毯品线后，项目内 SPU 立即变「无需检测」，页面上没有构成、没有弹窗，<strong>旧记录不删</strong>，只作为历史留在数据库里。反过来，品线改回正常、重新进入范围，系统按项目批量发起检测，不等人工点。</p>
+      <p class="fine">先判范围、再看记录：项目改成地毯品线后，项目内 SPU 立即变「无需检测」，页面上没有构成、没有弹窗，<strong>旧记录不删</strong>，只作为历史留在数据库里。</p>
+      <div class="note teal">
+        <strong>页面数字是实时算的，不是存的。</strong>
+        <ul style="margin:6px 0 0;padding-left:18px">
+          <li><strong>数据来源一 · 检测明细</strong>：本 SPU 自己的检测明细，只取 <code>duplicate_type</code> 为「相同产品 / 同款产品 / 疑似重复」的行；「非重复」不计入。</li>
+          <li><strong>数据来源二 · 重复关联表</strong>：被检出方为本 SPU 的记录（别人检出本 SPU 的反向检出），按记录上的 <code>duplicate_type</code> 归到对应类别。</li>
+          <li><strong>减去已驳回</strong>：把上面两个来源涉及的候选 SPU，按 SPU 编码实时查产品当前流程状态；<strong>状态为「已驳回」的候选直接从计数里减掉</strong>，同一候选只算一次。</li>
+          <li><strong>去重</strong>：按候选 SPU 去重——本 SPU 自己的检测明细里已经出现的候选，不再从重复关联表重复计入。</li>
+          <li><strong>计算公式</strong>：相同 / 同款 / 疑似各自算——<strong>该类当前数 ＝ 检测明细里该类候选数 ＋ 重复关联表里该类候选数 − 该类已驳回候选数</strong>。列表与弹窗用同一套算法，两处数字一致。</li>
+          <li><strong>快照数不用于展示</strong>：检测任务表的 <code>same/style/suspected_count</code> 是检测成功那一刻的快照，照常入库，只作留痕与统计，页面展示不读它。</li>
+          <li><strong>数字会随状态变</strong>：候选之后被驳回或重新通过、别人新建检出本 SPU，页面数字都会跟着变，不需要重新检测。</li>
+        </ul>
+      </div>
 
       <h3 id="state-3">（三）列表展示规则</h3>
       <p>每种状态在列表上只有两行位置：<strong>上面是状态本身，下面是一个动作</strong>。构成与时间这类「看得懂但不需要点开」的信息，全部走悬浮，不占列表空间。悬浮统一为黑底白字、向上弹出，不出现鼠标旁的问号。</p>
@@ -550,26 +597,69 @@
       </div>
       <p class="fine">截图取自项目页，底部「重新检测」是项目页的动作；审核页打开的是同一个弹窗，但不带这个按钮。</p>
 
-      <h4>1. 头部</h4>
-      <p>标题固定为「重复开品检测报告」，检测时间挂在标题右侧、灰色小字，形如 <code>检测时间 2026-11-04 14:10</code>，用来一眼判断结论还新不新。</p>
-
-      <h4>2. 正文</h4>
-      <p>自上而下是目标产品（SPU、代表 SKU、标题、主图）→ 两个 tab。明细表一候选一行，十列：<strong>检测结果、综合分、SPU、代表 SKU、产品标题、主图、标题主体判断、外形主体判断、属性比对、采购判断</strong>；综合分同格展示图片／属性／标题三个分项。表格横向滚动，超长依据在单元格内截断、悬浮看全文；类别固定「相同 → 同款 → 疑似」，同类别按综合分降序。</p>
-      <p>「判定规则」tab 把口径写在弹窗里，不在表格底部重复：</p>
-      <div class="shot">
-        <img src="img/22-dialog-rules.png" alt="判定规则 tab：重复类别判断与分数计算">
-        <figcaption>判定规则 tab：上半是重复类别判断，下半是分数计算（属性分六维算法与综合分公式）</figcaption>
-      </div>
-      <h4>3. 页面元素与 JSON 字段</h4>
-      <p>弹窗里每一块内容都对应 Skill 返回的字段，页面不重新计算、不重新组织文字：</p>
+      <div class="key-block">
+      <h4 id="dup-2">1. 页面字段与对应 JSON</h4>
+      <p>弹窗里每一块内容对应 Skill 返回的字段，页面不重新计算、不重新组织文字。</p>
       <div class="table-wrap"><table class="wide"><thead><tr><th>页面内容</th><th>JSON 字段</th><th>接入要求</th></tr></thead><tbody>
-        <tr><td>重复判断与识别信息</td><td><code>duplicate_type</code>、<code>similar_spu</code>、<code>similar_sku</code>、<code>similar_title</code>、<code>similar_image</code></td><td>逐候选直接读取</td></tr>
+        <tr><td>重复判断与识别信息</td><td><code>duplicate_type</code>、<code>similar_spu</code>、<code>similar_sku</code>、<code>similar_title</code>、<code>similar_image</code>、<code>same_project_label</code></td><td>逐候选直接读取；<code>same_project_label</code> 为“同项目”时显示标识</td></tr>
         <tr><td>综合分与预警</td><td><code>total_score</code>、<code>warning_level</code></td><td>数字按预警级别着色；为空显示「—」</td></tr>
-        <tr><td>标题、图片分与依据</td><td><code>title_score</code>、<code>image_score</code>、对应 AI 分/来源、<code>title_judgement</code>、<code>title_basis</code>、<code>image_judgement</code>、<code>image_summary</code></td><td>优先展示 AI 补评或重评分，接口原分单独保留；依据直接显示</td></tr>
-        <tr><td>属性比对</td><td><code>attribute_match_percent</code>、<code>attribute_match_count</code>、<code>attribute_display</code></td><td>展示直接读取 <code>attribute_display</code>；一致数与百分制分数用于统计和核对</td></tr>
+        <tr><td>标题分与主体判断</td><td><code>title_score</code>、<code>title_ai_score</code>、<code>title_ai_score_type</code>、<code>title_judgement</code>、<code>title_summary</code></td><td>有 AI 分时优先展示；<code>title_judgement</code> 取“标题主体一致 / 标题主体不一致 / 标题主体无法比较”，依据直接读取 <code>title_summary</code></td></tr>
+        <tr><td>图片分与外形判断</td><td><code>image_score</code>、<code>image_ai_score</code>、<code>image_ai_score_type</code>、<code>image_judgement</code>、<code>image_summary</code>、<code>image_analysis_source</code></td><td>有 AI 分时优先展示；<code>image_judgement</code> 取“外形主体一致 / 外形主体不一致 / 外形主体无法确认”，依据直接读取 <code>image_summary</code></td></tr>
+        <tr><td>属性比对</td><td><code>attribute_match_percent</code>、<code>attribute_match_count</code>、<code>attribute_display</code></td><td>直接展示 <code>attribute_display</code>；功能看主体用途、包装清单看物品实际对应关系，不按字符匹配；每维保留关键依据</td></tr>
         <tr><td>采购判断</td><td><code>purchase_display</code></td><td>展示直接读取完整话术；一致只列一个值，不同才用 vs，采购价只列整数部分</td></tr>
       </tbody></table></div>
       <p class="fine"><code>attribute_display</code>、<code>purchase_display</code> 为可直接渲染的纯文本，用换行符分行；页面只做安全文本显示和换行渲染，不拼接判断句。</p>
+      <details class="codebox">
+        <summary>展开示例：一条候选的返回 JSON</summary>
+        <pre><code>{
+  "duplicate_type": "同款产品",
+  "similar_spu": "PHO_15RP",
+  "similar_sku": "PHO_15RPUW5Y",
+  "similar_title": "1 PB 铁线谷仓门电视柜  无 1.5米 棕木纹色",
+  "similar_category": "家居、厨具、家装&gt;家具&gt;客厅家具&gt;家庭娱乐家具&gt;",
+  "similar_image": "https://imageosscn.oss-cn-shenzhen.aliyuncs.com/small/e08745b020f601c1b4cfd6a832fc1212.jpg",
+  "same_project_label": null,
+  "recall_source": "图片",
+  "title_score": null,
+  "image_score": 91.27,
+  "title_ai_score": 88,
+  "image_ai_score": null,
+  "title_ai_score_type": "补评",
+  "image_ai_score_type": null,
+  "total_score": 73.23,
+  "warning_level": null,
+  "title_judgement": "标题主体一致",
+  "title_summary": "标题主体一致：双方均为刨花板（PB）+铁线滑轨谷仓门电视柜，核心产品对象、用途与结构一致；差异为颜色（灰色→棕木纹色）与规格表述（3合一→1.5米），属变体/规格差异。",
+  "image_judgement": "外形主体一致",
+  "image_summary": "外形主体一致：两图均为横向三区布局的滑轨谷仓门电视柜，门板带X形交叉饰条、顶部外露黑色金属吊轨与滑轮、无抽屉、落地封闭式底座；仅柜体颜色不同（灰色→深棕木纹）。",
+  "image_analysis_source": "多模态",
+  "attribute_match_count": 2,
+  "attribute_match_percent": 33.33,
+  "attribute_display": "33.33%（一致2/6）\n一致：重量（39350g→41296g，偏差4.9%内）、材质（均为刨花板/PB）\n不同：变体属性（specs: as show→Brown wood grain/1.5 m）、尺寸（158.2×47×17.8→161.5×47×16.6）、包装清单（未填→未填）、功能（未填→未填）",
+  "purchase_display": "供应商不同（SUP25121672173 vs SUP24010867168）\n采购价不同（269 vs 324）"
+}</code></pre>
+      </details>
+      </div>
+
+      <div class="key-block">
+      <h4 id="dup-3">2. 流程状态与驳回筛选</h4>
+      <p>「流程状态」列<strong>实时读取产品库当前状态</strong>，不是检测快照；<strong>当前流程状态为「已驳回」的候选不展示</strong>，也不计入筛选 chip 与三类计数。</p>
+      <ul>
+        <li>之后状态不再是「已驳回」，再次打开弹窗自动出现，无需重检；</li>
+        <li>剔除只影响展示，检测记录与检测明细不变；列表上的构成数字与弹窗同一口径，见四（二）。</li>
+      </ul>
+      </div>
+
+      <div class="key-block">
+      <h4 id="dup-4">3. 反向检出（并入同一张检测明细表）</h4>
+      <ul>
+        <li><strong>来源</strong>：本 SPU 被别的 SPU 检出过（本产品先创建时对方还不存在，对方后创建时检出了它）——把对方那行结果并入本产品的检测明细表，不另开区块，同一套排序与筛选计数。</li>
+        <li><strong>展示</strong>：SPU 列下方标「其他 SPU 检出」小标签，悬停说明「该记录来源于其他 SPU 的检测结果，不是当前产品自己检出的。分数与依据为当时的原文，请对调理解依据。」；SPU 为可点链接，点它打开检出方 SPU 的报告。综合分（含三个分项）与四列依据照常展示，取检出方明细里指向本产品那一行的原值。</li>
+        <li><strong>依据不做改写</strong>：依据原样展示检出方那次的原文（文中「目标」是检出方、「候选」是本产品），不做文本替换或左右对调，靠行内「其他 SPU 检出」标签与悬停说明提示读者对调理解；数据表存的也是原文，不另存反向副本。</li>
+        <li><strong>去重</strong>：与自己明细按 SPU 去重（自己明细优先）；自己明细为空但存在反向检出时，照常显示明细表而不是「未发现重复」空态。</li>
+        <li><strong>数据来源</strong>：重复关联表，方向由检出方 / 被检出方区分；自己的检测记录不变。</li>
+      </ul>
+      </div>
 
       <h3 id="detail-4">（四）检测失败：不开弹窗</h3>
       <p>失败原因就是一句话，放悬浮即可；行内直接给「重新检测」。为一句原因多开一层弹窗，反而让「重试」多一步。</p>
@@ -592,16 +682,17 @@
       <h2>六、审核页展示</h2>
       <p class="section-lead">审核页读取同一 SPU 的最新检测记录，与项目页共用详情弹窗，不另跑检测、不另存一套评分结果。此项只是审核参考，不阻塞通过或打回。</p>
 
+      <div class="ver-hl">
       <h3 id="approval-1">（一）展示位置与内容</h3>
       <p>在 SPU 待审页右侧详情面板增加「重复开品检测」一项，位置在「创建日期」之后、主图之前。点开任一条待审记录就能看到，不用额外操作。</p>
 
       <div class="shot">
-        <img src="img/20-approval-duplicate.png" alt="SPU 审核页详情面板，重复开品检测显示最高综合参考分与三类计数">
-        <figcaption><strong>有需关注候选</strong>：第一行「最高综合参考分 78.60」，第二行只列数量大于 0 的类别（同款 1 · 疑似 1）。文字为绿色，点击即打开详情弹窗，不另设「查看详情」按钮</figcaption>
+        <img src="img/20-approval-duplicate.png" alt="SPU 审核页详情面板，重复开品检测显示最高相似分与三类计数">
+        <figcaption><strong>有需关注候选</strong>：第一行「最高相似分 88.42」，第二行只列数量大于 0 的类别（相同 1 · 同款 1）。文字为绿色，点击即打开详情弹窗，不另设「查看详情」按钮</figcaption>
       </div>
 
       <div class="table-wrap"><table class="wide"><thead><tr><th>状态</th><th>审核页字段</th><th>交互</th></tr></thead><tbody>
-        <tr><td>有需关注候选</td><td>最高综合参考分 78.60<br>同款 1 · 疑似 1</td><td>点击绿色结果文字打开共用详情弹窗</td></tr>
+        <tr><td>有需关注候选</td><td>最高相似分 88.42<br>相同 1 · 同款 1</td><td>点击绿色结果文字打开共用详情弹窗</td></tr>
         <tr><td>检测成功但无候选</td><td>未发现重复</td><td>不可点，无详情入口</td></tr>
         <tr><td>未检测</td><td>未检测</td><td>不可点，<strong>无检测按钮</strong></td></tr>
         <tr><td>检测失败</td><td>检测失败</td><td>不可点，<strong>无重检按钮</strong></td></tr>
@@ -609,8 +700,10 @@
         <tr><td>无需检测</td><td>—（横杠）</td><td>不可点</td></tr>
       </tbody></table></div>
 
+      </div>
+
       <h3 id="approval-2">（二）检测详情弹窗</h3>
-      <p>与项目页完全一致——同一份目标资料、同一张候选明细、同一套判断依据，直接看「五、状态详情与弹窗」，这里不再重复。唯一差别是底部不带「重新检测」按钮。</p>
+      <p>与项目页完全一致——同一份目标资料、同一张候选明细（含流程状态列与反向检出标记）、同一套判断依据，直接看「五、状态详情与弹窗」，这里不再重复。唯一差别是底部不带「重新检测」按钮。</p>
     </section>
 
     <section class="panel" id="trigger">
@@ -619,10 +712,10 @@
 
       <h3 id="trigger-1">（一）首次自动触发</h3>
       <ul>
-        <li><strong>触发场景</strong>：在项目里新建 SPU；存量补扫——2026-10-01 至上线日创建、已绑定项目、且无检测记录的 SPU；<span class="mark">品线变更后从「无需检测」回到检测范围内（如地毯品线改为正常品线）</span>。</li>
+        <li><strong>触发场景</strong>：在项目里新建 SPU；存量补扫——2026-10-01 至上线日创建、已绑定项目、且无检测记录的 SPU。<strong>品线从排除改回正常不触发检测</strong>。</li>
         <li><strong>处理方式</strong>：系统直接传入 SPU，调用 Skill 判断；保存结果与判断时的产品信息快照。</li>
         <li><strong>时机</strong>：事务提交之后异步发起，不在创建方法里直接调。</li>
-        <li><strong>记录</strong>：新建 SPU 记 <code>trigger_type = 自动</code>、<code>trigger_reason = 新建SPU</code>；存量补扫记 <code>trigger_type = 补扫</code>、<code>trigger_reason = 存量补扫</code>；回到范围记 <code>trigger_type = 自动</code>、<code>trigger_reason = 范围变更</code>。</li>
+        <li><strong>记录</strong>：新建 SPU 记 <code>trigger_type = 自动</code>、<code>trigger_reason = 新建SPU</code>；存量补扫记 <code>trigger_type = 补扫</code>、<code>trigger_reason = 存量补扫</code>。</li>
       </ul>
 
       <h3 id="trigger-2">（二）关键信息变化重检</h3>
@@ -661,7 +754,7 @@
       <ul>
         <li><strong>服装、地毯品线</strong>：整条品线排除，打开项目判一次即可。</li>
         <li><strong>虚拟产品 / 成套组合 / 物料产品</strong>：<code>product_type = 3</code> 且 <code>is_bundle = 0</code> 判虚拟产品，<code>is_bundle = 1</code> 判成套组合，产品类型为物料判物料产品。这三类分别是运营组合销售、整套售卖、不对外售卖，都不是开发按单款开的品，不参与检测。</li>
-        <li><strong>品线改回正常品线、重新进入范围时，系统自动发起检测</strong>（<code>trigger_reason = 范围变更</code>）。</li>
+        <li class="key-line"><strong>品线变更两个方向都不自动检测</strong>：正常 → 排除（地毯 / 服装）时，页面立即显示「无需检测」（横杠、无弹窗），旧记录不删也不再展示；排除 → 正常时，也不自动发起检测——排除前有旧记录的恢复显示旧记录（可点「重新检测」刷新），从未检测过的显示「未检测」+「立即检测」，要检测需手动点。</li>
       </ul>
 
       <p><strong>B. 未检测（流程上没触发）</strong></p>
@@ -671,10 +764,6 @@
         <li><strong>10 月前创建的历史存量</strong>：不在本次补扫范围。</li>
         <li>页面显示「未检测」，<strong>提供「立即检测」</strong>；同样不落库，没有检测记录即为未检测。</li>
       </ul>
-
-      <div class="note">
-        <strong>两者不能混。</strong>无需检测是「规则说不该检」，未检测是「该检但还没检」。前者不给按钮、不设弹窗；后者给按钮。两者都不落库，都在查询时按「有无检测记录 + 是否命中规则」算出来。
-      </div>
 
     </section>
 
@@ -720,7 +809,7 @@
             <tr><td><code>task_status</code></td><td>检测状态</td><td>落库三值：<code>检测中</code> / <code>检测成功</code> / <code>检测失败</code>。skill 返回的 <code>status</code> 为「无产品信息」或「查询失败」时，落库统一记 <code>检测失败</code>，具体原因留在 <code>error_info</code>（未检测、无需检测不落库，查询时现算）</td></tr>
             <tr><td><code>target_sku</code> / <code>target_title</code> / <code>target_category</code> / <code>target_image</code> / <code>target_details</code></td><td>目标快照</td><td>保存检测当时的代表 SKU、标题、品类、主图及六维与采购资料；弹窗「目标产品」段直接读取，不回查产品表。Skill 未取得的资料为 <code>null</code>，页面显示「未填」，<strong>不得编造</strong></td></tr>
             <tr><td><code>trigger_type</code></td><td>本次触发方式</td><td>自动 / 手动 / 补扫（与变更记录表同一套枚举）。首次还是重检不存，按变更记录表里这个 SPU 的条数推导</td></tr>
-            <tr><td><code>same_count</code> / <code>style_count</code> / <code>suspected_count</code></td><td>三类计数</td><td>检测中、检测失败时写 <code>NULL</code>，<strong>不照抄 skill 返回的 0</strong>；页面只在 <code>task_status = 检测成功</code> 时才读它</td></tr>
+            <tr><td><code>same_count</code> / <code>style_count</code> / <code>suspected_count</code></td><td>三类计数</td><td>检测中、检测失败时写 <code>NULL</code>，<strong>不照抄 skill 返回的 0</strong>；只在 <code>task_status = 检测成功</code> 时有值。<strong>检测时快照</strong>，页面展示不直接读这三个字段（计算口径见四（二））</td></tr>
             <tr><td><code>is_duplicate</code></td><td>快捷标记</td><td>是 / 疑似 / 否，供筛选与统计；不参与列表显示。检测中、失败时写 <code>NULL</code>，同样只在成功时读</td></tr>
             <tr><td><code>non_duplicate_count</code></td><td>比对范围</td><td>只记录非重复数量，不保存非重复候选 SPU 或逐项明细</td></tr>
             <tr><td><code>summary</code> / <code>suggestion</code></td><td>整体摘要与建议</td><td>直接保存 Skill 返回的目标级文字；<code>summary</code> 是整体判断摘要，<code>suggestion</code> 是一句处理建议，不从逐候选明细拼接</td></tr>
@@ -742,8 +831,11 @@
             <tr><td><code>similar_spu</code> / <code>similar_sku</code></td><td>比对对象 SPU 与代表 SKU</td></tr>
             <tr><td><code>similar_title</code> / <code>similar_image</code></td><td>比对对象标题与主图快照</td></tr>
             <tr><td><code>similar_category</code></td><td>比对对象品类路径</td></tr>
+            <tr><td><code>same_project_label</code></td><td>同项目时为“同项目”，否则为 <code>NULL</code>；仅用于展示</td></tr>
             <tr><td><code>recall_source</code></td><td>标题 / 图片 / 标题+图片</td></tr>
-            <tr><td><code>title_judgement</code> / <code>title_basis</code> / <code>image_judgement</code></td><td>标题主体判断、标题依据及外形主体判断</td></tr>
+            <tr><td><code>title_judgement</code></td><td>标题主体一致 / 标题主体不一致 / 标题主体无法比较</td></tr>
+            <tr><td><code>title_summary</code></td><td>标题主体的对比依据</td></tr>
+            <tr><td><code>image_judgement</code></td><td>外形主体一致 / 外形主体不一致 / 外形主体无法确认</td></tr>
             <tr><td><code>image_summary</code> / <code>image_analysis_source</code></td><td>读图依据与读图方式</td></tr>
             <tr><td><code>attribute_display</code> / <code>purchase_display</code></td><td>属性及采购栏的可直接展示文本，与报告文字一致；按换行符渲染，结构化字段保留供统计</td></tr>
             <tr><td><code>attribute_match_count</code></td><td>六维一致数；逐维依据已包含在 <code>attribute_display</code>，不另拆字段</td></tr>
@@ -752,10 +844,11 @@
           </tbody>
         </table>
       </div>
+      <p class="fine">候选的流程状态与是否已驳回<strong>不落库</strong>：打开弹窗时按候选 SPU 实时查产品库，已驳回的不展示；之后重新通过，再次打开自动出现。</p>
       <div class="note teal">
-        <strong>反向关联靠这张表就够了。</strong>A 三月创建时「未发现重复」，六月 B 创建检出「和 A 相同」——此时 B 知道自己重复了，A 的页面还是绿的。用 <code>similar_spu = A</code> 反查检测明细表，就能在 A 的弹窗里补一行「已被 B 检出为相同品」，两个时间都带上。不需要单独建表。
+        <strong>反向关联由「重复关联表」承接。</strong>A 先创建时「未发现重复」，B 后创建检出「和 A 相同」——B 的明细里有 <code>similar_spu = A</code>，落库时顺手写一条重复关联；A 打开弹窗查这张表就能看到「已被 B 检出为相同品」。A 自己的检测记录不改，B 重检 / 驳回时删掉关联行，A 那边自动消失。
       </div>
-      <p class="fine">审核页的「最高综合参考分」取本 SPU 明细里 <code>total_score</code> 的最大值，不单独存字段——明细只有几行，现算比多存一列更不容易出错。候选一条都没有（未发现重复）时不显示分数，显示「未发现重复」。</p>
+      <p class="fine">审核页的「最高相似分」取本 SPU 明细里 <code>total_score</code> 的最大值，不单独存字段——明细只有几行，现算比多存一列更不容易出错。候选一条都没有（未发现重复）时不显示分数，显示「未发现重复」。</p>
 
       <h3 id="fields-4">（四）变更记录表</h3>
       <p><strong>一次检测写一条</strong>，只增不改，用于回溯「为什么这次重跑了」。状态变化时<strong>更新这一条的 <code>to_status</code></strong>，不追加新行——同一次检测若既写「触发」又写「状态变化」，就会变成两条，检测次数和手动重检率全部翻倍。</p>
@@ -766,7 +859,7 @@
             <tr><td><code>spu_code</code></td><td>被检测的 SPU</td></tr>
             <tr><td><code>task_id</code></td><td>对应的检测任务</td></tr>
             <tr><td><code>trigger_type</code></td><td>自动 / 手动 / 补扫（与任务表同一套枚举）</td></tr>
-            <tr><td><code>trigger_reason</code></td><td>固定枚举，取值见「七（一）～（三）」，不允许自由填写：自动触发记 <code>新建SPU</code> / <code>代表SKU变更</code> / <code>标题变更</code> / <code>主图变更</code> / <code>关联关系变更</code> / <code>范围变更</code>，补扫记 <code>存量补扫</code>，手动记 <code>用户点击</code></td></tr>
+            <tr><td><code>trigger_reason</code></td><td>固定枚举，取值见「七（一）～（三）」，不允许自由填写：自动触发记 <code>新建SPU</code> / <code>代表SKU变更</code> / <code>标题变更</code> / <code>主图变更</code> / <code>关联关系变更</code>，补扫记 <code>存量补扫</code>，手动记 <code>用户点击</code></td></tr>
             <tr><td><code>from_status</code> / <code>to_status</code></td><td>状态变化前后；<code>from_status</code> 为空表示这次之前没有记录（即首次）</td></tr>
             <tr><td><code>operator</code></td><td>手动触发时记操作人，自动触发记 system</td></tr>
             <tr><td><code>change_source</code></td><td>操作来源：<code>开发</code> / <code>运营</code> / <code>PMC</code> / <code>系统</code>。自动触发、补扫记 <code>系统</code>，手动触发按项目页操作人当时的角色记；审核页只读，不产生检测触发记录</td></tr>
@@ -793,6 +886,19 @@
       </div>
       <p class="fine">次数不单独存字段：一行就是一次，<code>count(*)</code> 就是次数。去重放在查询时做——同一个人同一天看同一个 SPU 只算一次，写入端不做任何判断，避免并发算错。如果公司已有统一埋点平台，直接上报一个自定义事件即可，不用单独建表。</p>
       <p class="fine">有了 <code>role</code>，项目页查看率可以按角色拆开看：开发看得多说明结论进了开品流程，运营看得多说明在拿它做合并与备货判断。转岗的人历史记录会按当时的角色留在两段里，统计当前角色时按 <code>operator</code> 关联用户表即可。</p>
+
+      <div class="ver-hl">
+      <h3 id="fields-6">（六）重复关联表</h3>
+      <p>记录「谁和谁重复」的对应关系，每条记录两个 SPU——检出方（发起检测的 SPU，如 B）与被检出方（被检出重复的 SPU，如 A），以及重复类别（相同产品 / 同款产品 / 疑似重复）。双向可见：B 检出 A 时写入一条，A、B 展示时都查这份数据；<strong>不改 A 自己的检测记录</strong>。</p>
+      <ul>
+        <li><strong>写入</strong>：B 检测成功落库时，遍历 B 的明细（剔除「非重复」），每条写一条关联；同一对「检出方 + 被检出方」已存在则更新类别，不重复写。</li>
+        <li><strong>清理（重检先删后建）</strong>：B 重检成功落库时，先删 B 作为检出方的全部旧关联，再按新明细重建。例：B 第一次检出 A，过两天 B 改了标题重检、不再检出 A —— 旧关联 B→A 随之删除，A 弹窗里的「反向检出」自动消失；B 之后改回重检又检出 A，关联会重新写回。重检失败不动旧关联（保留上一次成功的结果）；B 被驳回 / 删除时删掉其关联记录。</li>
+        <li><strong>只反映最新检测</strong>：这份数据是各 SPU 最新检测明细的投影，谁重检就重建谁作为检出方的记录，不改别人指向自己的记录（B→A 只由 B 的检测决定，A 自己重检不影响它）。</li>
+        <li><strong>查询</strong>：A 的「反向检出」＝被检出方为 A 的记录，过滤掉检出方当前已驳回的。</li>
+        <li><strong>方向区分</strong>：方向由检出方 / 被检出方区分；页面合并展示时，被检出方为当前 SPU 的记录标「其他 SPU 检出」并悬停说明需对调理解，依据原文不改写。</li>
+      </ul>
+      </div>
+
     </section>
 
     <!-- ============ 十 后续 ============ -->
@@ -811,6 +917,7 @@
       <h3 id="next-2">（二）暂不做</h3>
       <ul>
         <li><strong>评分卡点</strong>：检测结果暂不参与产品评分，也不作为评分扣分项。</li>
+        <li><strong>反向检出依据的语义转换</strong>：把检出方的依据话术改写成当前产品视角（左右对调、目标/候选互换）。一期只做「其他 SPU 检出」标签 + 原文存储与展示；上线后约一个月分析这类数据的使用情况，若确有需要再优化。</li>
         <li><strong>系统流程卡点</strong>：不阻塞 SPU 创建与项目审核，结论只做提示。</li>
         <li>两类卡点待检出准确率稳定、误报可控后再评估，不在本期排期。</li>
       </ul>
@@ -819,8 +926,10 @@
       <p>「结果反馈」三选一（确认重复 / 不是重复 / 不确定）。一期只展示不卡点，如果连反馈都没有，上线后就没有任何标准答案，只能统计调用量，回答不了「准不准」。</p>
     </section>
 
-    <p class="foot">重复开品检测 · 产品方案 V2.0 · 2026-12-10</p>
+    <p class="foot">重复开品检测 · 产品方案 V2.1 · 2026-12-15</p>
   </main>
 </div>
 </body>
 </html>
+
+

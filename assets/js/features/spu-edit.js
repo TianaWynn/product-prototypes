@@ -20,6 +20,8 @@ function spuEditPendingCategory(id){
 function openSpuEditor(id=activeProductSpu){
   const x=getSpu(id);if(!x){toast('未找到该 SPU');return;}
   activeProductSpu=id;
+  showSpuEditSection('basic');
+  renderSpuMedia();
   const categories=window.categoryReviewOptions?.length?window.categoryReviewOptions:spuEditDefaultCategories;
   document.getElementById('spuEditCategory').innerHTML=categories.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   document.getElementById('spuEditCode').value=id;
@@ -34,6 +36,29 @@ function openSpuEditor(id=activeProductSpu){
   spuEditSaving=false;document.getElementById('spuEditSave').disabled=false;
   App.router.show('spuEdit');window.scrollTo({top:0,behavior:'instant'});
 }
+const spuMediaState={spu:[],skus:[[],[]]};
+function showSpuEditSection(section){
+  document.getElementById('spuEditBasic').hidden=section!=='basic';
+  document.getElementById('spuEditMedia').hidden=section!=='media';
+  document.querySelectorAll('[data-spu-section]').forEach(button=>button.classList.toggle('active',button.dataset.spuSection===section));
+}
+function spuMediaCard(src,index,scope){
+  return `<div class="spu-media-card"><div class="spu-media-photo"><input type="checkbox" aria-label="选择图片 ${index+1}"><img src="${src}" alt="产品图片 ${index+1}"><span>${index<3?'800*800':'1200*1500'}</span></div><div class="spu-media-meta"><small>标签</small><b>${['白底图','尺寸图','功能图','展示图','场景图','细节图'][index%6]}</b></div><div class="spu-media-meta"><small>来源</small><b>${index<5?'供应商图':'竞品图'}</b></div></div>`;
+}
+function spuMediaUploadCard(){return `<button type="button" class="spu-media-upload" onclick="document.getElementById('spuMediaFile').click()"><span>＋</span>上传图片</button>`;}
+function renderSpuMedia(){
+  const product=getSpu(activeProductSpu);
+  const base=product?.img||0;
+  const images=spuMediaState.spu.length?spuMediaState.spu:Array.from({length:13},(_,i)=>thumbs[(base+i)%thumbs.length]);
+  document.getElementById('spuMediaSpu').innerHTML=spuMediaUploadCard()+images.map((src,i)=>spuMediaCard(src,i,'spu')).join('');
+  document.getElementById('spuMediaSkus').innerHTML=['黑色','粉色'].map((color,row)=>`<div class="spu-media-sku"><label><input type="checkbox"> <span>${activeProductSpu||'PBC_3394WVL'}<br>${color}</span></label><div class="spu-media-sku-content"><div class="spu-media-score">◉　<b>产品资料评分: 100分</b><small>完善的商品信息可生成多套刊登实例，建议您根据提示优化商品信息哦!</small></div><div class="spu-media-sku-gallery">${spuMediaUploadCard()}${(spuMediaState.skus[row].length?spuMediaState.skus[row]:images.slice(row*2,row*2+7)).map((src,i)=>spuMediaCard(src,i,'sku')).join('')}</div></div></div>`).join('');
+}
+function spuMediaSelectAll(checked){document.querySelectorAll('#spuEditMedia input[type=checkbox]').forEach(box=>box.checked=checked);}
+function spuMediaDelete(){const selected=document.querySelectorAll('#spuEditMedia .spu-media-card input:checked');if(!selected.length){toast('请先选择图片');return;}selected.forEach(box=>box.closest('.spu-media-card').remove());toast('已删除选中图片');}
+function spuMediaBatchTag(){if(!document.querySelector('#spuEditMedia .spu-media-card input:checked')){toast('请先选择图片');return;}document.querySelectorAll('#spuEditMedia .spu-media-card input:checked').forEach(box=>box.closest('.spu-media-card').querySelector('.spu-media-meta b').textContent='展示图');toast('已批量设置标签');}
+function spuMediaBatchSource(){if(!document.querySelector('#spuEditMedia .spu-media-card input:checked')){toast('请先选择图片');return;}document.querySelectorAll('#spuEditMedia .spu-media-card input:checked').forEach(box=>box.closest('.spu-media-card').querySelectorAll('.spu-media-meta b')[1].textContent='供应商图');toast('已批量设置来源');}
+function spuMediaCopy(){const selected=[...document.querySelectorAll('#spuMediaSpu .spu-media-card input:checked')].map(box=>box.closest('.spu-media-card').querySelector('img').src);if(!selected.length){toast('请先选择 SPU 图片');return;}spuMediaState.skus[0].push(...selected);spuMediaState.skus[1].push(...selected);renderSpuMedia();toast('已复制到 SKU 图片');}
+function spuMediaUpload(event){const files=[...event.target.files];if(!files.length)return;files.forEach(file=>spuMediaState.spu.push(URL.createObjectURL(file)));renderSpuMedia();toast(`已添加 ${files.length} 张图片`);event.target.value='';}
 function saveSpuEditor(){
   if(spuEditSaving)return;
   if(typeof window.submitSpuEditChange!=='function'){toast('品类审核页面未就绪，请稍后重试');return;}

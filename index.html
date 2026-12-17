@@ -125,8 +125,23 @@
 
 <div id="spuEditView" style="display:none">
   <div class="spu-edit-shell">
-    <aside class="spu-edit-steps"><button class="active" type="button">基本信息</button><button type="button" disabled>产品规格</button><button type="button" disabled>销售信息</button><button type="button" disabled>产品资料</button><button type="button" disabled>采购信息</button></aside>
+    <aside class="spu-edit-steps"><button class="active" type="button" data-spu-section="basic" onclick="showSpuEditSection('basic')">基本信息</button><button type="button" disabled>产品规格</button><button type="button" disabled>销售信息</button><button type="button" data-spu-section="media" onclick="showSpuEditSection('media')">产品资料</button><button type="button" disabled>采购信息</button></aside>
     <div class="spu-edit-main">
+      <section id="spuEditMedia" class="spu-media risk-style-a" hidden>
+        <div class="spu-risk-overview"><div><b>图片商标风险检测</b><span>仅新品创建成功后自动触发；新增或更换图片、增加变体时检测变更图片</span></div><div id="spuRiskSummary"></div><button type="button" onclick="spuMediaRunDetection('all')">重新检测全部图片</button></div>
+        <div class="spu-risk-report-head"><b>产品图片</b><div class="spu-risk-style-picker" aria-label="风险提示样式"><button type="button" class="active" data-risk-style="a" onclick="spuRiskSetStyle('a')">样式 A · 橙色标签</button><button type="button" data-risk-style="b" onclick="spuRiskSetStyle('b')">样式 B · 深色窄签</button><button type="button" data-risk-style="c" onclick="spuRiskSetStyle('c')">样式 C · 红点提示</button></div></div>
+        <div class="spu-media-tabs"><button class="active" type="button">* 图片</button><button type="button" onclick="toast('建模文件暂无内容')">建模文件</button><button type="button" onclick="toast('工厂说明书暂无内容')">工厂说明书</button></div>
+        <div class="spu-media-actions"><button type="button" onclick="spuMediaBatchTag()">批量打标签</button><button type="button" onclick="spuMediaBatchSource()">批量打来源</button><button type="button" class="danger" onclick="spuMediaDelete()">▤ 批量删除</button><button type="button" class="light" onclick="spuMediaCopy()">批量复制到选中SKU</button><button type="button" class="light" onclick="document.getElementById('spuMediaFile').click()">从大货质检导入图片</button><button type="button" class="light" onclick="toast('图片示例已展示')">查看示例</button></div>
+        <input id="spuMediaFile" type="file" accept="image/*" multiple hidden onchange="spuMediaUpload(event)">
+        <div class="spu-media-label"><input type="checkbox" aria-label="全选 SPU 图片" onchange="spuMediaSelectAll(this.checked)"><strong>*</strong> SPU图片</div>
+        <div class="spu-media-strip" id="spuMediaSpu"></div>
+        <div class="spu-media-label sku-label"><input type="checkbox" aria-label="全选 SKU 图片" onchange="spuMediaSelectAll(this.checked)"><strong>*</strong> SKU图片 <select aria-label="SKU 图片维度"><option>颜色</option></select><button type="button" class="spu-add-variant" onclick="spuMediaAddVariant()">＋ 新增变体</button></div>
+        <div id="spuMediaSkus"></div>
+        <div class="spu-media-footer"><button type="button" onclick="toast('编辑草稿已保存')">保存编辑草稿</button><button type="button" disabled>加载编辑草稿</button><button type="button" class="btn-primary" onclick="showSpuEditSection('basic')">下一步</button><button type="button" class="btn-primary" onclick="toast('产品资料已保存')">保存</button></div>
+      </section>
+      <div id="spuMediaDetail" class="spu-media-detail" hidden></div>
+      <div id="spuImageViewer" class="spu-image-viewer" hidden onclick="if(event.target===this)spuRiskCloseZoom()"><button type="button" onclick="spuRiskCloseZoom()" aria-label="关闭大图">×</button><img alt="放大查看产品图片"></div>
+      <div id="spuEditBasic">
       <div class="spu-edit-score">✓　基本信息评分：<b>100分</b><small>完善的商品信息可生成多套刊登实例，建议您根据提示优化商品信息哦！</small></div>
       <h2>SPU属性</h2>
       <form id="spuEditForm">
@@ -140,6 +155,7 @@
         <h2>变体尺寸</h2><div class="spu-edit-dimension"><button type="button">重新生成所有变体</button><button type="button">重新排列变体顺序</button><div class="spu-edit-dimension-table"><span>操作</span><span>产品系列号</span><span>星商产品型号</span><span>SKU</span><span>SKU属性编辑</span><span>装箱方式</span><span>是否可独立售卖</span><span>外箱尺寸</span><span>—</span><span>—</span><span>—</span><span id="spuEditSkuBottom">—</span><span id="spuEditRegionBottom">英规</span><span>一件一箱</span><span>是</span><span>33.7 × 32.8 × 87.7 cm</span></div></div>
         <div class="spu-edit-footer"><button type="button" disabled>保存编辑草稿</button><button type="button" disabled>加载编辑草稿</button><button type="button" onclick="navigateToProduct(activeProductSpu)">返回</button><button type="submit" class="btn-primary" id="spuEditSave">保存</button></div>
       </form>
+      </div>
     </div>
   </div>
 </div>
@@ -167,6 +183,9 @@
 <script src="assets/js/features/cross-region.js"></script>
 <script src="assets/js/features/product-detail.js"></script>
 <script src="assets/js/features/spu-edit.js"></script>
+<script src="assets/js/data/spu-risk-report-data.js"></script>
+<script src="assets/js/features/spu-media-risk.js"></script>
+<script src="assets/js/features/duplicate-product-status.js"></script>
 <script src="assets/js/features/duplicate-detection.js"></script>
 <!-- 启动引导 -->
 <script src="assets/js/main.js"></script>

@@ -93,7 +93,8 @@
 .dup-bottom-scroll{display:none;flex:none;height:18px;overflow-x:auto;overflow-y:hidden;margin:0 20px 3px;background:#f7f9fa;border:1px solid #e2e9ed;border-radius:3px;scrollbar-color:#aebbc4 #f0f3f5}
 .modal.modal-dup .dup-bottom-scroll.is-visible{display:block}
 .dup-bottom-scroll-inner{height:1px}
-.dup-preview-list .dup-candidates-table{width:1815px;min-width:1815px}
+.dup-preview-list .dup-candidates-table{width:1945px;min-width:1945px}
+.dup-state-col{color:#566675;white-space:normal}
 .dup-preview-list .dup-candidates-table th,.dup-preview-list .dup-candidates-table td{vertical-align:top;white-space:normal;overflow-wrap:anywhere}
 .dup-preview-list .dup-evidence-col{font-size:11px;line-height:1.55;color:#657584}
 .dup-preview-list .dup-evidence-col strong,.dup-preview-list .dup-evidence-col b,.dup-preview-list .dup-evidence-col span{display:block;margin-bottom:6px}
@@ -342,3 +343,7 @@
 /* 综合分列：总分与三个分项整体居中，与其他列对齐。 */
 .dup-preview-list .dup-candidates-table td.dup-score-col{text-align:center;vertical-align:middle}
 .dup-preview-list .dup-candidates-table .dup-score-breakdown{justify-content:center;text-align:center}
+
+/* 由其他 SPU 检出的记录：依据保留原文，悬停标识说明检测方向。 */
+.dup-reverse-spu{font-weight:500}
+.dup-reverse-badge{display:block;width:fit-content;margin:5px auto 0;padding:1px 4px;border:1px solid #cce7e4;border-radius:3px;background:#eef8f6;color:#24887e;font-size:10px;font-style:normal;white-space:nowrap;cursor:help}
