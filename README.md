@@ -23,4 +23,5 @@
 ## 在线地址
 
 - 交互原型：https://tianawynn.github.io/product-prototypes/
+- 仅编辑 SPU · 产品资料（图片侵权风险检测）：https://tianawynn.github.io/product-prototypes/?start=spu-edit
 - 重复品检测产品方案 V1.0：https://tianawynn.github.io/product-prototypes/docs/duplicate-detection-v1.0/
