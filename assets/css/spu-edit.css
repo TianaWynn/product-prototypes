@@ -167,6 +167,7 @@
 .spu-risk-conf{margin-left:auto;color:#8a999d;font-size:11px;white-space:nowrap}
 .spu-risk-drawer-section .spu-risk-analysis-box{border:1px solid #e8edee;border-radius:4px;padding:14px 16px;background:#fbfcfc;color:#536970;line-height:1.75;font-size:12px}
 .spu-risk-drawer-section .spu-risk-analysis-box>p:first-child{margin-top:0}
+.spu-risk-analysis .spu-risk-report-note{margin:6px 0 0;color:#8a999d;font-size:11px;line-height:1.6}
 .spu-risk-drawer-section h3.spu-risk-h3-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .spu-risk-count-pill{flex:none;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:500;line-height:1.5;white-space:nowrap}
 .spu-risk-count-pill.hit{background:#fff3e8;color:#b76335}
