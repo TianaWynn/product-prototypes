@@ -240,17 +240,15 @@
     if(rows.length!==requested.length||!rows.length){note('所选申请中有当前无权限审核的记录，请重新选择');renderTable();return;}
     pendingDecisionIds=rows.map(r=>r.id);
     $('decisionComment').value='';$('decisionError').textContent='';
-    $('correctionOption').hidden=rows.length!==1;
+    $('decisionCount').textContent=`已选 ${rows.length} 条`;
+    $('correctionOption').hidden=false;
     $('decisionCorrect').checked=false;
     $('decisionApprove').textContent='通过';
     $('decisionReject').disabled=false;
     $('decisionRejectHint').hidden=true;
     $('decisionReject').parentElement.tabIndex=-1;
     $('correctionTargetField').hidden=true;
-    if(rows.length===1){
-      const r=rows[0],current=product(r.spu)?.category||r.original;
-      $('correctionTarget').innerHTML='<option value="">请选择更正后的品类</option>'+categoryOptions.filter(category=>category!==r.target&&category!==current).map(category=>`<option value="${esc(category)}">${esc(category)}</option>`).join('');
-    }
+    $('correctionTarget').innerHTML='<option value="">请选择更正后的品类</option>'+categoryOptions.filter(category=>rows.every(r=>category!==r.target&&category!==(product(r.spu)?.category||r.original))).map(category=>`<option value="${esc(category)}">${esc(category)}</option>`).join('');
     openDialog('decisionDialog');
   }
   function fillProduct() { const p=product($('formSpu').value); $('formTitle').value=p?.title||''; $('formCurrent').value=p?.category||''; $('formTarget').innerHTML='<option value="">请选择目标品类</option>'+categoryOptions.filter(c=>c!==p?.category).map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join(''); }
@@ -280,9 +278,9 @@
     const comment=$('decisionComment').value.trim();
     if(kind==='reject'&&!comment){$('decisionError').textContent='拒绝必须填写拒绝原因';$('decisionComment').focus();return;}
     if(kind==='reject'&&$('decisionCorrect').checked)return;
-    const corrected=kind==='approve'&&rows.length===1&&$('decisionCorrect').checked;
+    const corrected=kind==='approve'&&$('decisionCorrect').checked;
     const correctedTarget=corrected?$('correctionTarget').value:'';
-    if(corrected&&(!categoryOptions.includes(correctedTarget)||correctedTarget===rows[0].target||correctedTarget===(product(rows[0].spu)?.category||rows[0].original))){$('decisionError').textContent='请选择正确的品类路径';$('correctionTarget').focus();return;}
+    if(corrected&&(!categoryOptions.includes(correctedTarget)||rows.some(r=>correctedTarget===r.target||correctedTarget===(product(r.spu)?.category||r.original)))){$('decisionError').textContent='请选择适用于全部所选申请的更正品类';$('correctionTarget').focus();return;}
     const actor=$('actor').value,stamp=now();
     rows.forEach(r=>{
       const step=workflow[r.level-1];
@@ -294,7 +292,7 @@
       r.history.push({time:stamp,who:actor,action,comment:comment||(corrected?'':'同意变更')});
     });
     const count=rows.length;
-    selectedIds.clear();save();closeDialogs();render();note(corrected?'已更正品类并通过审核':`${count} 条申请已${kind==='reject'?'拒绝':'通过当前级审核'}`);
+    selectedIds.clear();save();closeDialogs();render();note(corrected?`${count} 条申请已更正品类并通过审核`:`${count} 条申请已${kind==='reject'?'拒绝':'通过当前级审核'}`);
   }
   function init() {
     initForm(); render(); save();

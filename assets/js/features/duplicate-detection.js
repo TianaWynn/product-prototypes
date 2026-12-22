@@ -876,7 +876,14 @@ function detectionModalFooter(id,mode){
     const titleSource=x.title_ai_score!=null&&!String(x.recall_source||'').includes('标题')?'（AI补评）':'';
     const imageSource=x.image_ai_score!=null&&!String(x.recall_source||'').includes('图片')?'（AI补评）':'';
     const evidenceCell=(value,source,judgement,description)=>`<td class="dup-evidence-col"><strong>${dupFmtScore(value)}${source}</strong><b>${escapeHtml(judgement||'无法比较')}</b><span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(description||'')}">${escapeHtml(description||'')}</span></td>`;
-    const titleBasis=conv(evidence.title||reasonLines.find(line=>line.startsWith('标题'))||x.reason_brief||'—');
+    const titleSummary=conv(evidence.title||x.title_summary||reasonLines.find(line=>line.startsWith('标题'))||x.reason_brief||'—');
+    const titleJudgement=String(x.title_judgement||'').trim();
+    let titleBasis=String(titleSummary).trim();
+    if(titleJudgement&&titleBasis.startsWith(titleJudgement)){
+      titleBasis=titleBasis.slice(titleJudgement.length).trim().replace(/^[：:，,、\s]+/,'');
+      if((titleBasis.startsWith('（')&&titleBasis.endsWith('）'))||(titleBasis.startsWith('(')&&titleBasis.endsWith(')'))) titleBasis=titleBasis.slice(1,-1).trim();
+    }
+    titleBasis=titleBasis||'—';
     const imageBasis=conv(evidence.image||reasonLines.find(line=>line.startsWith('外形'))||x.image_summary||'—');
     const titleEvidence=evidenceCell(x.title_ai_score??x.title_score,titleSource,x.title_judgement,titleBasis);
     const imageEvidence=evidenceCell(x.image_ai_score??x.image_score,imageSource,x.image_judgement,imageBasis);

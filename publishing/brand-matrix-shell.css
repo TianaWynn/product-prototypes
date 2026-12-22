@@ -1,0 +1,27 @@
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:"Microsoft YaHei",Arial,sans-serif;color:#647386;background:#f2f4f7}
+.system-shell{display:flex;min-width:760px;height:100vh;overflow:hidden}
+.system-sidebar{flex:none;width:216px;overflow-y:auto;background:#1b2f3c;color:#c5d2dd}
+.system-logo{height:68px;padding:30px 22px 0;color:#f28a1d;font-size:25px;font-weight:700;letter-spacing:1px;line-height:1}
+.system-logo span{color:#28b5ad}
+.system-name{height:62px;padding:9px 0;text-align:center;color:#fff;font-size:18px;font-weight:700;letter-spacing:1px}
+.side-group{display:flex;align-items:center;gap:17px;height:54px;padding:0 16px;color:#c6d4df;font-size:14px;white-space:nowrap}
+.side-group.expanded{background:#203744}
+.side-chevron{margin-left:auto;color:#758b9b}
+.side-subnav{display:flex;flex-direction:column;background:#11232d}
+.side-subnav span{display:flex;align-items:center;height:46px;padding-left:39px;color:#c6d4df;font-size:13px;white-space:nowrap}
+.side-subnav .active{background:#31b6ad;color:#fff;font-weight:600}
+.system-workspace{display:flex;flex:1;min-width:0;flex-direction:column}
+.system-topbar{display:flex;align-items:center;gap:34px;flex:none;height:38px;padding:0 26px;background:#24384e;color:#fff;font-size:13px;font-weight:600;white-space:nowrap}
+.topbar-motto{margin-left:auto;overflow:hidden;color:#e5edf4;font-size:11px;text-overflow:ellipsis}
+.system-breadcrumb{display:flex;align-items:center;gap:11px;flex:none;height:43px;padding:0 15px;border-bottom:1px solid #e8ecf1;background:#fff;color:#667588;font-size:13px;white-space:nowrap}
+.system-breadcrumb strong{color:#92a0b1;font-weight:400}
+.menu-symbol{margin-right:2px;color:#24313a;font-size:18px}
+.crumb-divider{color:#c7d1dc}
+.system-tabs{display:flex;align-items:center;gap:5px;flex:none;height:40px;padding:0 13px;border-bottom:1px solid #e8ecf1;background:#fff}
+.page-tab{display:inline-flex;align-items:center;height:28px;padding:0 12px;border:1px solid #dfe5ec;border-radius:3px;background:#fff;color:#6c7a8d;font-size:12px;white-space:nowrap}
+.page-tab.active{border-color:#31b6ad;background:#31b6ad;color:#fff}
+.page-tab.active span{margin-left:5px;font-size:14px}
+.system-page{flex:1;min-height:0;padding:8px;background:#f2f4f7}
+.system-page iframe{display:block;width:100%;height:100%;border:0;border-radius:8px;background:#fff}
+@media(max-width:1100px){.system-sidebar{width:186px}.system-logo{padding-left:17px;font-size:22px}.system-topbar{gap:17px}.topbar-motto{display:none}}
