@@ -18,6 +18,8 @@
     if(q.get('category-review-only')==='1')document.documentElement.classList.add('category-share-mode');
     // start=category-review：完整外壳展示，但仅允许商品列表/编辑SPU/品类审核跳转
     if(q.get('start')==='category-review')document.documentElement.classList.add('category-share-locked');
+    // start=spu-edit：只展示编辑SPU页（产品资料 · 图片侵权风险检测），隐藏其余模块入口
+    if(q.get('start')==='spu-edit')document.documentElement.classList.add('spu-edit-only');
   })();
 </script>
 </head>
@@ -128,19 +130,20 @@
     <aside class="spu-edit-steps"><button class="active" type="button" data-spu-section="basic" onclick="showSpuEditSection('basic')">基本信息</button><button type="button" disabled>产品规格</button><button type="button" disabled>销售信息</button><button type="button" data-spu-section="media" onclick="showSpuEditSection('media')">产品资料</button><button type="button" disabled>采购信息</button></aside>
     <div class="spu-edit-main">
       <section id="spuEditMedia" class="spu-media risk-style-a" hidden>
-        <div class="spu-risk-overview"><div><b>图片商标风险检测</b><span>仅新品创建成功后自动触发；新增或更换图片、增加变体时检测变更图片</span></div><div id="spuRiskSummary"></div><button type="button" onclick="spuMediaRunDetection('all')">重新检测全部图片</button></div>
-        <div class="spu-risk-report-head"><b>产品图片</b><div class="spu-risk-style-picker" aria-label="风险提示样式"><button type="button" class="active" data-risk-style="a" onclick="spuRiskSetStyle('a')">样式 A · 橙色标签</button><button type="button" data-risk-style="b" onclick="spuRiskSetStyle('b')">样式 B · 深色窄签</button><button type="button" data-risk-style="c" onclick="spuRiskSetStyle('c')">样式 C · 红点提示</button></div></div>
+        <div class="spu-risk-report-head"><b>产品图片</b></div>
         <div class="spu-media-tabs"><button class="active" type="button">* 图片</button><button type="button" onclick="toast('建模文件暂无内容')">建模文件</button><button type="button" onclick="toast('工厂说明书暂无内容')">工厂说明书</button></div>
         <div class="spu-media-actions"><button type="button" onclick="spuMediaBatchTag()">批量打标签</button><button type="button" onclick="spuMediaBatchSource()">批量打来源</button><button type="button" class="danger" onclick="spuMediaDelete()">▤ 批量删除</button><button type="button" class="light" onclick="spuMediaCopy()">批量复制到选中SKU</button><button type="button" class="light" onclick="document.getElementById('spuMediaFile').click()">从大货质检导入图片</button><button type="button" class="light" onclick="toast('图片示例已展示')">查看示例</button></div>
         <input id="spuMediaFile" type="file" accept="image/*" multiple hidden onchange="spuMediaUpload(event)">
         <div class="spu-media-label"><input type="checkbox" aria-label="全选 SPU 图片" onchange="spuMediaSelectAll(this.checked)"><strong>*</strong> SPU图片</div>
         <div class="spu-media-strip" id="spuMediaSpu"></div>
-        <div class="spu-media-label sku-label"><input type="checkbox" aria-label="全选 SKU 图片" onchange="spuMediaSelectAll(this.checked)"><strong>*</strong> SKU图片 <select aria-label="SKU 图片维度"><option>颜色</option></select><button type="button" class="spu-add-variant" onclick="spuMediaAddVariant()">＋ 新增变体</button></div>
+        <div class="spu-media-label sku-label"><input type="checkbox" aria-label="全选 SKU 图片" onchange="spuMediaSelectAll(this.checked)"><strong>*</strong> SKU图片 <select aria-label="SKU 图片维度"><option>颜色</option></select></div>
         <div id="spuMediaSkus"></div>
         <div class="spu-media-footer"><button type="button" onclick="toast('编辑草稿已保存')">保存编辑草稿</button><button type="button" disabled>加载编辑草稿</button><button type="button" class="btn-primary" onclick="showSpuEditSection('basic')">下一步</button><button type="button" class="btn-primary" onclick="toast('产品资料已保存')">保存</button></div>
       </section>
+      <div id="spuMediaDetailMask" class="spu-detail-mask" hidden onclick="spuRiskClose()"></div>
       <div id="spuMediaDetail" class="spu-media-detail" hidden></div>
-      <div id="spuImageViewer" class="spu-image-viewer" hidden onclick="if(event.target===this)spuRiskCloseZoom()"><button type="button" onclick="spuRiskCloseZoom()" aria-label="关闭大图">×</button><img alt="放大查看产品图片"></div>
+      <div id="spuImageViewer" class="spu-image-viewer" hidden tabindex="-1" onkeydown="spuRiskZoomKeydown(event)" onclick="if(event.target===this)spuRiskCloseZoom()"><button type="button" class="spu-viewer-close" onclick="spuRiskCloseZoom()" aria-label="关闭大图">×</button><button type="button" class="spu-viewer-arrow prev" onclick="spuRiskSwitchZoom()" aria-label="查看另一张图片">‹</button><img alt="放大查看产品图片"><button type="button" class="spu-viewer-arrow next" onclick="spuRiskSwitchZoom()" aria-label="查看另一张图片">›</button><div class="spu-viewer-caption"></div></div>
+      <div id="spuRiskUseConfirm" class="spu-risk-confirm" hidden onclick="if(event.target===this)spuRiskCancelUse()"><div class="spu-risk-confirm-card" role="dialog" aria-modal="true" aria-labelledby="spuRiskConfirmTitle"><button type="button" class="spu-risk-confirm-close" onclick="spuRiskCancelUse()" aria-label="关闭">×</button><h2 id="spuRiskConfirmTitle"></h2><p id="spuRiskConfirmText"></p><div class="spu-risk-confirm-actions"><button type="button" onclick="spuRiskCancelUse()">取消</button><button type="button" class="primary" onclick="spuRiskConfirmUse()">确认使用</button></div></div></div>
       <div id="spuEditBasic">
       <div class="spu-edit-score">✓　基本信息评分：<b>100分</b><small>完善的商品信息可生成多套刊登实例，建议您根据提示优化商品信息哦！</small></div>
       <h2>SPU属性</h2>

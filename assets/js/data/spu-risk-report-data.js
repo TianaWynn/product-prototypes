@@ -2,7 +2,7 @@
 window.spuRiskFullReports={
   "PLS_33AC": {
     "summary": "该图为一款黑色 + 藤编翻斗鞋柜的产品营销图，包含英文促销文案“4 Flip Drawer Design”“Efficiently hide your messy pile of shoes”、桌面摆件（闹钟、日历、花瓶、手提包）、绿植，以及右侧圆形对比插图中的“VS”徽章、“Messy shoe rack”标注与皱眉表情图标。四类目标检测结果：① AI 水印：未发现“AI 生成”文字、平台水印或模型 Logo；右下的“VS”为常见对比营销图形，非 AI 水印。② 商标 / Logo：未见可辨识的品牌文字或图形商标，桌上物品文字与图案过于模糊 / 通用，不作判定。③ 知识产权 IP：墙面挂画为通用植物（龟背竹）抽象装饰画，未见卡通 / 动漫 / 影视 / 游戏角色、玩具、书籍封面或品牌吉祥物等受保护 IP。④ AI 生成人像：画面中无任何人物肖像或面部，故不涉及。整体看该图更接近电商产品合成 / 渲染图，侵权风险初步判断为低。需注意画面文字（如“ROOM 25”、日历、手提包纹样）放大后可能存在细节性商标风险，建议以原图高分辨率复核。",
-    "analysis": "",
+    "analysis": "<h5>一、AI水印</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：全图未发现 AI 生成平台水印、模型 Logo 或合成标记；右下圆形对比插图中的“VS”徽章为常见对比营销图形，不属于 AI 水印。\n</li>\n</ul>\n<hr>\n<h5>二、商标 / Logo</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：未见可辨识的品牌文字或图形商标；桌面摆件（闹钟、日历、花瓶、手提包）上的文字与图案尺寸较小且偏通用，不足以判定为品牌商标。建议以原图高分辨率再复核画面中的“ROOM 25”、日历与手提包纹样等细节。\n</li>\n</ul>\n<hr>\n<h5>三、知识产权 IP</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：墙面挂画为通用龟背竹抽象植物装饰画，未见卡通、动漫、影视、游戏角色，也无玩具、书籍封面或品牌吉祥物等受保护 IP 形象。\n</li>\n</ul>\n<hr>\n<h5>四、AI 生成的人像</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>（不涉及）\n</li>\n<li><strong>详细分析</strong>：画面中无任何人物肖像或面部；右侧圆形插图中的皱眉表情为通用表情图标，并非真实人像或 AI 生成人像。\n</li>\n</ul>",
     "metrics": [
       {
         "level": "ok",
@@ -28,7 +28,7 @@ window.spuRiskFullReports={
   },
   "PHO_33KJ": {
     "summary": "图像中推车上放置的清洁喷雾罐及瓶装用品表面可见明显的品牌商标与标识，包括 <strong>Turtle Wax（龟牌）</strong> 等品牌 Logo 和文字；未检测到 AI 水印、IP 角色或 AI 生成人像。",
-    "analysis": "",
+    "analysis": "<h5>一、AI水印</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：全图未发现 Midjourney、DALL-E、Adobe Firefly 等 AI 生成平台的水印、模型 Logo、合成标记或伪文字，商品瓶身与推车上的文字均为实拍印刷文字。\n</li>\n</ul>\n<hr>\n<h5>二、商标 / Logo</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>已检出</strong>（能具体指认知名品牌商标）\n</li>\n<li><strong>具体检测内容</strong>：\n<ol>\n<li><strong>Turtle Wax（龟牌）</strong>：画面中央金属网格推车上层的喷雾罐，瓶身标签正面可见清晰的“Turtle Wax”品牌文字与图形 Logo。\n</li>\n<li><strong>Turtle Wax（龟牌）</strong>：推车下层摆放的瓶装清洁剂，瓶身标签同样可见品牌文字与品牌配色标识。\n</li>\n</ol>\n</li>\n</ul>\n<hr>\n<h5>三、知识产权 IP</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：画面中未发现卡通、动漫、影视、游戏角色，也无品牌吉祥物、玩具、书籍封面或艺术作品；清洁用品包装上的图案为通用功能型设计，不构成受保护 IP 形象。\n</li>\n</ul>\n<hr>\n<h5>四、AI 生成的人像</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：画面中无人物出镜，也未发现 AI 生成、合成或换脸的人脸与肖像。\n</li>\n</ul>",
     "metrics": [
       {
         "level": "ok",
@@ -54,7 +54,7 @@ window.spuRiskFullReports={
   },
   "PHK_35FG": {
     "summary": "该图为电动升降桌的宣传图，画面叠加德文促销文案，构成产品设计 / 知识产权层面的风险点：桌面可见 <strong>Nintendo Switch 游戏主机</strong>（蓝 / 红 Joy-Con 手柄），地面另放置一幅插画艺术印刷品；未检出 AI 水印、清晰商标 Logo 或 AI 生成人像。",
-    "analysis": "",
+    "analysis": "<h5>一、AI水印</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：全图未发现 AI 生成平台水印、模型 Logo 或合成标记；画面叠加的德文文案为商品促销描述文字，不属于 AI 水印。\n</li>\n</ul>\n<hr>\n<h5>二、商标 / Logo</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：未发现清晰可辨的品牌文字或图形 Logo；桌面游戏主机上的标识尺寸过小、不构成可确认的商标，相关风险已按知识产权 IP 归类。\n</li>\n</ul>\n<hr>\n<h5>三、知识产权 IP</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>已检出</strong>\n</li>\n<li><strong>具体检测内容</strong>：\n<ol>\n<li><strong>Nintendo Switch</strong>：桌面可见一台带蓝色 / 红色 Joy-Con 手柄的游戏主机，机身轮廓、手柄配色与按键布局与 Nintendo Switch 高度对应，属游戏主机产品形象与工业设计。\n</li>\n<li><strong>插画艺术印刷品</strong>：地面放置一幅插画艺术印刷品，画面内容受版权保护，需确认是否为授权素材。\n</li>\n</ol>\n</li>\n</ul>\n<hr>\n<h5>四、AI 生成的人像</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>未检出</strong>\n</li>\n<li><strong>详细分析</strong>：画面中无人物出镜，也未发现 AI 生成、合成或换脸的人脸与肖像。\n</li>\n</ul>",
     "metrics": [
       {
         "level": "ok",
@@ -205,6 +205,32 @@ window.spuRiskFullReports={
         "level": "ok",
         "label": "AI 生成人像",
         "value": "无风险"
+      }
+    ]
+  },
+  "SUS_01": {
+    "summary": "该图为深木色电视柜场景图（电视、机顶盒、相框、绿植、地毯）。四类目标均未达到确认标准，但都发现无法确认的存疑内容：AI 水印存疑（墙面浅色小字）、商标 / Logo 存疑（机顶盒正面小字）、知识产权 IP 存疑（电视屏幕风景画面）、AI 生成人像存疑（相框内人物照片）。整体按存疑风险处理，不自动改图，建议用高清原图人工核对。",
+    "analysis": "<h5>一、AI水印</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>存疑</strong>\n</li>\n<li><strong>具体检测内容</strong>：\n<ol>\n<li><strong>存疑：墙面浅色小字痕迹</strong>：位于画面右上角、电视上方的墙面区域，有一处极淡的浅色小字或标记，受图片压缩影响无法辨认字符，不能确认是否为 AI 平台水印或合成标记，标注为存疑。\n</li>\n</ol>\n</li>\n</ul>\n<hr>\n<h5>二、商标 / Logo</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>存疑</strong>\n</li>\n<li><strong>具体检测内容</strong>：\n<ol>\n<li><strong>存疑：机顶盒正面小字</strong>：位于电视下方开放格内的白色机顶盒正面右侧，有一行极小的深色印刷文字与圆形标识，尺寸过小且模糊，无法确认品牌，标注为存疑。\n</li>\n</ol>\n</li>\n</ul>\n<hr>\n<h5>三、知识产权 IP</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>存疑</strong>\n</li>\n<li><strong>具体检测内容</strong>：\n<ol>\n<li><strong>存疑：电视屏幕内风景画面</strong>：位于画面中央电视屏幕，显示雪山与湖泊的风景画面，无法确认其为通用素材还是受版权保护的摄影 / 影视作品，标注为存疑。\n</li>\n</ol>\n</li>\n</ul>\n<hr>\n<h5>四、AI 生成的人像</h5>\n<ul>\n<li><strong>检测结果</strong>：<strong>存疑</strong>\n</li>\n<li><strong>具体检测内容</strong>：\n<ol>\n<li><strong>存疑：相框内人物照片</strong>：位于电视柜台面右侧的小相框内，可见模糊的人物轮廓，面部细节不足，无法确认是否由 AI 生成或合成，标注为存疑。\n</li>\n</ol>\n</li>\n</ul>",
+    "metrics": [
+      {
+        "level": "warn",
+        "label": "AI 水印",
+        "value": "存疑"
+      },
+      {
+        "level": "warn",
+        "label": "商标 / Logo",
+        "value": "存疑"
+      },
+      {
+        "level": "warn",
+        "label": "知识产权 IP",
+        "value": "存疑"
+      },
+      {
+        "level": "warn",
+        "label": "AI 生成人像",
+        "value": "存疑"
       }
     ]
   }

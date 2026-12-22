@@ -7,6 +7,8 @@
   // start=category-review：完整外壳，仅放行品类审核相关的三个视图
   var lockedMode = new URLSearchParams(location.search).get('start') === 'category-review';
   var lockedViews = ['categoryReview', 'product', 'project', 'spuEdit'];
+  // start=spu-edit：只展示编辑SPU页，其余模块不可进入
+  var spuOnlyMode = new URLSearchParams(location.search).get('start') === 'spu-edit';
 
   router.register('project', document.getElementById('projectView'));
   router.register('product', document.getElementById('productView'));
@@ -39,6 +41,7 @@
   router.show = function (name) {
     if (shareMode && name !== 'categoryReview' && name !== 'product') return;
     if (lockedMode && lockedViews.indexOf(name) === -1) return;
+    if (spuOnlyMode && name !== 'spuEdit') return;
     originalShow(name); updateShell(name);
   };
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
@@ -90,6 +93,8 @@
     if (typeof renderTable === 'function') renderTable();
     if (router.current() === 'product' && typeof activeProductSpu === 'string' && typeof renderProductCategoryReview === 'function') renderProductCategoryReview(activeProductSpu);
   });
-  router.show(shareMode ? 'categoryReview' : (new URLSearchParams(location.search).get('start') === 'category-review' ? 'categoryReview' : (new URLSearchParams(location.search).get('start') === 'approval' ? 'approval' : 'project')));
+  var startParam = new URLSearchParams(location.search).get('start');
+  router.show(spuOnlyMode ? 'spuEdit' : (shareMode ? 'categoryReview' : (startParam === 'category-review' ? 'categoryReview' : (startParam === 'approval' ? 'approval' : 'project'))));
+  if (spuOnlyMode && typeof openSpuEditor === 'function') openSpuEditor(activeProductSpu);
 })();
 

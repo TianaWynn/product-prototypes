@@ -13,3 +13,11 @@
 .category-share-locked .workspace-side-link:not([data-share-allow]),
 .category-share-locked .workspace-tabs button:not([data-share-allow]):not(#shareBackButton){opacity:.36;cursor:not-allowed;pointer-events:none;filter:grayscale(1)}
 .category-share-locked #shareBackButton[hidden]{display:none}
+
+/* start=spu-edit：只展示编辑SPU页，隐藏侧边栏、页签等其余模块入口。 */
+.spu-edit-only .workspace-sidebar,
+.spu-edit-only .workspace-tabs,
+.spu-edit-only .workspace-topbar nav,
+.spu-edit-only .workspace-approval-entry{display:none}
+.spu-edit-only .workspace-main{margin-left:0}
+.spu-edit-only .spu-edit-footer button[onclick^="navigateToProduct"]{display:none}

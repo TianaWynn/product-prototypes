@@ -20,7 +20,7 @@ function spuEditPendingCategory(id){
 function openSpuEditor(id=activeProductSpu){
   const x=getSpu(id);if(!x){toast('未找到该 SPU');return;}
   activeProductSpu=id;
-  showSpuEditSection('basic');
+  showSpuEditSection('media');
   renderSpuMedia();
   const categories=window.categoryReviewOptions?.length?window.categoryReviewOptions:spuEditDefaultCategories;
   document.getElementById('spuEditCategory').innerHTML=categories.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
