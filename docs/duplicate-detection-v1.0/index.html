@@ -714,7 +714,6 @@
       <ul>
         <li><strong>触发场景</strong>：在项目里新建 SPU；存量补扫——11 月以来创建的、以及当前处于「SPU 待审核」状态的 SPU（已绑定项目、无检测记录）。<strong>品线从排除改回正常不触发检测</strong>。</li>
         <li><strong>处理方式</strong>：系统直接传入 SPU，调用 Skill 判断；保存结果与判断时的产品信息快照。</li>
-        <li><strong>记录</strong>：新建 SPU 记 <code>trigger_type = 自动</code>、<code>trigger_reason = 新建SPU</code>；存量补扫记 <code>trigger_type = 补扫</code>、<code>trigger_reason = 存量补扫</code>。</li>
       </ul>
 
       <h3 id="trigger-2">（二）关键信息变化重检</h3>
