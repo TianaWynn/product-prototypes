@@ -381,7 +381,7 @@
         "total_score": 72.8,
         "warning_level": "黄色提醒",
         "title_judgement": "标题主体一致",
-        "title_summary": "标题主体一致：核心产品均为成对钢制汽车坡道，用途同为抬高车辆以便维修保养；候选为液压升降款、承重5T，与目标6000磅固定式属规格与升降方式差异。",
+        "title_summary": "核心产品均为成对钢制汽车坡道，用途同为抬高车辆以便维修保养；候选为液压升降款、承重5T，与目标6000磅固定式属规格与升降方式差异。",
         "image_judgement": "外形主体一致",
         "image_summary": "外形主体一致：两者均为成对黑色钢制坡道，结构为前端长斜坡面＋顶端水平驻车平台＋末端立式挡板，横梁镂空承载面；候选顶端托盘下集成红色液压千斤顶与操作杆，主体框架形态与连接方式一致。",
         "image_analysis_source": "多模态",
@@ -408,7 +408,7 @@
         "total_score": 69.45,
         "warning_level": "黄色提醒",
         "title_judgement": "标题主体不一致",
-        "title_summary": "标题主体不一致：候选标题主体为“汽车维修举升器”，目标为“汽车坡道”，产品对象表述不同（候选为带液压升降机构的举升款，目标为固定式坡道）。",
+        "title_summary": "候选标题主体为“汽车维修举升器”，目标为“汽车坡道”，产品对象表述不同（候选为带液压升降机构的举升款，目标为固定式坡道）。",
         "image_judgement": "外形主体一致",
         "image_summary": "外形主体一致：两者均为成对黑色钢制坡道，前端斜坡面配等距横梁、后端水平驻车平台、末端立式防冲出挡板，梯形框架与支腿结构一致；候选图中未见外露液压部件。",
         "image_analysis_source": "多模态",
@@ -435,7 +435,7 @@
         "total_score": 68.95,
         "warning_level": "黄色提醒",
         "title_judgement": "标题主体不一致",
-        "title_summary": "标题主体不一致：候选标题主体为“汽车液压举升器”，目标为“汽车坡道”，产品对象表述不同（候选标注液压顶升功能）。",
+        "title_summary": "候选标题主体为“汽车液压举升器”，目标为“汽车坡道”，产品对象表述不同（候选标注液压顶升功能）。",
         "image_judgement": "外形主体一致",
         "image_summary": "外形主体一致：两者均为成对黑色钢制坡道，前端斜坡面＋顶端平整车轮托盘＋尾端上翻限位挡板；候选托盘下方集成立式液压千斤顶与安全锁定插销，主体框架形态与斜坡结构一致。",
         "image_analysis_source": "多模态",
@@ -462,7 +462,7 @@
         "total_score": 31.22,
         "warning_level": "绿色正常",
         "title_judgement": "标题主体一致",
-        "title_summary": "标题主体一致：核心产品均为汽车坡道，用于车辆上下及维修举升；候选为铝制折叠两件套1500磅银色，与目标钢制6000磅黑色属材质、承重、数量与颜色规格差异。",
+        "title_summary": "核心产品均为汽车坡道，用于车辆上下及维修举升；候选为铝制折叠两件套1500磅银色，与目标钢制6000磅黑色属材质、承重、数量与颜色规格差异。",
         "image_judgement": "外形主体不一致",
         "image_summary": "外形主体不一致：目标为一体焊接固定的黑色钢制楔形坡道框架，含长斜坡面、顶部水平驻车平台与末端立式挡板；候选为银色铝制格栅坡道，两段坡体经顶部铰链对折连接、下端为伸出式爪脚，无顶部驻车平台，主体结构与连接方式不同。",
         "image_analysis_source": "多模态",
@@ -603,7 +603,7 @@
       <div class="table-wrap"><table class="wide"><thead><tr><th>页面内容</th><th>JSON 字段</th><th>接入要求</th></tr></thead><tbody>
         <tr><td>重复判断与识别信息</td><td><code>duplicate_type</code>、<code>similar_spu</code>、<code>similar_sku</code>、<code>similar_title</code>、<code>similar_image</code>、<code>same_project_label</code></td><td>逐候选直接读取；<code>same_project_label</code> 为“同项目”时显示标识</td></tr>
         <tr><td>综合分与预警</td><td><code>total_score</code>、<code>warning_level</code></td><td>数字按预警级别着色；为空显示「—」</td></tr>
-        <tr><td>标题分与主体判断</td><td><code>title_score</code>、<code>title_ai_score</code>、<code>title_ai_score_type</code>、<code>title_judgement</code>、<code>title_summary</code></td><td>有 AI 分时优先展示；<code>title_judgement</code> 取“标题主体一致 / 标题主体不一致 / 标题主体无法比较”，依据直接读取 <code>title_summary</code></td></tr>
+        <tr><td>标题分与主体判断</td><td><code>title_score</code>、<code>title_ai_score</code>、<code>title_ai_score_type</code>、<code>title_judgement</code>、<code>title_summary</code></td><td>有 AI 分时优先展示；<code>title_judgement</code> 取“标题主体一致 / 标题主体不一致 / 标题主体无法比较”，<code>title_summary</code> 只写原因，不重复结论</td></tr>
         <tr><td>图片分与外形判断</td><td><code>image_score</code>、<code>image_ai_score</code>、<code>image_ai_score_type</code>、<code>image_judgement</code>、<code>image_summary</code>、<code>image_analysis_source</code></td><td>有 AI 分时优先展示；<code>image_judgement</code> 取“外形主体一致 / 外形主体不一致 / 外形主体无法确认”，依据直接读取 <code>image_summary</code></td></tr>
         <tr><td>属性比对</td><td><code>attribute_match_percent</code>、<code>attribute_match_count</code>、<code>attribute_display</code></td><td>直接展示 <code>attribute_display</code>；功能看主体用途、包装清单看物品实际对应关系，不按字符匹配；每维保留关键依据</td></tr>
         <tr><td>采购判断</td><td><code>purchase_display</code></td><td>展示直接读取完整话术；一致只列一个值，不同才用 vs，采购价只列整数部分</td></tr>
@@ -629,7 +629,7 @@
   "total_score": 73.23,
   "warning_level": null,
   "title_judgement": "标题主体一致",
-  "title_summary": "标题主体一致：双方均为刨花板（PB）+铁线滑轨谷仓门电视柜，核心产品对象、用途与结构一致；差异为颜色（灰色→棕木纹色）与规格表述（3合一→1.5米），属变体/规格差异。",
+  "title_summary": "双方均为刨花板（PB）+铁线滑轨谷仓门电视柜，核心产品对象、用途与结构一致；差异为颜色（灰色→棕木纹色）与规格表述（3合一→1.5米），属变体/规格差异。",
   "image_judgement": "外形主体一致",
   "image_summary": "外形主体一致：两图均为横向三区布局的滑轨谷仓门电视柜，门板带X形交叉饰条、顶部外露黑色金属吊轨与滑轮、无抽屉、落地封闭式底座；仅柜体颜色不同（灰色→深棕木纹）。",
   "image_analysis_source": "多模态",
@@ -712,9 +712,8 @@
 
       <h3 id="trigger-1">（一）首次自动触发</h3>
       <ul>
-        <li><strong>触发场景</strong>：在项目里新建 SPU；存量补扫——2026-10-01 至上线日创建、已绑定项目、且无检测记录的 SPU。<strong>品线从排除改回正常不触发检测</strong>。</li>
+        <li><strong>触发场景</strong>：在项目里新建 SPU；存量补扫——11 月以来创建的、以及当前处于「SPU 待审核」状态的 SPU（已绑定项目、无检测记录）。<strong>品线从排除改回正常不触发检测</strong>。</li>
         <li><strong>处理方式</strong>：系统直接传入 SPU，调用 Skill 判断；保存结果与判断时的产品信息快照。</li>
-        <li><strong>时机</strong>：事务提交之后异步发起，不在创建方法里直接调。</li>
         <li><strong>记录</strong>：新建 SPU 记 <code>trigger_type = 自动</code>、<code>trigger_reason = 新建SPU</code>；存量补扫记 <code>trigger_type = 补扫</code>、<code>trigger_reason = 存量补扫</code>。</li>
       </ul>
 
@@ -725,7 +724,7 @@
           <thead><tr><th>触发条件</th><th>影响</th><th>trigger_reason</th></tr></thead>
           <tbody>
             <tr><td>SKU 可售状态变化，变为不可售</td><td>代表 SKU 可能变化</td><td><code>代表SKU变更</code></td></tr>
-            <tr><td>SKU 生命周期状态变为 2 / 3 / 4 / 5</td><td>代表 SKU 可能变化</td><td><code>代表SKU变更</code></td></tr>
+            <tr><td>SKU 生命周期状态变为 3 / 4 / 5</td><td>代表 SKU 可能变化</td><td><code>代表SKU变更</code></td></tr>
             <tr><td>SPU 标题变化</td><td>影响标题召回和标题主体判断</td><td><code>标题变更</code></td></tr>
             <tr><td>SKU 主图变化</td><td>影响图片召回和外形判断</td><td><code>主图变更</code></td></tr>
             <tr><td>SPU 关联关系变化（加入 / 退出关系组）</td><td>影响候选 SPU 过滤范围</td><td><code>关联关系变更</code></td></tr>
@@ -734,7 +733,7 @@
       </div>
       <p class="fine">五个监听字段记四个值：<strong>可售状态、生命周期</strong>都会让代表 SKU 失效，结论要整个重算，合并记 <code>代表SKU变更</code>（要追到具体是哪个字段，查字段变更日志）；<strong>标题</strong>影响标题召回与标题主体判断，记 <code>标题变更</code>；<strong>主图</strong>影响图片召回与外形判断，记 <code>主图变更</code>；<strong>关联关系</strong>只改候选过滤范围、不动目标本身，单独记。</p>
       <ul>
-        <li>SKU 生命周期共 6 个值：<code>0</code> 开发中 / <code>1</code> 常规 / <code>2</code> 清库存 / <code>3</code> 生命周期结束 / <code>4</code> 作废 / <code>5</code> 删除。0 与 1 之间互转不触发。</li>
+        <li>SKU 生命周期共 6 个值：<code>0</code> 开发中 / <code>1</code> 常规 / <code>2</code> 清库存 / <code>3</code> 生命周期结束 / <code>4</code> 作废 / <code>5</code> 删除。<strong>清库存（2）按正常算</strong>：0 / 1 / 2 之间互转不触发，只有变为 3 / 4 / 5 才触发。</li>
         <li>前两种会改变代表 SKU：重新判断，不沿用旧结果。</li>
         <li><strong>其余字段第一阶段都不监听</strong>：供应商编码、采购价、尺寸、重量、材质、功能、普通 SKU 属性变化都不重跑，也不标记。</li>
         <li><strong>换绑项目不触发调用</strong>：项目不是检测依据，换绑后既不重跑、也不标记，已有结论继续沿用。除新建 SPU 的首次检测外，只有上面 5 类字段变化才会发起调用。</li>
@@ -753,7 +752,7 @@
       <p><strong>A. 无需检测（规则上不该检）</strong></p>
       <ul>
         <li><strong>服装、地毯品线</strong>：整条品线排除，打开项目判一次即可。</li>
-        <li><strong>虚拟产品 / 成套组合 / 物料产品</strong>：<code>product_type = 3</code> 且 <code>is_bundle = 0</code> 判虚拟产品，<code>is_bundle = 1</code> 判成套组合，产品类型为物料判物料产品。这三类分别是运营组合销售、整套售卖、不对外售卖，都不是开发按单款开的品，不参与检测。</li>
+        <li><strong>虚拟产品 / 成套组合 / 物料产品</strong></li>
         <li class="key-line"><strong>品线变更两个方向都不自动检测</strong>：正常 → 排除（地毯 / 服装）时，页面立即显示「无需检测」（横杠、无弹窗），旧记录不删也不再展示；排除 → 正常时，也不自动发起检测——排除前有旧记录的恢复显示旧记录（可点「重新检测」刷新），从未检测过的显示「未检测」+「立即检测」，要检测需手动点。</li>
       </ul>
 
@@ -761,7 +760,7 @@
       <ul>
         <li><strong>非项目入口创建</strong>：无项目 SPU 列表承载，不自动触发。</li>
         <li><strong>后绑进项目 / 换绑项目</strong>：项目不是检测依据，绑定与换绑都不触发调用，已有结论继续沿用。</li>
-        <li><strong>10 月前创建的历史存量</strong>：不在本次补扫范围。</li>
+        <li><strong>11 月前创建、且不在「SPU 待审核」状态的存量</strong>：不在本次补扫范围。</li>
         <li>页面显示「未检测」，<strong>提供「立即检测」</strong>；同样不落库，没有检测记录即为未检测。</li>
       </ul>
 
@@ -834,7 +833,7 @@
             <tr><td><code>same_project_label</code></td><td>同项目时为“同项目”，否则为 <code>NULL</code>；仅用于展示</td></tr>
             <tr><td><code>recall_source</code></td><td>标题 / 图片 / 标题+图片</td></tr>
             <tr><td><code>title_judgement</code></td><td>标题主体一致 / 标题主体不一致 / 标题主体无法比较</td></tr>
-            <tr><td><code>title_summary</code></td><td>标题主体的对比依据</td></tr>
+            <tr><td><code>title_summary</code></td><td>标题主体的对比原因，不重复结论文字</td></tr>
             <tr><td><code>image_judgement</code></td><td>外形主体一致 / 外形主体不一致 / 外形主体无法确认</td></tr>
             <tr><td><code>image_summary</code> / <code>image_analysis_source</code></td><td>读图依据与读图方式</td></tr>
             <tr><td><code>attribute_display</code> / <code>purchase_display</code></td><td>属性及采购栏的可直接展示文本，与报告文字一致；按换行符渲染，结构化字段保留供统计</td></tr>
@@ -931,5 +930,6 @@
 </div>
 </body>
 </html>
+
 
 

@@ -347,3 +347,4 @@
 /* 由其他 SPU 检出的记录：依据保留原文，悬停标识说明检测方向。 */
 .dup-reverse-spu{font-weight:500}
 .dup-reverse-badge{display:block;width:fit-content;margin:5px auto 0;padding:1px 4px;border:1px solid #cce7e4;border-radius:3px;background:#eef8f6;color:#24887e;font-size:10px;font-style:normal;white-space:nowrap;cursor:help}
+.dup-target-table th,.dup-target-table td{padding-left:8px;padding-right:8px}

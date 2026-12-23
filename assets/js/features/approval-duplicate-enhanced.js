@@ -63,10 +63,20 @@ function approvalDuplicateRows(record){
   return [...result.items].sort((a,b)=>(rank[a.type]??9)-(rank[b.type]??9)||(b.total??-1)-(a.total??-1))
     .filter(item=>approvalDupFilter==='all'||item.type===approvalDupFilter);
 }
+const APPROVAL_TARGET_DETAILS={
+  PHO_13MW:{variant:'黑色、四层',sizeWeight:'80×30×150 cm；18 kg',packaging:'书架×1、安装件×1、说明书×1',material:'铁+木板',fn:'书本及物品收纳',supplier:'SUP23010167281'},
+  PHO_15GJ:{variant:'白色、触摸镜',sizeWeight:'80×40×135 cm；24 kg',packaging:'桌体×1、镜×1、凳×1、安装包×1',material:'MDF',fn:'梳妆及收纳',supplier:'SUP23112166527'},
+  PSS_33AN:{variant:'红色',sizeWeight:'30×20×10 cm；0.5 kg',packaging:'配件×1',material:'人造皮',fn:'钓鱼配件',supplier:'SUP23031867201'},
+  PSS_20AP:{variant:'黑色',sizeWeight:'60×40×70 cm；4.5 kg',packaging:'桌体×1、收纳袋×1',material:'铝合金',fn:'户外折叠收纳',supplier:'SUP23041987011'},
+  PAS_33BV:{variant:'220V、60kg/天',sizeWeight:'56×62×139 cm；78 kg',packaging:'主机×1、储冰箱×1、说明书×1',material:'不锈钢',fn:'商用制冰',supplier:'SUP23071745891'},
+  PSS_41CQ:{variant:'4-6人、米色',sizeWeight:'300×300×210 cm；11 kg',packaging:'篷布×1、支架×1、地钉×1',material:'涤纶布',fn:'户外遮蔽',supplier:'SUP23031867201'}
+};
 function approvalTargetTable(record){
   const targetSku={PHO_15GJ:'PHO_15GJ4KXK',PHO_14VQ:'PHO_14VQ8XQ2',PAS_31LK:'PAS_31LK6P82',PSS_39HU:'PSS_39HU7VC3'}[record.spu]||`${record.spu}01`;
   const targetImage=record.title.includes('书架')?'../assets/images/category-review/shelf.png':record.category.includes('家具')?'../assets/images/category-review/cabinet.png':'';
-  return `<div class="dup-table-section-label dup-target-label">目标产品</div><div class="dup-table-wrap"><table class="dup-candidates-table dup-target-table"><colgroup><col style="width:14%"><col style="width:18%"><col style="width:10%"><col style="width:58%"></colgroup><thead><tr><th>SPU</th><th>代表 SKU</th><th>主图</th><th>产品标题</th></tr></thead><tbody><tr><td><span class="dup-spu-strong">${esc(record.spu)}</span></td><td class="dup-sku-col">${esc(targetSku)}</td><td class="dup-photo-col">${targetImage?`<img class="dup-candidate-row-img" src="${esc(targetImage)}" alt="目标主图">`:'—'}</td><td class="dup-title-col">${esc(record.title)}</td></tr></tbody></table></div>`;
+  const info=APPROVAL_TARGET_DETAILS[record.spu]||{};
+  const detail=v=>esc(v||'—');
+  return `<div class="dup-table-section-label dup-target-label">目标产品</div><div class="dup-table-wrap"><table class="dup-candidates-table dup-target-table"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:17%"><col style="width:6%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:7%"><col style="width:12%"></colgroup><thead><tr><th>SPU</th><th>代表 SKU</th><th>产品标题</th><th>主图</th><th>变体属性</th><th>尺寸重量</th><th>包装清单</th><th>材质</th><th>功能</th><th>采购信息</th></tr></thead><tbody><tr><td><span class="dup-spu-strong">${esc(record.spu)}</span></td><td class="dup-sku-col">${esc(targetSku)}</td><td class="dup-title-col">${esc(record.title)}</td><td class="dup-photo-col">${targetImage?`<img class="dup-candidate-row-img" src="${esc(targetImage)}" alt="目标主图">`:'—'}</td><td>${detail(info.variant)}</td><td>${detail(info.sizeWeight)}</td><td>${detail(info.packaging)}</td><td>${detail(info.material)}</td><td>${detail(info.fn)}</td><td>${detail(info.supplier)}</td></tr></tbody></table></div>`;
 }
 function approvalRules(){
   const line=(label,value)=>`<div class="dup-rule-line"><span class="dup-rule-label">${label}：</span><span>${value}</span></div>`;
@@ -84,7 +94,7 @@ renderDuplicateCheck=function(record){
       <td><span class="dup-spu-static">${esc(item.spu)}</span></td><td class="dup-sku-col"><span class="candidate">${esc(item.sku)}</span></td><td class="dup-title-col">${esc(d.title||'—')}</td><td class="dup-photo-col">${approvalImage(item,d)}</td><td class="dup-state-col"><span data-current-product-state="${esc(item.spu)}">正在获取…</span></td>
       ${approvalEvidenceCell(item.title,'',d.titleJudgement||'标题主体无法比较',d.titleBasis||item.reason)}
       ${approvalEvidenceCell(item.image,imageSource,d.imageJudgement||'外形主体无法确认',d.imageBasis||item.reason)}
-      ${approvalTextCell(d.attributeDisplay)}${approvalTextCell(d.purchaseDisplay)}</tr>`;
+      ${approvalTextCell(d.attributeDisplay)}${approvalTextCell(String(d.purchaseDisplay||'—').replace(/[（(][^）)]*[）)]/g,''))}</tr>`;
   }).join('');
   const filtersHtml=filters.map(([key,label,n])=>`<button type="button" data-dup-filter="${esc(key)}" class="dup-filter-chip ${approvalDupFilter===key?'active':''}">${esc(label)} <b>${n}</b></button>`).join('');
   return `<section class="duplicate-review" aria-label="重复开品检测"><div class="duplicate-review-body">

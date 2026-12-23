@@ -725,17 +725,28 @@ function detectionModalFooter(id,mode){
  // 判定规则挂在「检测明细」标题右侧下拉展开（toggleDupRules），不占 tab、不另开浮层。
  return `<div class="modal-actions">${buttons.join('')}</div>`;
 }
+  // 目标产品资料（原型演示数据；正式接入时取目标 SPU 代表 SKU 的详情字段）
+  const DUP_TARGET_DETAILS={
+    PHK_3ES4:{variant:'英规、白色',sizeWeight:'44×42×80 cm；28 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'制冷、制热',supplier:'SUP24086918582'},
+    PHK_3ERY:{variant:'欧规、白色',sizeWeight:'44×42×80 cm；28 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'制冷、制热',supplier:'SUP24086918582'},
+    PHK_3ERV:{variant:'英规、白色',sizeWeight:'44×42×80 cm；28 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'制冷、制热',supplier:'SUP24086918582'},
+    PHK_3ECA:{variant:'美规、白色',sizeWeight:'44×42×80 cm；27.5 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'单制冷',supplier:'SUP24086918583'},
+    PHK_3EPC:{variant:'欧规、白色',sizeWeight:'48×46×84 cm；32 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'单制冷',supplier:'SUP24086918582'},
+    PHK_3CAR:{variant:'50×120 cm、灰色',sizeWeight:'50×120 cm；1.2 kg',packaging:'地垫×1',material:'涤纶',fn:'防滑、吸水',supplier:'SUP24086918582'}
+  };
   renderDetectionTarget=function(item,d){
     const state=detectionState(item.id);
     const completed=['duplicate','style','suspected','clear'].includes(state);
     const sku=escapeHtml(completed?(d?.target_sku||'-'):'-');
     const title=escapeHtml(d?.target_title||item.title);
     const img=thumbs[item.img]||'';
+    const info=DUP_TARGET_DETAILS[item.id]||{};
+    const detail=v=>escapeHtml(v||'—');
     const sectionTitle=state==='not-applicable'?'商品信息':'目标产品';
     return `<div class="dup-table-section-label dup-target-label">${sectionTitle}</div><div class="dup-table-wrap"><table class="dup-candidates-table dup-target-table">
-      <colgroup><col style="width:14%"><col style="width:18%"><col style="width:10%"><col style="width:58%"></colgroup>
-      <thead><tr><th>SPU</th><th>代表 SKU</th><th>主图</th><th>产品标题</th></tr></thead>
-      <tbody><tr><td><span class="dup-spu-strong">${escapeHtml(item.id)}</span></td><td class="dup-sku-col">${sku}</td><td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品主图" title="点击放大" onclick="openDupImageSingle(this.src)">`:'—'}</td><td class="dup-title-col">${title}</td></tr></tbody>
+      <colgroup><col style="width:8%"><col style="width:10%"><col style="width:17%"><col style="width:6%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:7%"><col style="width:12%"></colgroup>
+      <thead><tr><th>SPU</th><th>代表 SKU</th><th>产品标题</th><th>主图</th><th>变体属性</th><th>尺寸重量</th><th>包装清单</th><th>材质</th><th>功能</th><th>采购信息</th></tr></thead>
+      <tbody><tr><td><span class="dup-spu-strong">${escapeHtml(item.id)}</span></td><td class="dup-sku-col">${sku}</td><td class="dup-title-col">${title}</td><td class="dup-photo-col">${img?`<img class="dup-candidate-row-img dup-zoomable" src="${escapeHtml(img)}" alt="商品主图" title="点击放大" onclick="openDupImageSingle(this.src)">`:'—'}</td><td>${detail(info.variant)}</td><td>${detail(info.sizeWeight)}</td><td>${detail(info.packaging)}</td><td>${detail(info.material)}</td><td>${detail(info.fn)}</td><td>${detail(info.supplier)}</td></tr></tbody>
     </table></div>`;
   };
   // 系统不再输出「存在重复 / 发现同款」这类总结论；检测时间已并入「目标产品」标题行，这里不再单独占一行。
@@ -891,7 +902,9 @@ function detectionModalFooter(id,mode){
     const matched=conv(comparison.matched),different=conv(comparison.different),supplier=conv(comparison.supplier),price=conv(comparison.price);
     const attributeEvidence=`<td class="dup-evidence-col"><strong>${attributeLabel}</strong>${matched?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('一致：'+matched)}">一致：${escapeHtml(matched)}</span>`:''}${different?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('不同：'+different)}">不同：${escapeHtml(different)}</span>`:''}</td>`;
     const purchaseBasis=conv(reasonLines.find(line=>line.includes('供应商')||line.includes('采购价'))||'');
-    const purchaseEvidence=`<td class="dup-evidence-col">${supplier?`<span>供应商${escapeHtml(supplier)}</span>`:''}${price?`<span>采购价${escapeHtml(price)}</span>`:''}${!supplier&&!price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`;
+    // 采购判断只给一致 / 不同结论，不展示具体供应商编码与采购价
+    const simpleMatch=v=>{const s=String(v||'').trim();if(!s)return '';if(s.includes('不同')||s.startsWith('不一致'))return '不同';if(s.includes('一致'))return '一致';return s.replace(/[（(].*$/,'');};
+    const purchaseEvidence=`<td class="dup-evidence-col">${supplier?`<span>供应商${escapeHtml(simpleMatch(supplier))}</span>`:''}${price?`<span>采购价${escapeHtml(simpleMatch(price))}</span>`:''}${!supplier&&!price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`;
     return titleEvidence+imageEvidence+attributeEvidence+purchaseEvidence;
   };
   renderAllDuplicateCandidates=function(rows, reverseHits){
