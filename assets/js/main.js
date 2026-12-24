@@ -99,6 +99,8 @@
       }
       var stageLabel0 = document.getElementById('stageLabel');
       if (stageLabel0) stageLabel0.textContent = '（尚未进入立项阶段，暂无商品列表）';
+      // 预立项未完成：后续阶段（备货 / 折叠条）不显示
+      ['stageStock', 'phaseStock', 'stageFolds'].forEach(function (id) { var el = document.getElementById(id); if (el) el.style.display = 'none'; });
       return;
     }
     var stageLabel = document.getElementById('stageLabel');
@@ -131,7 +133,54 @@
     }
     var initHead = document.getElementById('initState');
     if (initHead) initHead.textContent = initState;
+    // 每次进入详情先复位折叠条（全部收起）
+    document.querySelectorAll('.stage-fold').forEach(function (el) { el.classList.remove('open'); });
+    document.querySelectorAll('.stage-fold-body').forEach(function (el) { el.classList.remove('open'); });
+    syncFoldBtn();
+    // 阶段 3 备货阶段 + 后续折叠阶段（上线前筹备 / 首发发货 / 正常销售）：
+    // 立项阶段进行中（view 存在）→ 只显示阶段标题「未进行」，不显示表格与折叠条；立项完成 → 显示备货表格 + 折叠条
+    var stock = document.getElementById('stageStock');
+    var stockPhase = document.getElementById('phaseStock');
+    var folds = document.getElementById('stageFolds');
+    if (view) {
+      if (stock) stock.style.display = '';
+      if (stockPhase) stockPhase.style.display = 'none';
+      setText('stockState', '未进行');
+      setText('stockDays', '');
+      if (folds) folds.style.display = 'none';
+    } else {
+      if (stock) stock.style.display = '';
+      if (stockPhase) stockPhase.style.display = '';
+      setText('stockState', '进行中');
+      setText('stockDays', '累计耗时4天');
+      if (folds) folds.style.display = '';
+    }
   }
+  /* 后续阶段折叠条：点击单条展开/收起；底部按钮一键全部收起 / 全部展开 */
+  window.toggleFold = function (el) {
+    if (!el) return;
+    var key = el.getAttribute('data-fold');
+    var body = document.querySelector('.stage-fold-body[data-fold-body="' + key + '"]');
+    var open = el.classList.toggle('open');
+    if (body) body.classList.toggle('open', open);
+    syncFoldBtn();
+  };
+  function syncFoldBtn() {
+    var btn = document.getElementById('foldToggleBtn');
+    if (!btn) return;
+    var anyOpen = !!document.querySelector('.stage-fold.open');
+    btn.textContent = anyOpen ? '收起' : '展开';
+  }
+  window.toggleAllFolds = function () {
+    var anyOpen = !!document.querySelector('.stage-fold.open');
+    document.querySelectorAll('.stage-fold').forEach(function (el) {
+      el.classList.toggle('open', !anyOpen);
+    });
+    document.querySelectorAll('.stage-fold-body').forEach(function (el) {
+      el.classList.toggle('open', !anyOpen);
+    });
+    syncFoldBtn();
+  };
   window.showProjectDetail = function (project, stage) {
     fillProjectDetail(project, stage);
     router.show('project');

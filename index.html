@@ -47,7 +47,7 @@
 </aside>
 <main class="workspace-main">
 <div class="workspace-crumb" id="workspaceCrumb">☰　立项管理　/　详情</div>
-<div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="preProject" onclick="showPreProjectPage()">1-预立项阶段</button><button data-tab-view="projectInit" onclick="showProjectInitPage()">2-立项阶段</button><button data-tab-view="approval" onclick="showApprovalPage()">审批管理</button><button data-tab-view="productLine" onclick="showProductLinePage()">2-品线配置</button><button data-tab-view="categoryConfig" onclick="showCategoryConfigPage()">3-品类配置</button><button data-tab-view="project" data-share-allow="1" onclick="goProject()">项目详情</button><button data-tab-view="spuEdit" data-share-allow="1" onclick="openSpuEditor()">编辑SPU</button><button data-tab-view="categoryReview" data-share-allow="1" onclick="showCategoryReviewPage()">品类审核</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button><button id="shareBackButton" type="button" onclick="showCategoryReviewPage()" hidden>← 返回品类审核</button></div>
+<div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="preProject" onclick="showPreProjectPage()">1-预立项阶段</button><button data-tab-view="projectInit" onclick="showProjectInitPage()">2-立项阶段</button><button data-tab-view="productLine" onclick="showProductLinePage()">2-品线配置</button><button data-tab-view="categoryConfig" onclick="showCategoryConfigPage()">3-品类配置</button><button data-tab-view="project" data-share-allow="1" onclick="goProject()">项目详情</button><button data-tab-view="spuEdit" data-share-allow="1" onclick="openSpuEditor()">编辑SPU</button><button data-tab-view="categoryReview" data-share-allow="1" onclick="showCategoryReviewPage()">品类审核</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button><button id="shareBackButton" type="button" onclick="showCategoryReviewPage()" hidden>← 返回品类审核</button></div>
 <div class="app" id="projectView">
   <div class="tabline"><span class="tab active">项目详情 ×</span></div>
   <section class="project-card">
@@ -89,8 +89,7 @@
   </section>
   <section class="table-card" id="spuCard">
     <div class="stage-label" id="stageLabel" style="display:none"></div>
-<div class="table-scroll">
-      <table class="spu-table">
+<div class="table-scroll">      <table class="spu-table">
         <colgroup><col class="col-action"><col class="col-image"><col class="col-spu"><col class="col-title"><col class="col-state"><col class="col-score"><col class="col-detection"><col class="col-purchase"><col class="col-price"><col class="col-profit"><col class="col-profit"><col class="col-profit"><col class="col-biz-owner"><col class="col-biz-owner"><col class="col-biz-count"><col class="col-biz-bom"><col class="col-biz-qc"><col class="col-biz-manual"><col class="col-biz-quote"><col class="col-biz-time"><col class="col-biz-time"><col class="col-biz-dev"><col class="col-biz-dev"></colgroup>
         <thead><tr><th>操作</th><th>主图</th><th>SPU</th><th>标题</th><th>商品状态</th><th>信息质量评分</th><th>重复开品检测</th><th>采购价（不含税 ￥）</th><th>预估售价（$）</th><th>公司利润测算</th><th>备货人利润测算</th><th>分销人利润测算</th><th>SKU立项运营</th><th>SPU立项运营</th><th>SKU数量</th><th>BOM单</th><th>关联样品质检</th><th>说明书</th><th>商品报价单</th><th>创建时间</th><th>关联项目时间</th><th>创建开发人</th><th>当前开发人</th></tr></thead>
         <tbody id="spuTbody"></tbody>
@@ -99,6 +98,26 @@
     <div class="pagination"><span id="pageCount">共 21 条</span><div class="pager"><button id="prevPage" onclick="changePage(-1)" disabled>上一页</button><button class="btn-primary" id="currentPageBtn" disabled>1</button><button id="nextPage" onclick="changePage(1)">下一页</button><select class="filter-select" id="pageSizeSelect" style="height:28px" onchange="pageSize=Number(this.value);currentPage=1;renderTable()"><option value="10">10条/页</option><option value="20">20条/页</option><option value="50" selected>50条/页</option></select></div></div>
     <div class="footnote">说明：检测结果仅展示一列；召回与过滤过程为后台留痕数据，不在业务界面显示。手动检测、Webhook 及返回结果均为模拟，未连接实际 Agent。</div>
   </section>
+
+  <!-- 阶段 3 备货阶段 -->
+  <div class="stage-label" id="stageStock"><div class="phase-head"><span class="phase-number">3</span><b>备货阶段</b><span>•</span><span id="stockState">进行中</span><span id="stockDays">累计耗时4天</span></div></div>
+  <section class="phase" id="phaseStock" style="display:none">
+    <table class="mini-table stock-table"><colgroup><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:20%"><col style="width:20%"><col style="width:10%"><col style="width:8%"></colgroup>
+      <thead><tr><th>主图</th><th>SPU</th><th>送检SKU</th><th>状态</th><th>送检信息</th><th>产品样检测报告</th><th>送样图</th><th>操作</th></tr></thead>
+      <tbody id="stockTbody"><tr><td colspan="8"><div class="stock-empty">暂无数据</div></td></tr></tbody>
+    </table>
+  </section>
+
+  <!-- 后续阶段：上线前筹备 / 首发发货 / 正常销售 -->
+  <div class="stage-folds" id="stageFolds">
+    <div class="stage-fold" data-fold="prep" onclick="toggleFold(this)"><span class="fold-icon">▼</span><b>上线前筹备阶段</b><span class="fold-tag">未进行</span><span class="fold-tag">未开启</span></div>
+    <div class="stage-fold-body" data-fold-body="prep">上线前筹备阶段未开启，立项成功后由项目负责人开启。</div>
+    <div class="stage-fold" data-fold="ship" onclick="toggleFold(this)"><span class="fold-icon">▼</span><b>首发发货阶段</b><span class="fold-tag">未进行</span><span class="fold-tag">未开启</span></div>
+    <div class="stage-fold-body" data-fold-body="ship">首发发货阶段未开启，上线前筹备完成后进入。</div>
+    <div class="stage-fold" data-fold="sale" onclick="toggleFold(this)"><span class="fold-icon">▼</span><b>正常销售阶段</b><span class="fold-tag">未进行</span><span class="fold-tag">未开启</span></div>
+    <div class="stage-fold-body" data-fold-body="sale">正常销售阶段未开启，首发发货完成后进入。</div>
+    <div class="fold-actions"><button type="button" class="btn btn-plain" id="foldToggleBtn" onclick="toggleAllFolds()">收起</button></div>
+  </div>
 </div>
 
 
