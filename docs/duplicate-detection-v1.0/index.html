@@ -156,7 +156,7 @@
       <a href="#approval-2" class="sub">（二）检测详情弹窗</a>
       <a href="#trigger">七、触发规则</a>
       <a href="#trigger-1" class="sub">（一）首次自动触发</a>
-      <a href="#trigger-2" class="sub">（二）自动重检</a>
+      <a href="#trigger-2" class="sub">（二）关键信息变化重检</a>
       <a href="#trigger-3" class="sub">（三）手动触发</a>
       <a href="#trigger-4" class="sub">（四）不触发的情况</a>
       <a href="#perm">八、权限</a>
@@ -716,8 +716,8 @@
         <li><strong>处理方式</strong>：系统直接传入 SPU，调用 Skill 判断；保存结果与判断时的产品信息快照。</li>
       </ul>
 
-      <h3 id="trigger-2">（二）自动重检</h3>
-      <p>已有检测记录的 SPU，命中下面任一条即重检：</p>
+      <h3 id="trigger-2">（二）关键信息变化重检</h3>
+      <p>已有检测记录的 SPU，只监听下面 5 类字段变化，命中即重检：</p>
       <div class="table-wrap">
         <table class="wide">
           <thead><tr><th>触发条件</th><th>影响</th><th>trigger_reason</th></tr></thead>
@@ -727,17 +727,15 @@
             <tr><td>SPU 标题变化</td><td>影响标题召回和标题主体判断</td><td><code>标题变更</code></td></tr>
             <tr><td>SKU 主图变化</td><td>影响图片召回和外形判断</td><td><code>主图变更</code></td></tr>
             <tr><td>SPU 关联关系变化（加入 / 退出关系组）</td><td>影响候选 SPU 过滤范围</td><td><code>关联关系变更</code></td></tr>
-            <tr><td>驳回 / 撤回（产品状态 = 8）后再次申请提交</td><td>产品重新进入流程，按最新资料重算</td><td><code>重新提交</code></td></tr>
           </tbody>
         </table>
       </div>
       <p class="fine">五个监听字段记四个值：<strong>可售状态、生命周期</strong>都会让代表 SKU 失效，结论要整个重算，合并记 <code>代表SKU变更</code>（要追到具体是哪个字段，查字段变更日志）；<strong>标题</strong>影响标题召回与标题主体判断，记 <code>标题变更</code>；<strong>主图</strong>影响图片召回与外形判断，记 <code>主图变更</code>；<strong>关联关系</strong>只改候选过滤范围、不动目标本身，单独记。</p>
       <ul>
-        <li class="key-line"><strong>驳回 / 撤回后再次提交会重检</strong>：SPU 因 SPU 审核驳回、SPU 审核撤回、核价驳回 / 撤回【重新开发】进入产品状态 <code>8</code> 后，开发改完资料再次申请提交、产品状态离开 <code>8</code>（变为 <code>2</code> 待核价或 <code>4</code> 待SPU审核）时，触发一次检测，记 <code>trigger_reason = 重新提交</code>。无论之前有没有检测记录都触发：有记录的重跑覆盖，没有记录的相当于首次检测。加变体核价（<code>workflow.is_add_sku</code>）驳回重新开发不改 <code>product_state</code>（保持父 SPU 现状），不走这条触发。</li>
         <li>SKU 生命周期共 6 个值：<code>0</code> 开发中 / <code>1</code> 常规 / <code>2</code> 清库存 / <code>3</code> 生命周期结束 / <code>4</code> 作废 / <code>5</code> 删除。<strong>清库存（2）按正常算</strong>：0 / 1 / 2 之间互转不触发，只有变为 3 / 4 / 5 才触发。</li>
         <li>前两种会改变代表 SKU：重新判断，不沿用旧结果。</li>
         <li><strong>其余字段第一阶段都不监听</strong>：供应商编码、采购价、尺寸、重量、材质、功能、普通 SKU 属性变化都不重跑，也不标记。</li>
-        <li><strong>换绑项目不触发调用</strong>：项目不是检测依据，换绑后既不重跑、也不标记，已有结论继续沿用。除新建 SPU 的首次检测、驳回 / 撤回后再次提交外，只有上面 5 类字段变化才会发起调用。</li>
+        <li><strong>换绑项目不触发调用</strong>：项目不是检测依据，换绑后既不重跑、也不标记，已有结论继续沿用。除新建 SPU 的首次检测外，只有上面 5 类字段变化才会发起调用。</li>
         <li><strong>防抖</strong>：变更后延迟 10 分钟触发，期间再改则重置计时，只跑最后一次。</li>
       </ul>
 
@@ -859,7 +857,7 @@
             <tr><td><code>spu_code</code></td><td>被检测的 SPU</td></tr>
             <tr><td><code>task_id</code></td><td>对应的检测任务</td></tr>
             <tr><td><code>trigger_type</code></td><td>自动 / 手动 / 补扫（与任务表同一套枚举）</td></tr>
-            <tr><td><code>trigger_reason</code></td><td>固定枚举，取值见「七（一）～（三）」，不允许自由填写：自动触发记 <code>新建SPU</code> / <code>代表SKU变更</code> / <code>标题变更</code> / <code>主图变更</code> / <code>关联关系变更</code> / <code>重新提交</code>，补扫记 <code>存量补扫</code>，手动记 <code>用户点击</code></td></tr>
+            <tr><td><code>trigger_reason</code></td><td>固定枚举，取值见「七（一）～（三）」，不允许自由填写：自动触发记 <code>新建SPU</code> / <code>代表SKU变更</code> / <code>标题变更</code> / <code>主图变更</code> / <code>关联关系变更</code>，补扫记 <code>存量补扫</code>，手动记 <code>用户点击</code></td></tr>
             <tr><td><code>from_status</code> / <code>to_status</code></td><td>状态变化前后；<code>from_status</code> 为空表示这次之前没有记录（即首次）</td></tr>
             <tr><td><code>operator</code></td><td>手动触发时记操作人，自动触发记 system</td></tr>
             <tr><td><code>change_source</code></td><td>操作来源：<code>开发</code> / <code>运营</code> / <code>PMC</code> / <code>系统</code>。自动触发、补扫记 <code>系统</code>，手动触发按项目页操作人当时的角色记；审核页只读，不产生检测触发记录</td></tr>
