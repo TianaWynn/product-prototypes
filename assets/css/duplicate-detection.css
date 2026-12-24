@@ -87,9 +87,8 @@
 .dup-preview-evidence>div:last-child{border-bottom:0;padding-bottom:0}
 .dup-preview-evidence b{color:#4b6070;font-weight:600;white-space:nowrap}
 .dup-preview-evidence span{color:#627485}
-.dup-preview-list{overflow-x:auto;scrollbar-gutter:stable}
-.dup-preview-list{scrollbar-width:none}
-.dup-preview-list::-webkit-scrollbar{display:none}
+.dup-preview-list{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+.dup-preview-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
 .dup-bottom-scroll{display:none;flex:none;height:18px;overflow-x:auto;overflow-y:hidden;margin:0 20px 3px;background:#f7f9fa;border:1px solid #e2e9ed;border-radius:3px;scrollbar-color:#aebbc4 #f0f3f5}
 .modal.modal-dup .dup-bottom-scroll.is-visible{display:block}
 .dup-bottom-scroll-inner{height:1px}
