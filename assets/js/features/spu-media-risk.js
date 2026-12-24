@@ -81,9 +81,8 @@ function spuRiskBadge(image){
   const categories=spuRiskCategories(image);
   if(!categories.length)return '';
   const usingProcessed=!!image.processed&&image.current===image.processed;
-  const label=usingProcessed?'已去标':'侵权风险';
-  const title=`${categories.join('、')} · 当前展示${usingProcessed?'AI处理图（已去标）':'原图（存在已检出风险）'} · 查看检测详情`;
-  return `<button type="button" class="spu-risk-badge ${usingProcessed?'done':'found'}" title="${spuRiskEscape(title)}" aria-label="${spuRiskEscape(title)}" onclick="event.stopPropagation();spuRiskOpen('${image.id}')"><span>${label}</span></button>`;
+  const title=`${categories.join('、')} · 当前展示${usingProcessed?'AI处理图':'原图'} · 查看检测详情`;
+  return `<button type="button" class="spu-risk-badge found" title="${spuRiskEscape(title)}" aria-label="${spuRiskEscape(title)}" onclick="event.stopPropagation();spuRiskOpen('${image.id}')"><span>侵权风险</span></button>`;
 }
 function spuRiskSetStyle(style){const media=document.getElementById('spuEditMedia');media.classList.remove('risk-style-a','risk-style-b','risk-style-c');media.classList.add(`risk-style-${style}`);}
 function spuRiskResolutionBar(image){
