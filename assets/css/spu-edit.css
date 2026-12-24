@@ -249,6 +249,5 @@
 .spu-media .spu-media-card .spu-media-photo .spu-risk-badge.suspect{background:#fffbe9f2;color:#a67c1a;border-color:#ecdcae}
 .spu-risk-count-pill.suspect{background:#fdf6e3;color:#a67c1a}
 
-/* v7：当前生效图为 AI 处理图时，在图片左下角（分辨率条上方）给半透明轻提示；原图不标注。
-   注意覆盖 .spu-media-photo>span 的 right:0 / text-align:center，避免标签横向拉满整张图片。 */
-.spu-media-photo .spu-risk-source-tag{position:absolute;left:0;right:auto;bottom:22px;z-index:4;display:inline-block;width:auto;padding:2px 6px 2px 5px;border-radius:0 3px 3px 0;background:#666b70ae;color:#fff;font-size:9px;line-height:1.2;text-align:left;white-space:nowrap;pointer-events:none}
+/* v9：当前生效图为 AI 处理图时，图片左下角（分辨率条上方）显示半透明小「AI」角标；原图不标注，分辨率条保持原样。 */
+.spu-media-photo .spu-risk-ai-mark{position:absolute;left:4px;bottom:20px;z-index:4;display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:14px;padding:0 3px;border-radius:3px;background:#666b70b8;color:#fff;font-size:8px;font-style:normal;font-weight:600;line-height:1;letter-spacing:.2px;pointer-events:none}

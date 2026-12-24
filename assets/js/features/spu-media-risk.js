@@ -80,21 +80,24 @@ function spuRiskBadge(image){
   if(!spuRiskHasConfirmedFinding(image))return '';
   const categories=spuRiskCategories(image);
   if(!categories.length)return '';
-  const label='侵权风险';
-  const title=`${categories.join('、')} · 查看检测详情`;
-  return `<button type="button" class="spu-risk-badge found" title="${spuRiskEscape(title)}" aria-label="${spuRiskEscape(title)}" onclick="event.stopPropagation();spuRiskOpen('${image.id}')"><span>${spuRiskEscape(label)}</span></button>`;
+  const usingProcessed=!!image.processed&&image.current===image.processed;
+  const title=`${categories.join('、')} · 当前展示${usingProcessed?'AI处理图':'原图'} · 查看检测详情`;
+  return `<button type="button" class="spu-risk-badge found" title="${spuRiskEscape(title)}" aria-label="${spuRiskEscape(title)}" onclick="event.stopPropagation();spuRiskOpen('${image.id}')"><span>侵权风险</span></button>`;
 }
 function spuRiskSetStyle(style){const media=document.getElementById('spuEditMedia');media.classList.remove('risk-style-a','risk-style-b','risk-style-c');media.classList.add(`risk-style-${style}`);}
-function spuRiskSourceTag(image){
-  // 仅在当前生效图为 AI 处理图时轻量提示；原图不标注。
+function spuRiskResolutionBar(image){
+  return `<span class="spu-photo-resolution"><span class="spu-photo-resolution-value"></span></span>`;
+}
+function spuRiskAiMark(image){
+  // 仅当前生效图为 AI 处理图时，在图片左下角显示小「AI」角标；原图不标注。
   if(!image.processed||image.current!==image.processed)return '';
-  return `<span class="spu-risk-source-tag" title="当前生效：AI 处理图">AI处理图</span>`;
+  return '<i class="spu-risk-ai-mark" title="当前生效：AI 处理图" aria-label="当前生效：AI 处理图">AI</i>';
 }
 function spuRiskCard(image,index){
   const badge=spuRiskBadge(image);
-  return `<div class="spu-media-card ${badge?'has-risk':''}" data-image-id="${image.id}"><div class="spu-media-status-slot">${badge}</div><div class="spu-media-photo" role="button" tabindex="0" aria-label="选择图片 ${index+1}" onclick="spuRiskToggleSelect(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();spuRiskToggleSelect(this)}"><input type="checkbox" aria-label="选择图片 ${index+1}" tabindex="-1"><span class="spu-photo-check">✓</span><img src="${image.current||image.original}" alt="产品图片 ${index+1}" onload="spuRiskSetResolution(this)"><div class="spu-photo-tools"><button type="button" title="放大图片" aria-label="放大图片" onclick="event.stopPropagation();spuRiskZoom('${image.id}')"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.3"/><path d="M10.3 10.3 14 14"/></svg></button><button type="button" title="删除图片" aria-label="删除图片" onclick="event.stopPropagation();spuRiskDeleteOne('${image.id}')"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.6 3.6 12.4 12.4M12.4 3.6 3.6 12.4"/></svg></button></div>${spuRiskSourceTag(image)}<span class="spu-photo-resolution"></span></div><div class="spu-media-meta"><small>标签</small><b>${spuRiskEscape(spuRiskImageTag(image))}</b></div><div class="spu-media-meta"><small>来源</small><b>${image.sample?'供应商图':'上传图片'}</b></div></div>`;
+  return `<div class="spu-media-card ${badge?'has-risk':''}" data-image-id="${image.id}"><div class="spu-media-status-slot">${badge}</div><div class="spu-media-photo" role="button" tabindex="0" aria-label="选择图片 ${index+1}" onclick="spuRiskToggleSelect(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();spuRiskToggleSelect(this)}"><input type="checkbox" aria-label="选择图片 ${index+1}" tabindex="-1"><span class="spu-photo-check">✓</span><img src="${image.current||image.original}" alt="产品图片 ${index+1}" onload="spuRiskSetResolution(this)"><div class="spu-photo-tools"><button type="button" title="放大图片" aria-label="放大图片" onclick="event.stopPropagation();spuRiskZoom('${image.id}')"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.3"/><path d="M10.3 10.3 14 14"/></svg></button><button type="button" title="删除图片" aria-label="删除图片" onclick="event.stopPropagation();spuRiskDeleteOne('${image.id}')"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3.6 3.6 12.4 12.4"/><path d="M12.4 3.6 3.6 12.4"/></svg></button></div>${spuRiskAiMark(image)}${spuRiskResolutionBar(image)}</div><div class="spu-media-meta"><small>标签</small><b>${spuRiskEscape(spuRiskImageTag(image))}</b></div><div class="spu-media-meta"><small>来源</small><b>${image.sample?'供应商图':'上传图片'}</b></div></div>`;
 }
-function spuRiskSetResolution(img){img.closest('.spu-media-photo').querySelector('.spu-photo-resolution').textContent=`${img.naturalWidth}×${img.naturalHeight}`;}
+function spuRiskSetResolution(img){img.closest('.spu-media-photo').querySelector('.spu-photo-resolution-value').textContent=`${img.naturalWidth}×${img.naturalHeight}`;}
 function spuRiskToggleSelect(photo){const input=photo.querySelector('input[type=checkbox]');input.checked=!input.checked;photo.classList.toggle('selected',input.checked);}
 spuMediaSelectAll=function(checked){document.querySelectorAll('#spuEditMedia .spu-media-card input[type=checkbox]').forEach(input=>{input.checked=checked;input.closest('.spu-media-photo').classList.toggle('selected',checked);});};
 function spuRiskZoom(id){const image=spuRiskImage(id);if(image)spuRiskZoomCompare(id,image.processed&&image.current===image.processed?'processed':'original');}
