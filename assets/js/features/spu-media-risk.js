@@ -86,12 +86,9 @@ function spuRiskBadge(image){
 }
 function spuRiskSetStyle(style){const media=document.getElementById('spuEditMedia');media.classList.remove('risk-style-a','risk-style-b','risk-style-c');media.classList.add(`risk-style-${style}`);}
 function spuRiskSourceTag(image){
-  // 仅已生成 AI 处理图的图片需要区分当前生效图；未检出 / 无处理图的图片不显示。
-  if(!image.processed)return '';
-  const isProcessed=image.current===image.processed;
-  const label=isProcessed?'AI处理图':'原图';
-  const tip=isProcessed?'当前生效：AI 处理图':'当前生效：原图（已检出侵权风险）';
-  return `<span class="spu-risk-source-tag${isProcessed?'':' is-original'}" title="${tip}">${isProcessed?'✦ ':''}${label}</span>`;
+  // 仅在当前生效图为 AI 处理图时轻量提示；原图不标注。
+  if(!image.processed||image.current!==image.processed)return '';
+  return `<span class="spu-risk-source-tag" title="当前生效：AI 处理图">AI处理图</span>`;
 }
 function spuRiskCard(image,index){
   const badge=spuRiskBadge(image);

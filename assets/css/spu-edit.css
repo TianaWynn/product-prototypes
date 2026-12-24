@@ -249,6 +249,5 @@
 .spu-media .spu-media-card .spu-media-photo .spu-risk-badge.suspect{background:#fffbe9f2;color:#a67c1a;border-color:#ecdcae}
 .spu-risk-count-pill.suspect{background:#fdf6e3;color:#a67c1a}
 
-/* v7：图片左下角（分辨率条上方）当前生效图标识，仅已生成 AI 处理图的图片显示。 */
-.spu-media-photo .spu-risk-source-tag{position:absolute;left:5px;bottom:22px;z-index:4;display:inline-flex;align-items:center;gap:2px;height:17px;padding:0 6px;border-radius:3px;background:#1fa79b;color:#fff;font-size:10px;font-weight:600;line-height:1;white-space:nowrap;box-shadow:0 1px 3px #1f3d3d40;pointer-events:none}
-.spu-media-photo .spu-risk-source-tag.is-original{background:#e8763a}
+/* v7：当前生效图为 AI 处理图时，在图片左下角（分辨率条上方）给半透明轻提示；原图不标注。 */
+.spu-media-photo .spu-risk-source-tag{position:absolute;left:0;bottom:22px;z-index:4;display:inline-block;padding:2px 6px 2px 5px;border-radius:0 3px 3px 0;background:#666b70ae;color:#fff;font-size:9px;line-height:1.2;white-space:nowrap;pointer-events:none}
