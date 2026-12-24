@@ -5,11 +5,13 @@ const approvalDuplicateEvidence={
   PHO_14VS02:{title:'圆镜梳妆台带凳子 灰色',image:'../assets/images/category-review/cabinet.png',titleJudgement:'标题主体一致',titleBasis:'两款均是带圆镜和凳子的梳妆台，产品对象相同；候选为灰色，且桌面抽屉数量不同。',imageJudgement:'外形主体一致',imageBasis:'圆形镜面、梳妆桌和配套凳的主体组合一致；柜腿和桌面轮廓相近，候选增加侧边储物格。',attributeDisplay:'50%（一致3/6）\n一致：尺寸（主桌宽度接近）、材质（MDF）、功能（梳妆及收纳）\n不同：变体属性（白色→灰色）、重量（24kg→27kg）、包装清单（桌+镜+凳→桌+镜+凳+侧柜）',purchaseDisplay:'供应商不同（SUP23112166527 vs SUP23060981735）\n采购价不同（448 vs 389）'},
   PAS_31LK01:{title:'商用分体式制冰机 220V 60kg/天',titleJudgement:'标题主体一致',titleBasis:'两款均为商用分体式制冰机，额定电压与制冰用途一致；日产冰量、储冰容量及供电配置也相同。',imageJudgement:'外形主体一致',imageBasis:'两图均为上部制冰模块与下部储冰箱的分体结构，面板、出冰口与前门位置一致。',attributeDisplay:'100%（一致6/6）\n一致：变体属性（220V、60kg/天）、尺寸（56×62×139cm）、重量（78kg）、材质（不锈钢）、包装清单（主机×1+储冰箱×1）、功能（商用制冰）',purchaseDisplay:'供应商一致（SUP23071745891）\n采购价一致（3520）'},
   PSS_39HU01:{title:'户外六角露营帐篷 4-6人',titleJudgement:'标题主体一致',titleBasis:'两款均为户外六角露营帐篷，适用人数和使用场景一致；候选的门窗数量与杆件规格不同。',imageJudgement:'外形主体一致',imageBasis:'两款均为六角形篷顶和多面围布结构，支撑杆布局相近；候选前门开口更宽。',attributeDisplay:'66.67%（一致4/6）\n一致：变体属性（4-6人）、材质（涤纶布）、包装清单（篷布+支架）、功能（户外遮蔽）\n不同：尺寸（300×300×210→330×330×220cm）、重量（11kg→13kg）',purchaseDisplay:'供应商不同（SUP23031867201 vs SUP23041987011）\n采购价不同（268 vs 312）'},
-  PSS_39HX02:{title:'户外露营帐篷 4人款',titleJudgement:'标题主体一致',titleBasis:'标题均指向户外露营帐篷，核心用途一致；候选没有明确六角结构，适用人数较少。',imageJudgement:'外形主体不一致',imageBasis:'目标为六角形多杆支撑帐篷，候选为四角穹顶式帐篷，顶部轮廓和支撑结构不同。',attributeDisplay:'33.33%（一致2/6）\n一致：材质（涤纶布）、功能（户外遮蔽）\n不同：变体属性（六角/4-6人→穹顶/4人）、尺寸（300×300×210→260×220×150cm）、重量（11kg→7kg）、包装清单（篷布+支架→帐篷+地钉）',purchaseDisplay:'供应商不同（SUP23031867201 vs SUP23120245161）\n采购价不同（268 vs 198）'}
+  PSS_39HX02:{title:'户外露营帐篷 4人款',titleJudgement:'标题主体一致',titleBasis:'标题均指向户外露营帐篷，核心用途一致；候选没有明确六角结构，适用人数较少。',imageJudgement:'外形主体不一致',imageBasis:'目标为六角形多杆支撑帐篷，候选为四角穹顶式帐篷，顶部轮廓和支撑结构不同。',attributeDisplay:'33.33%（一致2/6）\n一致：材质（涤纶布）、功能（户外遮蔽）\n不同：变体属性（六角/4-6人→穹顶/4人）、尺寸（300×300×210→260×220×150cm）、重量（11kg→7kg）、包装清单（篷布+支架→帐篷+地钉）',purchaseDisplay:'供应商不同（SUP23031867201 vs SUP23120245161）\n采购价不同（268 vs 198）'},
+  PSS_20AX01:{title:'户外折叠收纳桌 铝合金 黑色',titleJudgement:'标题主体一致',titleBasis:'目标与候选均为户外折叠收纳桌，均为铝合金折叠结构，主体用途一致；候选尺寸略小、承重标注不同。',imageJudgement:'外形主体一致',imageBasis:'两图均为长方形折叠桌面配交叉折叠桌腿，桌面与支架连接方式一致；候选桌腿管径略细。',attributeDisplay:'50%（一致3/6）\n一致：变体属性（黑色、折叠）、材质（铝合金）、功能（户外折叠收纳）\n不同：尺寸（60×40×70→55×35×62cm）、重量（4.5kg→3.8kg）、包装清单（桌体×1+收纳袋×1→桌体×1）',purchaseDisplay:'供应商一致（SUP23041987011）\n采购价不同（168 vs 152）'}
 };
 
 /* 给静态原型补足只读状态案例。 */
-duplicateChecks.PSS_20AP={status:'failed',checkedAt:'2026-10-19 12:00',error_message:'AI 返回结果解析失败',counts:{same:0,style:0,suspected:0},items:[]};
+duplicateChecks.PSS_20AP={status:'failed',checkedAt:'2026-10-19 12:00',error_message:'AI 返回结果解析失败',counts:{same:0,style:0,suspected:0},items:[],
+  lastSuccess:{checkedAt:'2026-10-17 16:40',counts:{same:0,style:1,suspected:0},items:[{type:'同款产品',spu:'PSS_20AX',sku:'PSS_20AX01',total:74.2,image:86,attributes:50,title:82.5,reason:'折叠收纳桌主体结构一致，尺寸及承重不同'}]}};
 records.push({id:7,who:'陈宁',spu:'PSS_41CR',project:'B20261020PS42',title:'户外折叠野餐垫',category:'运动户外休闲>露营装备>',en:'Sports & Outdoors>Camping',date:'2026-10-20 11:20:12',type:'SPU待审'});
 records.push({id:8,who:'陈宁',spu:'PSS_41CS',project:'B20261020PS43',title:'户外便携收纳箱',category:'运动户外休闲>露营装备>',en:'Sports & Outdoors>Camping',date:'2026-10-20 11:35:12',type:'SPU待审'});
 records.push({id:9,who:'赵怡',spu:'PSS_41CT',project:'B20261020PS44',title:'虚拟组合物料示意',category:'运动户外休闲>组合物料>',en:'Sports & Outdoors>Bundles',date:'2026-10-20 11:50:12',type:'SPU待审'});
@@ -21,6 +23,7 @@ const dupScore=v=>v===null||v===undefined||!Number.isFinite(Number(v))?'—':Num
 const dupColor=v=>v==null?'':v>=85?'red':v>=60?'yellow':'green';
 const dupKindClass=t=>t==='相同产品'?'same':t==='同款产品'?'style':'suspected';
 let approvalDupFilter='all';
+let approvalLastView=null;
 let approvalRulesOpen=false;
 const duplicateDialog=$('duplicateShade').querySelector('.duplicate-dialog');
 $('duplicateDialogBody').classList.add('duplicate-dialog-body');
@@ -33,6 +36,9 @@ renderDuplicateSummary=function(record){
   if(result.status==='running')return '<span class="duplicate-inline"><strong>检测中</strong></span>';
   if(result.status==='failed'){
     const reason=String(result.error_message||result.reason||'检测任务执行异常').trim().replace(/[。；;]+$/,'');
+    if(result.lastSuccess){
+      return `<span class="duplicate-inline" title="${esc(reason)}"><strong>检测失败</strong></span> <a class="duplicate-result variant-b" href="#" data-duplicate-last="1" aria-label="查看上一次检测结果"><span class="result-counts">查看上次结果</span></a>`;
+    }
     return `<span class="duplicate-inline"><strong>检测失败（${esc(reason)}）</strong></span>`;
   }
   if(result.status==='not-applicable')return `<span class="duplicate-inline" title="${esc(result.reason)}"><strong>—</strong></span>`;
@@ -54,11 +60,11 @@ function approvalTextCell(value){
 }
 function approvalImage(item,evidence){
   if(evidence.image)return `<img class="dup-picture" src="${esc(evidence.image)}" alt="${esc(evidence.title)}主图">`;
-  const label=item.type==='相同产品'?'制冰机':'帐篷';
+  const label=/收纳|桌/.test(evidence.title||'')?'收纳桌':item.type==='相同产品'?'制冰机':'帐篷';
   return `<svg class="dup-picture" role="img" aria-label="${label}示意图" viewBox="0 0 58 58"><rect width="58" height="58" fill="#f5f7f9"/><rect x="11" y="13" width="36" height="34" rx="3" fill="#cbd5dd"/><rect x="15" y="17" width="28" height="22" fill="#e9eff3"/><text x="29" y="52" text-anchor="middle" font-size="8" fill="#607481">${label}</text></svg>`;
 }
 function approvalDuplicateRows(record){
-  const result=duplicateChecks[record.spu];
+  const result=approvalLastView||duplicateChecks[record.spu];
   const rank={'相同产品':0,'同款产品':1,'疑似重复':2};
   return [...result.items].sort((a,b)=>(rank[a.type]??9)-(rank[b.type]??9)||(b.total??-1)-(a.total??-1))
     .filter(item=>approvalDupFilter==='all'||item.type===approvalDupFilter);
@@ -83,7 +89,7 @@ function approvalRules(){
   return `<div class="dup-rule-section-title">重复类别判断</div><div class="dup-rule-lines">${line('相同产品','标题/外形主体均一致，并且供应商与采购价整数部分一致，或尺寸、重量、材质、功能基本一致。')}${line('同款产品','标题/外形主体均一致，但采购价与关键规格均未达到相同产品标准。')}${line('疑似重复','标题/外形主体只有一项一致，另一项不一致或无法确认。')}</div><div class="dup-rule-score-section"><div class="dup-rule-section-title">分数计算</div><div class="dup-rule-lines">${line('属性分','属性、尺寸、重量、材质、包装清单、功能共 6 项；每项同权，属性分＝一致项数÷6×100。')}${line('综合分','图片分×50%＋属性分×30%＋标题分×20%；综合分仅供参考，不直接决定重复类别。')}</div></div>`;
 }
 renderDuplicateCheck=function(record){
-  const result=duplicateChecks[record.spu];
+  const result=approvalLastView||duplicateChecks[record.spu];
   const all=result.items;
   const filters=[['all','全部',all.length],['相同产品','相同产品',result.counts.same],['同款产品','同款产品',result.counts.style],['疑似重复','疑似重复',result.counts.suspected]].filter(([k,,n])=>k==='all'||n>0);
   const rows=approvalDuplicateRows(record).map(item=>{
@@ -112,9 +118,13 @@ function syncApprovalBottomRail(){
   bottomRail.onscroll=()=>{if(wrap.scrollLeft!==bottomRail.scrollLeft)wrap.scrollLeft=bottomRail.scrollLeft};
   wrap.onscroll=()=>{if(bottomRail.scrollLeft!==wrap.scrollLeft)bottomRail.scrollLeft=wrap.scrollLeft};
 }
-openDuplicateCheck=function(){
+openDuplicateCheck=function(view){
   const record=records.find(r=>r.id===selected&&filtered.includes(r));if(!record)return;
-  const result=duplicateChecks[record.spu];if(!result||result.status||!result.items.length)return;
+  const raw=duplicateChecks[record.spu];if(!raw)return;
+  const last=view==='last'&&raw.status==='failed'&&raw.lastSuccess;
+  const result=last?raw.lastSuccess:raw;
+  if(result.status||!result.items.length)return;
+  approvalLastView=last?result:null;
   approvalDupFilter='all';approvalRulesOpen=false;$('duplicateDialogTitle').textContent='重复品检测报告';
   $('duplicateDialogTime').textContent=`检测时间：${result.checkedAt}`;
   $('duplicateDialogBody').innerHTML=renderDuplicateCheck(record);$('duplicateShade').classList.add('open');
@@ -122,7 +132,11 @@ openDuplicateCheck=function(){
   requestAnimationFrame(syncApprovalBottomRail);
 };
 const originalCloseDuplicateCheck=closeDuplicateCheck;
-closeDuplicateCheck=function(){floatingTip.style.display='none';originalCloseDuplicateCheck()};
+closeDuplicateCheck=function(){approvalLastView=null;floatingTip.style.display='none';originalCloseDuplicateCheck()};
+$('detail').addEventListener('click',e=>{
+  const last=e.target.closest('[data-duplicate-last]');if(!last)return;
+  e.preventDefault();openDuplicateCheck('last');
+});
 $('duplicateDialogBody').addEventListener('click',e=>{
   const rules=e.target.closest('[data-dup-rules]');if(rules){approvalRulesOpen=!approvalRulesOpen;rules.textContent=`判定规则 ${approvalRulesOpen?'▴':'▾'}`;rules.parentElement.nextElementSibling.hidden=!approvalRulesOpen;return;}
   const button=e.target.closest('[data-dup-filter]');if(!button)return;

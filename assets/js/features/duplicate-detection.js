@@ -679,8 +679,7 @@ function dupHeaderExtra(d,state){
       const reason=String(d.error_message||d.summary||'本次检测未能正常完成，未生成有效检测结论。').trim().replace(/[。；;]+$/,'');
       const when=timeForModal(d,state);
       const last=d.last_success;
-      const lastWhen=last?timeForModal(last,'completed'):'';
-      const tip=[reason,when?`检测时间 ${when}`:'',lastWhen?`上次检测 ${lastWhen} 有结果`:''].filter(Boolean).join(' · ');
+      const tip=[reason,when?`检测时间 ${when}`:''].filter(Boolean).join(' · ');
       if(last){
         return `<div class="detection-cell detection-cell-stack dup-tip-hover" data-tip="${escapeHtml(tip)}">
           <span class="dup-state-text">检测失败</span>
@@ -1043,20 +1042,11 @@ renderDuplicateReportBody=function(){
       ? renderAllDuplicateCandidates(items, reverseHits)
       : '<div class="dup-zero"><div class="dup-zero-icon">✓</div><h4>本次未发现重复产品</h4><p>本次检测未发现相同、同款或疑似重复产品。</p></div>';
     const head=completedReportHead(d,state);
-    let lastBanner='';
-    if(viewingLast){
-      const lastWhen=timeForModal(d,'completed');
-      const failWhen=timeForModal(raw,'failed');
-      const reason=String(raw.error_message||raw.summary||'本次检测未能正常完成').trim().replace(/[。；;]+$/,'');
-      setModalHeaderExtra(lastWhen?`上次检测时间 ${escapeHtml(lastWhen)}`:'');
-      lastBanner=`<div class="dup-last-banner"><strong>本次检测失败</strong>${failWhen?`（${escapeHtml(failWhen)}）`:''}：${escapeHtml(reason)}。以下为上一次检测成功的结果${lastWhen?`（${escapeHtml(lastWhen)}）`:''}。</div>`;
-    }else{
-      setModalHeaderExtra(dupHeaderExtra(d,state));
-    }
+    setModalHeaderExtra(dupHeaderExtra(d,state));
     // 检测报告内容宽（判断依据列要放 4 行文字），单独加宽这个弹窗。
     document.getElementById('modal').classList.add('modal-dup');
     // 不再单独开「检测结果 / 判定规则」tab，规则挂到「检测明细」标题右侧下拉。
-    document.getElementById('modalBody').innerHTML=lastBanner+head+renderDetectionTarget(item,d)+content;
+    document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+content;
     window.duplicateProductStatus?.refresh(document.getElementById('modalBody'));
     const bottomScroll=document.getElementById('dupBottomScroll');
     const tableScroll=document.querySelector('#modalBody .dup-preview-list');

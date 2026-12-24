@@ -352,5 +352,3 @@
 /* 检测失败但有上一次结果：状态下方两个链接并排 */
 .dup-fail-actions{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 /* 查看上一次结果：顶部说明条 */
-.dup-last-banner{margin:0 0 10px;padding:8px 12px;border:1px solid #f5dab1;border-radius:3px;background:#fdf6ec;color:#8a6d3b;font-size:12px;line-height:1.6}
-.dup-last-banner strong{color:#b88230;font-weight:600}
