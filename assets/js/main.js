@@ -18,19 +18,19 @@
   router.register('brandMatrix', document.getElementById('brandMatrixView'));
   router.register('categoryReview', document.getElementById('categoryReviewView'));
   router.register('preProject', document.getElementById('preProjectView'));
+  router.register('projectInit', document.getElementById('projectInitView'));
   router.register('approval', document.getElementById('approvalView'));
   router.register('productLine', document.getElementById('productLineView'));
+  router.register('categoryConfig', document.getElementById('categoryConfigView'));
   function updateShell(name) {
     var crumb = document.getElementById('workspaceCrumb');
-    var labels = { project: '商品管理　/　商品列表', preProject: '立项管理　/　1-预立项阶段', productLine: '基础配置　/　2-品线配置', product: '商品管理　/　产品详情', spuEdit:'开发模板　/　编辑SPU', registration: '品牌管理　/　品牌注册', brandMatrix: '品牌管理　/　品牌矩阵', categoryReview: '商品管理　/　品类审核', productModule: '商品管理　/　' + (document.getElementById('productModuleTitle').textContent || '其他功能') };
+    var labels = { project: '项目详情', preProject: '立项管理　/　1-预立项阶段', projectInit: '立项管理　/　2-立项阶段', productLine: '基础配置　/　2-品线配置', categoryConfig: '基础配置　/　3-品类配置', product: '项目详情　/　产品详情', spuEdit:'开发模板　/　编辑SPU', registration: '品牌管理　/　品牌注册', brandMatrix: '品牌管理　/　品牌矩阵', categoryReview: '商品管理　/　品类审核', productModule: '商品管理　/　' + (document.getElementById('productModuleTitle').textContent || '其他功能') };
     if (crumb) crumb.textContent = '☰　' + (labels[name] || labels.project);
     if (crumb && name === 'approval') crumb.textContent = '☰　立项管理　/　审批管理　/　待审批/待办';
     document.querySelectorAll('.workspace-side-link').forEach(function (el) {
       var sidebarView = name === 'product' ? (shareMode ? 'categoryReview' : 'project') : name;
-      var matched = el.dataset.view === sidebarView;
-      if (sidebarView === 'project') matched = matched && el.textContent.includes('商品列表');
-      if (name === 'productModule') matched = matched && el.textContent.includes(document.getElementById('productModuleTitle').textContent);
-      el.classList.toggle('active', matched);
+      el.classList.toggle('active', el.dataset.view === sidebarView);
+      if (name === 'productModule') el.classList.toggle('active', el.dataset.view === 'productModule' && el.textContent.includes(document.getElementById('productModuleTitle').textContent));
     });
     document.querySelectorAll('[data-tab-view]').forEach(function (el) {
       el.classList.toggle('active', el.dataset.tabView === (name === 'product' ? (shareMode ? 'categoryReview' : 'project') : name));
@@ -46,9 +46,106 @@
   };
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
   window.showPreProjectPage = function () { router.show('preProject'); };
+  window.showProjectInitPage = function () { router.show('projectInit'); };
   window.showApprovalPage = function () { router.show('approval'); };
   window.showProductLinePage = function () { router.show('productLine'); };
+  window.showCategoryConfigPage = function () { router.show('categoryConfig'); };
   window.showRegistrationPage = function () { router.show('registration'); };
+
+  /* ---------- 项目详情：由「预立项阶段 / 立项阶段」列表的「详情」进入 ---------- */
+  var projectReturnView = 'preProject';
+  var stageLabels = { pre: '预立项阶段', init: '立项阶段' };
+  var stageOrder = { pre: 1, init: 2 };
+  var stageDone = { pre: ['预立项待申请', '预立项待调研'], init: ['立项待补充资料', '立项待创建商品', '立项待申请'] };
+  /* 立项阶段各状态对应的节点显示：是否展示立项阶段信息块 / SPU 列表 / 阶段文案 */
+  var initStageView = {
+    '立项待补充资料': { phase: true, spu: false, state: '进行中', docs: '待补充', goods: '待创建商品', approval: '未提交', result: '待立项成功' },
+    '立项待创建商品': { phase: true, spu: false, state: '进行中', docs: '已补充', goods: '待创建商品', approval: '未提交', result: '待立项成功' },
+    '立项待申请': { phase: true, spu: false, state: '进行中', docs: '已补充', goods: '已创建，可下单', approval: '未提交', result: '待立项成功' },
+    '立项审核中': { phase: true, spu: true, state: '进行中', docs: '已补充完整', goods: '已创建，可下单', approval: '审核中', result: '待立项成功' }
+  };
+  function setText(id, value) { var el = document.getElementById(id); if (el) el.textContent = value; }
+  function splitLine(line) { return String(line || '').split('->').map(function (s) { return s.trim(); }).filter(Boolean).join(' → '); }
+  function fillProjectDetail(project, stage) {
+    stage = stage || 'init';
+    window.__lastProject = project || null;
+    window.__lastProjectStage = stage;
+    projectReturnView = stage === 'pre' ? 'preProject' : 'projectInit';
+    var p = project || {};
+    var name = p.name || '欧洲TCL静音移动空调PDM系列';
+    setText('projectTitle', name);
+    setText('detailCode', p.code || 'B20260530DEQK');
+    setText('detailName', name);
+    setText('detailType', p.type || '—');
+    setText('detailLine', p.line ? splitLine(p.line) : '电器 → 空调');
+    setText('detailGroup', p.group || 'QD015');
+    setText('detailDept', p.dept || '家居、厨具、家装…');
+    setText('detailDev', p.dev || '孔曼娜');
+    setText('detailOps', p.ops || '李媛萌');
+    setText('detailGrade', ((p.type || '精品') + ' / ' + (p.grade || 'B级')));
+    setText('detailCategory', p.line ? splitLine(p.line) : '家居、厨具、家装制热、制冷设备…');
+    setText('detailTags', p.brand ? ('品牌：' + p.brand) : (p.status || '移动空调 / 欧洲市场'));
+    setText('detailDesc', p.status ? ('当前节点：' + p.status) : '—');
+    var preDone = stage === 'init' || (stageDone.pre || []).indexOf(p.status) !== -1;
+    var initDone = (stageDone.init || []).indexOf(p.status) !== -1;
+    // 未进入立项阶段的预立项项目：不展示立项阶段信息块，也不展示 SPU 列表（尚无商品）
+    if (stage === 'pre' && !initDone) {
+      document.getElementById('stageInit').style.display = 'none';
+      document.getElementById('spuCard').style.display = 'none';
+      document.getElementById('phasePre').style.display = '';
+      var preHead0 = document.querySelector('#stagePre .phase-head');
+      if (preHead0) {
+        preHead0.innerHTML = '<span class="phase-number">1</span><b>预立项阶段</b><span>•</span><span>进行中</span>';
+      }
+      var stageLabel0 = document.getElementById('stageLabel');
+      if (stageLabel0) stageLabel0.textContent = '（尚未进入立项阶段，暂无商品列表）';
+      return;
+    }
+    var stageLabel = document.getElementById('stageLabel');
+    if (stageLabel) stageLabel.textContent = '';
+    var preHead = document.querySelector('#stagePre .phase-head');
+    if (preHead) {
+      preHead.innerHTML = '<span class="phase-number">1</span><b>预立项阶段</b><span>•</span><span>' + (preDone ? '已完成' : '进行中') + '</span>' + (preDone ? '<span>累计耗时20天</span>' : '');
+    }
+    document.getElementById('phasePre').style.display = preDone ? '' : 'none';
+    var view = initStageView[p.status] || null;
+    var initState = '已完成';
+    if (view) {
+      initState = view.state;
+      setText('initDays', '');
+      document.getElementById('phaseInit').style.display = view.phase ? '' : 'none';
+      document.getElementById('spuCard').style.display = view.spu ? '' : 'none';
+      setText('initDocs', view.docs);
+      setText('initGoods', view.goods);
+      setText('initApproval', view.approval);
+      setText('initResult', view.result);
+    } else {
+      initState = '已完成';
+      setText('initDays', '累计耗时123天');
+      document.getElementById('phaseInit').style.display = preDone ? '' : 'none';
+      document.getElementById('spuCard').style.display = '';
+      setText('initDocs', '已补充完整');
+      setText('initGoods', '已创建，可下单');
+      setText('initApproval', '审批通过');
+      setText('initResult', '立项成功');
+    }
+    var initHead = document.getElementById('initState');
+    if (initHead) initHead.textContent = initState;
+  }
+  window.showProjectDetail = function (project, stage) {
+    fillProjectDetail(project, stage);
+    router.show('project');
+    closeModal();
+    window.scrollTo({top: 0, behavior: 'instant'});
+  };
+  window.backToProjectList = function () { router.show(projectReturnView); };
+  var initFrame = document.querySelector('#projectInitView iframe');
+  window.addEventListener('message', function (event) {
+    var d = event.data;
+    if (!d || d.type !== 'open-project-detail') return;
+    var fromInit = event.source === (initFrame && initFrame.contentWindow);
+    window.showProjectDetail(d.project, d.stage || (fromInit ? 'init' : 'pre'));
+  });
   var reviewFrame = document.querySelector('#categoryReviewView iframe');
   var requestedSpu = '';
   var requestedReviewSpu = '';
@@ -93,8 +190,24 @@
     if (typeof renderTable === 'function') renderTable();
     if (router.current() === 'product' && typeof activeProductSpu === 'string' && typeof renderProductCategoryReview === 'function') renderProductCategoryReview(activeProductSpu);
   });
-  var startParam = new URLSearchParams(location.search).get('start');
-  router.show(spuOnlyMode ? 'spuEdit' : (shareMode ? 'categoryReview' : (startParam === 'category-review' ? 'categoryReview' : (startParam === 'approval' ? 'approval' : 'project'))));
+  var qs = new URLSearchParams(location.search);
+  var startParam = qs.get('start');
+  var startView = spuOnlyMode ? 'spuEdit' : (shareMode ? 'categoryReview' : (startParam === 'category-review' ? 'categoryReview' : (startParam === 'approval' ? 'approval' : (startParam === 'projectDetail' ? 'project' : (startParam === 'preProject' ? 'preProject' : (startParam === 'projectInit' ? 'projectInit' : 'project'))))));
+  router.show(startView);
+  if (startView === 'project') {
+    // 直接打开 index.html 时保留默认演示项目（欧洲TCL移动空调，已完成预立项与立项）；带 code 进入时用列表记录填充。
+    if (startParam === 'projectDetail' && qs.get('code')) {
+      var rec = null;
+      ['projectInitView', 'preProjectView'].forEach(function (id) {
+        if (rec) return;
+        var f = document.getElementById(id);
+        var w = f && f.contentWindow;
+        if (w && w.PROJECT_PAGE && Array.isArray(w.PROJECT_PAGE.rows)) {
+          rec = w.PROJECT_PAGE.rows.filter(function (x) { return x.code === qs.get('code'); })[0] || null;
+        }
+      });
+      fillProjectDetail(rec || {code: qs.get('code')}, qs.get('stage') || 'init');
+    }
+  }
   if (spuOnlyMode && typeof openSpuEditor === 'function') openSpuEditor(activeProductSpu);
 })();
-

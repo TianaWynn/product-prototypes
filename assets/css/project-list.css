@@ -1,0 +1,99 @@
+/* project-list.css — 立项管理项目记录列表（1-预立项阶段 / 2-立项阶段）共用样式。 */
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f7;color:#303b4c;font:14px/1.5 "Microsoft YaHei",Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+main{margin:10px;background:#fff;border-radius:9px;padding:0;min-height:calc(100vh - 20px)}
+
+/* 说明卡片 */
+.intro{padding:22px 26px 20px;border-bottom:1px solid #eef1f5}
+.intro-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.intro h3{font-size:15px;font-weight:600;margin:0;color:#161b27}
+.intro-toggle{border:0;background:transparent;color:#909aa8;font-size:16px;line-height:1;padding:4px 2px;transition:transform .15s}
+.intro.collapsed .intro-toggle{transform:rotate(180deg)}
+.intro.collapsed .intro-body{display:none}
+.intro-body p{margin:5px 0;font-size:13px;line-height:1.95;color:#3d4756}
+.intro-body b{color:#161b27;font-weight:600}
+.intro-body p.intro-indent{padding-left:16px}
+
+/* 项目列表 */
+.list{padding:20px 26px 6px}
+.list h3{font-size:15px;font-weight:600;color:#161b27;margin:0 0 18px}
+.filters{display:flex;align-items:center;gap:10px;margin:0 0 18px;white-space:nowrap}
+.filters input,.filters select{height:34px;border:1px solid #dfe5ec;border-radius:3px;color:#5c6878;background:#fff;padding:0 12px;min-width:0;outline:none;font-size:13px}
+.filters select:focus,.filters input:focus{border-color:#8bd9d3}
+.filters select{width:152px}
+.filters select.placeholder{color:#9aa5b4}
+.filters input.keyword{width:220px}
+.filters label{color:#4a5568;font-size:13px}
+.filters .grow{flex:1}
+.btn{height:34px;border:0;border-radius:3px;background:#30b6ad;color:#fff;padding:0 20px;font-size:13px}
+.btn:hover{background:#26a198}
+.btn.create{margin-left:auto;height:36px;padding:0 18px}
+
+/* 表格 */
+.table-wrap{overflow:auto;border:1px solid #e9edf3;border-radius:2px}
+table{border-collapse:collapse;width:100%;min-width:1400px;table-layout:fixed}
+th,td{border-right:1px solid #e9edf3;border-bottom:1px solid #e9edf3;text-align:center;padding:8px 10px;word-break:break-word}
+th:last-child,td:last-child{border-right:0}
+tbody tr:last-child td{border-bottom:0}
+th{height:46px;background:#f7f9fb;color:#6b7688;font-weight:500;font-size:13px}
+td{height:76px;color:#4a5568;font-size:13px;line-height:1.6}
+tbody tr:hover td{background:#e9f6f5}
+th:nth-child(1){width:124px}
+th:nth-child(2){width:112px}
+th:nth-child(3){width:84px}
+th:nth-child(4){width:96px}
+th:nth-child(5){width:110px}
+th:nth-child(6){width:112px}
+th:nth-child(7){width:86px}
+th:nth-child(8){width:112px}
+th:nth-child(9){width:104px}
+th:nth-child(10){width:196px}
+th:nth-child(11){width:144px}
+th:nth-child(12){width:152px}
+.code-main{display:block;color:#3d4756}
+.code-grade{display:block;margin-top:4px;color:#6b7688;font-size:12px}
+.cell-ellipsis{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status-cell{white-space:nowrap}
+.info-dot{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;margin-left:4px;border-radius:50%;background:#4a5563;color:#fff;font-size:10px;font-weight:700;font-style:italic;line-height:1;vertical-align:1px;cursor:help}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.btn-teal{height:30px;min-width:50px;padding:0 13px;border:0;border-radius:3px;background:#30b6ad;color:#fff;font-size:12px;line-height:30px}
+.btn-teal:hover{background:#26a198}
+.btn-apply{flex:0 0 auto;padding:0 12px}
+.pl-empty{padding:40px 10px;color:#909aa8;font-size:13px}
+
+/* 分页 */
+.pages{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:16px 2px 12px;color:#647188;font-size:13px}
+.page-jump{width:46px;height:30px;border:1px solid #dfe5ec;border-radius:3px;text-align:center;color:#4a5568;outline:none}
+.page-num,.page-arrow{border:0;background:transparent;padding:2px 6px;color:#4a5568;font-size:13px;line-height:1.6}
+.page-num:hover,.page-arrow:hover{color:#27b3aa}
+.page-num.current{color:#27b3aa;font-weight:600}
+.page-arrow:disabled{color:#c5ccd6;cursor:not-allowed}
+.page-gap{color:#9aa5b4;padding:0 2px}
+.page-size{height:30px;border:1px solid #dfe5ec;border-radius:3px;color:#647188;background:#fff;padding:0 8px}
+.page-total{color:#647188}
+
+/* 编辑 / 确认弹窗 */
+.pl-shade{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20}
+.pl-shade.open{display:flex}
+.pl-dialog{width:540px;max-width:calc(100vw - 24px);background:#fff;border-radius:4px;box-shadow:0 8px 26px rgba(0,0,0,.18);padding:20px 24px 24px}
+.pl-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.pl-dialog-head h2{margin:0;font-size:16px;font-weight:600;color:#303133}
+.pl-dialog-close{border:0;background:transparent;color:#a3aab5;font-size:21px;line-height:1;padding:0 2px}
+.pl-field{display:flex;align-items:center;gap:12px;margin:14px 0}
+.pl-field label{width:92px;text-align:right;color:#606266;font-size:13px;flex:none}
+.pl-field input,.pl-field select{flex:1;height:34px;border:1px solid #dfe5ec;border-radius:3px;padding:0 12px;color:#4a5568;background:#fff;outline:none;font-size:13px}
+.pl-field input:focus,.pl-field select:focus{border-color:#8bd9d3}
+.pl-req{color:#ee6262;margin-right:2px}
+.pl-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+.pl-btn{height:32px;padding:0 18px;border:1px solid #dfe5ec;border-radius:3px;background:#fff;color:#606266;font-size:13px}
+.pl-btn.primary{border-color:#30b6ad;background:#30b6ad;color:#fff}
+.pl-btn.primary:hover{background:#26a198}
+.pl-confirm-text{margin:0 0 6px;color:#4a5568;line-height:1.8;font-size:13px}
+
+/* 轻提示 */
+.pl-toast{position:fixed;z-index:40;top:18px;left:50%;transform:translate(-50%,-12px);opacity:0;pointer-events:none;background:#f0f9eb;border:1px solid #c2e7b0;color:#4f9a2f;padding:9px 16px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.08);font-size:13px;transition:.2s}
+.pl-toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1200px){.filters{flex-wrap:wrap}.btn.create{margin-left:0}}

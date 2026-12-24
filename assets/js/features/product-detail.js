@@ -9,6 +9,7 @@ function navigateToProduct(id){
   window.scrollTo({top:0,behavior:'instant'});
 }
 function goProject(){
+  if(typeof showProjectDetail==='function'){showProjectDetail(window.__lastProject || null);return;}
   App.router.show('project');
   closeModal();
   window.scrollTo({top:0,behavior:'instant'});

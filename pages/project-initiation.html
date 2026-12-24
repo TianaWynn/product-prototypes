@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>立项阶段</title>
+<link rel="stylesheet" href="../assets/css/project-list.css">
+</head>
+<body>
+<main>
+  <section class="intro" id="intro">
+    <div class="intro-head">
+      <h3>品牌立项阶段：</h3>
+      <button class="intro-toggle" type="button" aria-expanded="true" aria-label="展开或收起阶段说明" onclick="toggleIntro(this)">⌄</button>
+    </div>
+    <div class="intro-body">
+      <p>预立项成功后进入本阶段，请补充以下内容：</p>
+      <p><b>–补充项目资料：</b>完善项目说明、项目标签、项目品类等基础资料，确认产品品类与归属品线一致</p>
+      <p><b>–创建商品：</b>为项目创建商品（SPU / SKU），补充规格、图片、采购信息等，确保该商品创建成功【可下单】</p>
+      <p><b>–提交立项审核：</b>资料与商品均完成后，点击【申请立项审核】，由项目负责人及相关部门审批</p>
+      <p class="intro-indent"><b>本环节审批通过后视为已【立项成功】，项目进入商品开发流程；立项成功后可在项目详情中查看 SPU 列表并进行重复开品检测</b></p>
+      <p class="intro-indent"><b>备注：商品创建成功【可下单】是立项成功的必要条件，仅补充资料但商品不可下单的，立项审核不予通过</b></p>
+    </div>
+  </section>
+
+  <section class="list">
+    <h3>立项中的项目</h3>
+    <div class="filters">
+      <select id="dev" aria-label="开发"></select>
+      <input id="keyword" class="keyword" aria-label="项目编号 / 项目名称">
+      <label for="status">立项状态</label>
+      <select id="status" aria-label="立项状态"></select>
+      <label for="type">项目类型</label>
+      <select id="type" aria-label="项目类型"></select>
+      <label for="line">品线</label>
+      <select id="line" aria-label="品线"></select>
+      <button class="btn" type="button" onclick="PL.search()">搜索</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>项目编号</th><th>项目名称</th><th>项目类型</th><th>开发</th><th>项目部门</th><th>项目运营</th><th>项目组</th><th>发起时间</th><th>品牌</th><th>品线</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="pages" id="pages"></div>
+  </section>
+</main>
+
+<script>
+/* 立项阶段列表数据：前 6 条与预立项页面同项目（演示预立项通过后进入立项），其余为补齐分页（共 386 条）的演示记录。 */
+(function () {
+  var first = [
+    {code:'B20261224KTA4', grade:'B级', name:'不锈钢桌', type:'精品', dev:'徐祥榕', dept:'星秀六部', ops:'', group:'QD637', date:'2026-12-24', brand:'', line:'五金->收纳五金', status:'立项待补充资料'},
+    {code:'B2026122458FH', grade:'H级', name:'烧烤炉', type:'精品', dev:'栾宝新', dept:'产品开发四部', ops:'姚秀秀,彭晨晨,陈绪文', group:'QD444', date:'2026-12-24', brand:'', line:'庭院草坪园艺->庭院工具', status:'立项待创建商品'},
+    {code:'B202612241CXG', grade:'B级', name:'热水器', type:'精品', dev:'吴迪', dept:'星力四部', ops:'', group:'QD638', date:'2026-12-24', brand:'', line:'厨卫->卫浴', status:'立项待创建商品'},
+    {code:'B20261224W4ZP', grade:'A级', name:'泳池枕头', type:'精品', dev:'李志莹', dept:'星锐开发部', ops:'', group:'QD0018', date:'2026-12-24', brand:'', line:'庭院草坪园艺->庭院草坪园艺其他', status:'立项待申请'},
+    {code:'B20261224GENU', grade:'B级', name:'FJH261103-(US) 大码女装裙装', type:'精品', dev:'方建华', dept:'产品中心', ops:'', group:'QC607', date:'2026-12-24', brand:'YesFashion', line:'服装->大码女装->裙装', status:'立项待补充资料'},
+    {code:'B202612246XM1', grade:'S级', name:'1', type:'精品', dev:'贾娜', dept:'星科产品部', ops:'', group:'QD219', date:'2026-12-24', brand:'', line:'服装->上衣', status:'立项审核中'}
+  ];
+  var names = ['不锈钢桌','烧烤炉','热水器','泳池枕头','收纳盒','折叠置物架','落地扇','电热水壶','多层收纳柜','折叠露营椅','宠物窝','猫爬架','雪纺连衣裙','连体泳衣','庭院遮阳伞','种植箱','花园围栏','晾衣架','厨房置物推车','保温杯','瑜伽垫','可调哑铃','露营桌','床品四件套','窗帘','茶几','鞋柜','边桌','餐椅','台灯','加湿器','空气炸锅','电风扇','吸尘器','收纳凳','浴室置物架','毛巾架','儿童滑板车','婴儿推车','帐篷','睡袋','登山杖','鱼竿','烧烤架','火盆','花盆','园艺工具套装','浇水壶','草坪灯'];
+  var devs = [['徐祥榕','星秀六部'],['栾宝新','产品开发四部'],['吴迪','星力四部'],['李志莹','星锐开发部'],['方建华','产品中心'],['贾娜','星科产品部']];
+  var groups = ['QD637','QD444','QD638','QD0018','QC607','QD219'];
+  var lines = ['五金->收纳五金','庭院草坪园艺->庭院工具','厨卫->卫浴','庭院草坪园艺->庭院草坪园艺其他','服装->大码女装->裙装','服装->上衣'];
+  var brands = ['','','','','YesFashion',''];
+  var grades = ['A级','B级','B级','B级','H级','S级'];
+  var statusPool = ['立项待补充资料','立项待补充资料','立项待创建商品','立项待创建商品','立项待申请','立项审核中','立项审核中'];
+  var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  var seed = 20261225;
+  function rnd(n) { seed = (seed * 9301 + 49297) % 233280; return Math.floor(seed / 233280 * n); }
+  var rows = first.slice();
+  var day = 24, month = 12;
+  for (var i = 0; i < 380; i++) {
+    if (i % 3 === 0) day -= 1;
+    if (day < 1) { day = 28; month -= 1; if (month < 9) { month = 12; day = 24; } }
+    var mm = String(month).padStart(2, '0'), dd = String(day).padStart(2, '0');
+    var date = '2026-' + mm + '-' + dd;
+    var suffix = '';
+    for (var k = 0; k < 4; k++) suffix += chars.charAt(rnd(chars.length));
+    var d = devs[rnd(devs.length)];
+    rows.push({
+      code: 'B2026' + mm + dd + suffix,
+      grade: grades[rnd(grades.length)],
+      name: names[rnd(names.length)],
+      type: '精品',
+      dev: d[0],
+      dept: d[1],
+      ops: '',
+      group: groups[rnd(groups.length)],
+      date: date,
+      brand: brands[rnd(brands.length)],
+      line: lines[rnd(lines.length)],
+      status: statusPool[rnd(statusPool.length)]
+    });
+  }
+  window.PROJECT_PAGE = {
+    stage: 'init',
+    rows: rows,
+    statuses: ['立项待补充资料', '立项待创建商品', '立项待申请', '立项审核中'],
+    grades: ['A级', 'B级', 'C级', 'H级', 'S级'],
+    infoTip: { '立项待申请': '项目资料已补充且商品创建成功【可下单】，可提交立项审核。' },
+    extraAction: {
+      '立项待申请': {
+        label: '申请立项审核', title: '申请立项审核',
+        text: '确认提交立项审核申请？提交后由项目负责人及相关部门审批，审批通过视为【立项成功】，项目进入商品开发流程。',
+        okText: '提交申请', toast: '已提交立项审核，等待审批',
+        apply: function (row) { row.status = '立项审核中'; }
+      }
+    }
+  };
+})();
+</script>
+<script src="../assets/js/features/project-list-page.js"></script>
+<script>
+function toggleIntro(btn) {
+  var intro = document.getElementById('intro');
+  var collapsed = intro.classList.toggle('collapsed');
+  btn.setAttribute('aria-expanded', String(!collapsed));
+}
+</script>
+</body>
+</html>

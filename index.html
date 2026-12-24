@@ -29,50 +29,50 @@
   <div class="workspace-side-title">星商品牌中心</div>
   <div class="workspace-side-heading">▣　立项管理</div>
   <button class="workspace-side-link" data-view="preProject" onclick="showPreProjectPage()">1-预立项阶段</button>
+  <button class="workspace-side-link" data-view="projectInit" onclick="showProjectInitPage()">2-立项阶段</button>
   <button class="workspace-side-link" data-view="approval" onclick="showApprovalPage()">审批管理 · 待审批/待办</button>
-  <button class="workspace-side-link" data-view="project" onclick="goProject()">立项详情 · 重复品检测</button>
   <div class="workspace-side-heading">▣　商品管理</div>
-  <button class="workspace-side-link" data-view="project" data-share-allow="1" onclick="goProject()">1-商品列表</button>
-  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('待审核商品列表')">2-待审核商品列表</button>
-  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('UPC管理列表')">3-UPC管理列表</button>
-  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('offer审核')">4-offer审核</button>
-  <button class="workspace-side-link" data-view="categoryReview" data-share-allow="1" onclick="showCategoryReviewPage()">5-品类审核</button>
-  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('批量修改商品信息')">6-批量修改商品信息</button>
-  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('产品质量评分申诉')">7-产品质量评分申诉</button>
+  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('待审核商品列表')">1-待审核商品列表</button>
+  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('UPC管理列表')">2-UPC管理列表</button>
+  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('offer审核')">3-offer审核</button>
+  <button class="workspace-side-link" data-view="categoryReview" data-share-allow="1" onclick="showCategoryReviewPage()">4-品类审核</button>
+  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('批量修改商品信息')">5-批量修改商品信息</button>
+  <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('产品质量评分申诉')">6-产品质量评分申诉</button>
   <div class="workspace-side-heading">▣　品牌管理</div>
   <button class="workspace-side-link" data-view="registration" onclick="showRegistrationPage()">品牌注册</button>
   <button class="workspace-side-link" data-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button>
   <div class="workspace-side-heading">▣　基础配置</div>
   <button class="workspace-side-link" data-view="productLine" onclick="showProductLinePage()">2-品线配置</button>
+  <button class="workspace-side-link" data-view="categoryConfig" onclick="showCategoryConfigPage()">3-品类配置</button>
 </aside>
 <main class="workspace-main">
 <div class="workspace-crumb" id="workspaceCrumb">☰　立项管理　/　详情</div>
-<div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="preProject" onclick="showPreProjectPage()">1-预立项阶段</button><button data-tab-view="approval" onclick="showApprovalPage()">审批管理</button><button data-tab-view="productLine" onclick="showProductLinePage()">2-品线配置</button><button data-tab-view="project" data-share-allow="1" onclick="goProject()">商品列表</button><button data-tab-view="spuEdit" data-share-allow="1" onclick="openSpuEditor()">编辑SPU</button><button data-tab-view="categoryReview" data-share-allow="1" onclick="showCategoryReviewPage()">品类审核</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button><button id="shareBackButton" type="button" onclick="showCategoryReviewPage()" hidden>← 返回品类审核</button></div>
+<div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="preProject" onclick="showPreProjectPage()">1-预立项阶段</button><button data-tab-view="projectInit" onclick="showProjectInitPage()">2-立项阶段</button><button data-tab-view="approval" onclick="showApprovalPage()">审批管理</button><button data-tab-view="productLine" onclick="showProductLinePage()">2-品线配置</button><button data-tab-view="categoryConfig" onclick="showCategoryConfigPage()">3-品类配置</button><button data-tab-view="project" data-share-allow="1" onclick="goProject()">项目详情</button><button data-tab-view="spuEdit" data-share-allow="1" onclick="openSpuEditor()">编辑SPU</button><button data-tab-view="categoryReview" data-share-allow="1" onclick="showCategoryReviewPage()">品类审核</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button><button id="shareBackButton" type="button" onclick="showCategoryReviewPage()" hidden>← 返回品类审核</button></div>
 <div class="app" id="projectView">
-  <div class="tabline"><span class="tab active">详情 ×</span></div>
+  <div class="tabline"><span class="tab active">项目详情 ×</span></div>
   <section class="project-card">
     <div class="title-row">
-      <div class="page-title">欧洲TCL静音移动空调PDM系列</div>
-      <div class="right-actions"><button class="btn-danger btn-small" onclick="toast('演示原型：取消项目操作未接入真实系统')">取消项目</button><button class="btn-primary btn-small" onclick="openSpuEditor(activeProductSpu)">编辑SPU</button><button class="btn-small" onclick="toast('演示原型：返回操作未接入真实系统')">返回</button></div>
+      <div class="page-title" id="projectTitle">欧洲TCL静音移动空调PDM系列</div>
+      <div class="right-actions"><button class="btn-danger btn-small" onclick="toast('演示原型：取消项目操作未接入真实系统')">取消项目</button><button class="btn-primary btn-small" onclick="openSpuEditor(activeProductSpu)">编辑SPU</button><button class="btn-small" onclick="backToProjectList()">返回</button></div>
     </div>
     <div class="detail-grid">
-      <div class="detail-cell"><div class="detail-label">项目编号</div><div class="detail-value">B20260530DEQK</div></div>
-      <div class="detail-cell"><div class="detail-label">项目名称</div><div class="detail-value">欧洲TCL静音移动空调PDM系列</div></div>
-      <div class="detail-cell"><div class="detail-label">项目类型</div><div class="detail-value">—</div></div>
-      <div class="detail-cell"><div class="detail-label">归属品线</div><div class="detail-value">电器 → 空调</div></div>
-      <div class="detail-cell"><div class="detail-label">项目组</div><div class="detail-value">QD015</div></div>
-      <div class="detail-cell"><div class="detail-label">项目部门</div><div class="detail-value">家居、厨具、家装…</div></div>
-      <div class="detail-cell"><div class="detail-label">开发</div><div class="detail-value">孔曼娜</div></div>
-      <div class="detail-cell"><div class="detail-label">项目运营</div><div class="detail-value">李媛萌</div></div>
-      <div class="detail-cell"><div class="detail-label">项目品类</div><div class="detail-value">精品 / B级</div></div>
-      <div class="detail-cell"><div class="detail-label">产品品类</div><div class="detail-value">家居、厨具、家装制热、制冷设备…</div></div>
-      <div class="detail-cell"><div class="detail-label">项目标签</div><div class="detail-value">移动空调 / 欧洲市场</div></div>
-      <div class="detail-cell"><div class="detail-label">项目说明</div><div class="detail-value">—</div></div>
+      <div class="detail-cell"><div class="detail-label">项目编号</div><div class="detail-value" id="detailCode">B20260530DEQK</div></div>
+      <div class="detail-cell"><div class="detail-label">项目名称</div><div class="detail-value" id="detailName">欧洲TCL静音移动空调PDM系列</div></div>
+      <div class="detail-cell"><div class="detail-label">项目类型</div><div class="detail-value" id="detailType">—</div></div>
+      <div class="detail-cell"><div class="detail-label">归属品线</div><div class="detail-value" id="detailLine">电器 → 空调</div></div>
+      <div class="detail-cell"><div class="detail-label">项目组</div><div class="detail-value" id="detailGroup">QD015</div></div>
+      <div class="detail-cell"><div class="detail-label">项目部门</div><div class="detail-value" id="detailDept">家居、厨具、家装…</div></div>
+      <div class="detail-cell"><div class="detail-label">开发</div><div class="detail-value" id="detailDev">孔曼娜</div></div>
+      <div class="detail-cell"><div class="detail-label">项目运营</div><div class="detail-value" id="detailOps">李媛萌</div></div>
+      <div class="detail-cell"><div class="detail-label">项目品类</div><div class="detail-value" id="detailGrade">精品 / B级</div></div>
+      <div class="detail-cell"><div class="detail-label">产品品类</div><div class="detail-value" id="detailCategory">家居、厨具、家装制热、制冷设备…</div></div>
+      <div class="detail-cell"><div class="detail-label">项目标签</div><div class="detail-value" id="detailTags">移动空调 / 欧洲市场</div></div>
+      <div class="detail-cell"><div class="detail-label">项目说明</div><div class="detail-value" id="detailDesc">—</div></div>
     </div>
   </section>
 
-  <div class="stage-label"><div class="phase-head"><span class="phase-number">1</span><b>预立项阶段</b><span>•</span><span>已完成</span><span>累计耗时20天</span></div></div>
-  <section class="phase">
+  <div class="stage-label" id="stagePre"><div class="phase-head"><span class="phase-number">1</span><b>预立项阶段</b><span>•</span><span>已完成</span><span>累计耗时20天</span></div></div>
+  <section class="phase" id="phasePre">
     <table class="mini-table"><colgroup><col style="width:17%"><col style="width:22%"><col style="width:17%"><col style="width:22%"><col style="width:10%"><col style="width:12%"></colgroup>
       <tr><th>开发调研方案</th><td><span class="link" onclick="toast('演示原型：文件预览未接入')">移动空调市场调研6.10.xlsx</span></td><th>预立项审批进度</th><td><span class="link">审批通过</span></td><td colspan="2"></td></tr>
       <tr><th>样品质检申请数量</th><td>1个</td><th>样品质检通过数量</th><td>1个</td><th>操作</th><td><span class="link" onclick="toast('演示原型：打开样品质检申请详情')">样品质检申请详情</span></td></tr>
@@ -80,8 +80,15 @@
     </table>
   </section>
 
-  <div class="stage-label"><div class="phase-head"><span class="phase-number">2</span><b>立项阶段</b><span>•</span><span>已完成</span><span>累计耗时123天</span></div></div>
-  <section class="table-card">
+  <div class="stage-label" id="stageInit"><div class="phase-head"><span class="phase-number">2</span><b>立项阶段</b><span>•</span><span id="initState">已完成</span><span id="initDays">累计耗时123天</span></div></div>
+  <section class="phase" id="phaseInit" style="display:none">
+    <table class="mini-table"><colgroup><col style="width:17%"><col style="width:22%"><col style="width:17%"><col style="width:22%"><col style="width:10%"><col style="width:12%"></colgroup>
+      <tr><th>项目资料</th><td><span id="initDocs">已补充完整</span></td><th>立项审批进度</th><td><span class="link" id="initApproval">审批通过</span></td><td colspan="2"></td></tr>
+      <tr><th>商品创建</th><td><span id="initGoods">已创建，可下单</span></td><th>立项状态</th><td><span id="initResult">立项成功</span></td><td>操作</td><td><span class="link" onclick="toast('演示原型：打开商品创建详情')">商品创建详情</span></td></tr>
+    </table>
+  </section>
+  <section class="table-card" id="spuCard">
+    <div class="stage-label" id="stageLabel" style="display:none"></div>
 <div class="table-scroll">
       <table class="spu-table">
         <colgroup><col class="col-action"><col class="col-image"><col class="col-spu"><col class="col-title"><col class="col-state"><col class="col-score"><col class="col-detection"><col class="col-purchase"><col class="col-price"><col class="col-profit"><col class="col-profit"><col class="col-profit"><col class="col-biz-owner"><col class="col-biz-owner"><col class="col-biz-count"><col class="col-biz-bom"><col class="col-biz-qc"><col class="col-biz-manual"><col class="col-biz-quote"><col class="col-biz-time"><col class="col-biz-time"><col class="col-biz-dev"><col class="col-biz-dev"></colgroup>
@@ -96,7 +103,7 @@
 
 
 <div class="app" id="productView" style="display:none">
-  <div class="global-crumb"><span>☰</span><span class="crumb-link" onclick="goProject()">首页</span><span>/</span><span class="crumb-link" onclick="goProject()">项目详情</span><span>/</span><span>产品详情</span></div>
+  <div class="global-crumb"><span>☰</span><span class="crumb-link" onclick="backToProjectList()">首页</span><span>/</span><span class="crumb-link" onclick="goProject()">项目详情</span><span>/</span><span>产品详情</span></div>
   <div class="product-app-tabs"><span class="tab" onclick="goProject()">项目详情 ×</span><span class="tab active">产品详情 ×</span></div>
   <section class="product-topcard">
     <div class="product-breadcrumb"><span class="crumb" onclick="goProject()">QD015</span><span>›</span><span class="crumb" onclick="goProject()">B20260530DEQK</span><span>›</span><span id="productCrumbSpu">PHK_3ES4</span><span>›</span><span id="productCrumbSku">PHK_3ES4QX5Q</span></div>
@@ -169,8 +176,10 @@
 <div id="brandMatrixView" style="display:none"><iframe class="brand-matrix-frame" src="pages/brand-matrix.html" title="品牌矩阵"></iframe></div>
 <div id="categoryReviewView" style="display:none"><iframe class="brand-matrix-frame" src="pages/category-review.html" title="类目与品类审核"></iframe></div>
 <div id="preProjectView" style="display:none"><iframe class="brand-matrix-frame" src="pages/pre-project.html" title="预立项阶段"></iframe></div>
+<div id="projectInitView" style="display:none"><iframe class="brand-matrix-frame" src="pages/project-initiation.html" title="立项阶段"></iframe></div>
 <div id="approvalView" style="display:none"><iframe class="brand-matrix-frame" src="pages/approval.html" title="审批管理待办"></iframe></div>
 <div id="productLineView" style="display:none"><iframe class="brand-matrix-frame" src="pages/product-line.html" title="品线配置"></iframe></div>
+<div id="categoryConfigView" style="display:none"><iframe class="brand-matrix-frame" src="pages/category-config.html" title="品类配置"></iframe></div>
 </main>
 <div class="overlay" id="overlay" onclick="overlayClose(event)"><div class="modal wide" id="modal"><div class="modal-header"><div class="modal-title" id="modalTitle"><span id="modalTitleText">跨区域产品关联</span><span class="modal-header-extra" id="modalHeaderExtra" style="display:none"></span></div><button class="modal-close" onclick="closeModal()">×</button></div><div class="modal-body" id="modalBody"></div><div class="dup-bottom-scroll" id="dupBottomScroll" aria-label="横向滚动查看检测明细" tabindex="0"><div class="dup-bottom-scroll-inner"></div></div><div class="modal-footer" id="modalFooter"><button onclick="closeModal()">关闭</button></div></div></div>
 <div class="toast" id="toastBox"></div>

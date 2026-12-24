@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>品类配置</title>
+<link rel="stylesheet" href="../assets/css/category-config.css">
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <div><h1>品类配置</h1><p>管理品类层级、状态及适用品线。品线关联由业务确认后配置。</p></div>
+    <div class="head-actions"><button class="btn" id="exportBtn">⇩ 导出配置</button><button class="btn primary" id="addBtn">＋ 新增品类</button></div>
+  </header>
+  <section class="stats" aria-label="品类概况"><div><strong id="statAll">—</strong><span>全部品类</span></div><div><strong id="statActive">—</strong><span>启用</span></div><div><strong id="statPending">—</strong><span>待删除</span></div><div><strong id="statLinked">—</strong><span>已配置品线</span></div></section>
+  <section class="panel">
+    <div class="filters"><input id="query" type="search" placeholder="搜索品类名称、编码或完整路径"><select id="status"><option value="">全部状态</option><option>启用</option><option>待删除</option><option>停用</option></select><select id="line"><option value="">全部品线关联</option><option value="linked">已配置</option><option value="unlinked">未配置</option></select><button class="btn" id="resetBtn">重置</button></div>
+    <div class="toolbar"><div id="crumb" class="crumb"></div><span id="resultCount"></span></div>
+    <div class="scroll"><table><thead><tr><th>品类名称</th><th>品类编码</th><th>层级</th><th>完整路径</th><th>子品类</th><th>适用品线</th><th>状态</th><th>备注</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="pager"><button class="btn" id="prevBtn">上一页</button><span id="pageInfo"></span><button class="btn" id="nextBtn">下一页</button></div>
+  </section>
+</main>
+<div class="shade" id="shade" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="formTitle"><h2 id="formTitle">编辑品类</h2><form id="form"><label>品类名称 <b>*</b><input id="fName" required maxlength="100"></label><label>品类编码 <b>*</b><input id="fId" required maxlength="50"></label><label>上级品类<input id="fParent" list="parentOptions" placeholder="输入品类编码或从当前层级选择"><datalist id="parentOptions"></datalist></label><label>状态<select id="fStatus"><option>启用</option><option>停用</option><option>待删除</option></select></label><label>适用品线<small>仅保存人工确认的配置；支持多选</small><select id="fLines" multiple size="8"></select></label><label>备注<textarea id="fNote" rows="3" placeholder="适用范围、边界或人工确认依据"></textarea></label><div class="form-actions"><button class="btn" type="button" id="cancelBtn">取消</button><button class="btn primary" type="submit">保存</button></div></form></div></div>
+<script src="../assets/js/data/category-config-data.js"></script>
+<script src="../assets/js/data/product-lines-export.js"></script>
+<script src="../assets/js/features/category-config.js"></script>
+</body></html>
