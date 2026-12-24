@@ -733,7 +733,7 @@
       </div>
       <p class="fine">五个监听字段记四个值：<strong>可售状态、生命周期</strong>都会让代表 SKU 失效，结论要整个重算，合并记 <code>代表SKU变更</code>（要追到具体是哪个字段，查字段变更日志）；<strong>标题</strong>影响标题召回与标题主体判断，记 <code>标题变更</code>；<strong>主图</strong>影响图片召回与外形判断，记 <code>主图变更</code>；<strong>关联关系</strong>只改候选过滤范围、不动目标本身，单独记。</p>
       <ul>
-        <li class="key-line"><strong>驳回 / 撤回后再次提交会重检</strong>：SPU 因 SPU 审核驳回、SPU 审核撤回、核价驳回 / 撤回【重新开发】进入产品状态 <code>8</code>（页面显示「无需检测」，见（四）A）后，开发改完资料再次申请提交、产品状态离开 <code>8</code>（变为 <code>2</code> 待核价或 <code>4</code> 待SPU审核）时，触发一次检测，记 <code>trigger_reason = 重新提交</code>。无论之前有没有检测记录都触发：有记录的重跑覆盖，没有记录的相当于补上首次检测。</li>
+        <li class="key-line"><strong>驳回 / 撤回后再次提交会重检</strong>：SPU 因 SPU 审核驳回、SPU 审核撤回、核价驳回 / 撤回【重新开发】进入产品状态 <code>8</code> 后，开发改完资料再次申请提交、产品状态离开 <code>8</code>（变为 <code>2</code> 待核价或 <code>4</code> 待SPU审核）时，触发一次检测，记 <code>trigger_reason = 重新提交</code>。无论之前有没有检测记录都触发：有记录的重跑覆盖，没有记录的相当于首次检测。加变体核价（<code>workflow.is_add_sku</code>）驳回重新开发不改 <code>product_state</code>（保持父 SPU 现状），不走这条触发。</li>
         <li>SKU 生命周期共 6 个值：<code>0</code> 开发中 / <code>1</code> 常规 / <code>2</code> 清库存 / <code>3</code> 生命周期结束 / <code>4</code> 作废 / <code>5</code> 删除。<strong>清库存（2）按正常算</strong>：0 / 1 / 2 之间互转不触发，只有变为 3 / 4 / 5 才触发。</li>
         <li>前两种会改变代表 SKU：重新判断，不沿用旧结果。</li>
         <li><strong>其余字段第一阶段都不监听</strong>：供应商编码、采购价、尺寸、重量、材质、功能、普通 SKU 属性变化都不重跑，也不标记。</li>
@@ -754,7 +754,6 @@
       <ul>
         <li><strong>服装、地毯品线</strong>：整条品线排除，打开项目判一次即可。</li>
         <li><strong>虚拟产品 / 成套组合 / 物料产品</strong></li>
-        <li class="key-line"><strong>驳回 / 撤回待重新开发（产品状态 = 8）</strong>：以下四种场景的 SPU 排除检测，页面显示「无需检测」，不调用 Skill——SPU 审核驳回；SPU 审核撤回（开发主动撤回）；核价驳回【重新开发】（供应链经理在核价审核驳回，仅主流程，加变体核价除外）；核价撤回【重新开发】（项目开发人撤回核价任务，仅主流程）。四种场景的 <code>product_state</code> 都是 <code>8</code>，按产品状态判断即可；再次申请提交离开 <code>8</code> 后触发重检，见（二）。加变体核价（<code>workflow.is_add_sku</code>）驳回重新开发不改 <code>product_state</code>（保持父 SPU 现状），不走这条排除，按父 SPU 当前状态判断。</li>
         <li class="key-line"><strong>品线变更两个方向都不自动检测</strong>：正常 → 排除（地毯 / 服装）时，页面立即显示「无需检测」（横杠、无弹窗），旧记录不删也不再展示；排除 → 正常时，也不自动发起检测——排除前有旧记录的恢复显示旧记录（可点「重新检测」刷新），从未检测过的显示「未检测」+「立即检测」，要检测需手动点。</li>
       </ul>
 
