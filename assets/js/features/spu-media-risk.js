@@ -89,9 +89,9 @@ function spuRiskResolutionBar(image){
   return `<span class="spu-photo-resolution"><span class="spu-photo-resolution-value"></span></span>`;
 }
 function spuRiskAiMark(image){
-  // 仅当前生效图为 AI 处理图时，在图片左下角显示小「AI」角标；原图不标注。
+  // 仅当前生效图为 AI 去标处理后的图片时显示小角标；写「AI去标」而不是「AI」，避免被误读为 AI 生成图。原图不标注。
   if(!image.processed||image.current!==image.processed)return '';
-  return '<i class="spu-risk-ai-mark" title="当前生效：AI 处理图" aria-label="当前生效：AI 处理图">AI</i>';
+  return '<i class="spu-risk-ai-mark" title="当前生效：AI 去标处理图" aria-label="当前生效：AI 去标处理图">AI去标</i>';
 }
 function spuRiskCard(image,index){
   const badge=spuRiskBadge(image);
