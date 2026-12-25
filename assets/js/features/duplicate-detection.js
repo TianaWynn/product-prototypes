@@ -56,6 +56,9 @@ duplicateDetectionData['PHK_3EXG']={
  detected_at:'2026-11-04 14:31',failed_at:'2026-11-04 14:31',
  last_success:exgLastSuccess
 };
+// 独立的「未发现重复」示例：在其他演示候选生成后加入，避免被反向检出改写展示结论。
+spuData.push({id:'PHK_3EZ0',title:'新品 DL 7000BTU 小型移动空调 单制冷 115V/60Hz 美规 ABS',region:'美国 / 美规',score:'94.8',purchase:'985.0000',prices:'US Amazon - MSF：259.99',profit:'US MSF：8.1%',img:4,status:'none',group:'',candidates:[]});
+duplicateDetectionData['PHK_3EZ0']=makeDemoDuplicateRecord('PHK_3EZ0',0,0,0,1);
 // 过去的任务保留副本。新任务不覆盖旧任务历史。
 const duplicateTaskHistory={};
 Object.keys(duplicateDetectionData).forEach(id=>{
@@ -111,11 +114,11 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
   const displayIds = [
     'PHK_3ERU', // 检测中
     'PHK_3CAR', // 无需检测
+    'PHK_3EZ0', // 未发现重复（无反向检出）
     'PHK_3ES4', // 存在重复（含相同/同款/疑似各一条候选）
     'PHK_3EPC', // 存在重复（45 个候选的大数据量示例）
     'PHK_3ECA', // 发现同款
     'PHK_3ERY', // 疑似重复
-    'PHK_3ERV', // 未发现重复
     'PHK_3ERT', // 未检测
     'PHK_3EPQ', // 检测失败
     'PHK_3EXG'  // 检测失败，但上一次有结果（可查看上次记录）
@@ -136,7 +139,7 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
     suspected.candidate_count = 2;
     suspected.summary = '发现 1 个疑似重复项，标题或外形存在单项相似，尚不能判定为相同产品或同款产品。';
   }
-  const clear = duplicateDetectionData['PHK_3ERV'];
+  const clear = duplicateDetectionData['PHK_3EZ0'];
   if(clear){
     clear.non_duplicate_count = 1;
     clear.candidate_count = 1;
