@@ -56,6 +56,21 @@ duplicateDetectionData['PHK_3EXG']={
  detected_at:'2026-11-04 14:31',failed_at:'2026-11-04 14:31',
  last_success:exgLastSuccess
 };
+// 示例：第一次「未发现重复」，第二次检测失败 —— 列表仍显示「检测失败」+「重新检测」，悬浮补上次结论。
+spuData.push(
+ {id:'PHK_3EXH',title:'新品 DL 9600BTU 静音移动空调 单制冷 美规 ABS（示例：上次未发现重复，本次检测失败）',region:'美国 / 美规',score:'92.1',purchase:'1286.4000',prices:'US Amazon - MSF：409.99',profit:'US MSF：8.0%',img:4,status:'none',group:'',candidates:[]}
+);
+const exhLastSuccess=makeDemoDuplicateRecord('PHK_3EXH',0,0,0,2);
+exhLastSuccess.taskId='DUP-20261120-041';
+exhLastSuccess.detected_at='2026-11-20 09:15';
+exhLastSuccess.completed_at='2026-11-20 09:15';
+exhLastSuccess.task_status='SUCCESS';
+duplicateDetectionData['PHK_3EXH']={
+ taskState:'failed',taskId:'DUP-20261122-013',status:'查询失败',is_duplicate:'',
+ error_message:'调用商品销售接口超时，未取得有效结果。',
+ detected_at:'2026-11-22 16:48',failed_at:'2026-11-22 16:48',
+ last_success:exhLastSuccess
+};
 // 独立的「未发现重复」示例：在其他演示候选生成后加入，避免被反向检出改写展示结论。
 spuData.push({id:'PHK_3EZ0',title:'新品 DL 7000BTU 小型移动空调 单制冷 115V/60Hz 美规 ABS',region:'美国 / 美规',score:'94.8',purchase:'985.0000',prices:'US Amazon - MSF：259.99',profit:'US MSF：8.1%',img:4,status:'none',group:'',candidates:[]});
 duplicateDetectionData['PHK_3EZ0']=makeDemoDuplicateRecord('PHK_3EZ0',0,0,0,1);
@@ -116,12 +131,13 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
     'PHK_3CAR', // 无需检测
     'PHK_3EZ0', // 未发现重复（无反向检出）
     'PHK_3ES4', // 存在重复（含相同/同款/疑似各一条候选）
-    'PHK_3EPC', // 存在重复（45 个候选的大数据量示例）
     'PHK_3ECA', // 发现同款
     'PHK_3ERY', // 疑似重复
     'PHK_3ERT', // 未检测
     'PHK_3EPQ', // 检测失败
-    'PHK_3EXG'  // 检测失败，但上一次有结果（可查看上次记录）
+    'PHK_3EXG', // 检测失败，但上一次有结果（可查看上次记录）
+    'PHK_3EXH', // 检测失败，上一次是未发现重复（无明细可看）
+    'PHK_3EPC'  // 存在重复（45 个候选的大数据量示例）
   ];
   const displayRows = displayIds.map(id => allSpuRows.find(row => row.id === id)).filter(Boolean);
   // One sample candidate per result type; keep counters consistent with the displayed examples.
@@ -556,6 +572,14 @@ function resultKey(d){
  const result=inferResultStatus(d,inferTaskStatus(d));
  return ({DUPLICATE:'duplicate',SAME_STYLE:'style',SUSPECTED:'suspected',NO_DUPLICATE:'clear'})[result]||null;
 }
+// 上一次成功结果里是否有重复明细（相同 / 同款 / 疑似）。上一次是「未发现重复」时没有明细可看，
+// 失败行只给「重新检测」，不提供「查看上次结果」，上次结论写在悬浮里。
+function lastSuccessHasDetail(d){
+ const last=d&&d.last_success;
+ if(!last)return false;
+ let rows=[];try{rows=JSON.parse(last.duplicate_items_json||'[]')}catch(e){rows=[]}
+ return (Array.isArray(rows)?rows:[]).some(x=>x&&x.duplicate_type&&x.duplicate_type!=='非重复');
+}
 
 /* ---- 状态展示元数据 ---- */
   detectionResultMeta=function(state){
@@ -682,8 +706,13 @@ function dupHeaderExtra(d,state){
       const reason=String(d.error_message||d.summary||'本次检测未能正常完成，未生成有效检测结论。').trim().replace(/[。；;]+$/,'');
       const when=timeForModal(d,state);
       const last=d.last_success;
-      const tip=[reason,when?`检测时间 ${when}`:''].filter(Boolean).join(' · ');
-      if(last){
+      const lastHasDetail=lastSuccessHasDetail(d);
+      const lastWhen=last?timeForModal(last,'completed'):'';
+      const tipParts=[reason,when?`检测时间 ${when}`:''];
+      // 上一次是「未发现重复」：没有明细可看，不开弹窗，只在悬浮里补一句上次结论。
+      if(last&&!lastHasDetail)tipParts.push(lastWhen?`上次检测：未发现重复（${lastWhen}）`:'上次检测：未发现重复');
+      const tip=tipParts.filter(Boolean).join(' · ');
+      if(lastHasDetail){
         return `<div class="detection-cell detection-cell-stack dup-tip-hover" data-tip="${escapeHtml(tip)}">
           <span class="dup-state-text">检测失败</span>
           <span class="dup-fail-actions">
@@ -762,7 +791,7 @@ function detectionModalFooter(id,mode){
    buttons.push(`<button class="btn-small" onclick="simulateWebhook('${id}','failed')">模拟 Webhook 失败</button>`);
   }
  }else{
-  if(mode==='failed'&&duplicateDetectionData[id]?.last_success){
+  if(mode==='failed'&&lastSuccessHasDetail(duplicateDetectionData[id])){
    buttons.push(`<button class="btn-small" onclick="openDuplicateDetection('${id}','last')">查看上次结果</button>`);
   }
   buttons.push(`<button class="btn-primary btn-small" onclick="requestManualDetection('${id}')">${mode==='not-checked'?'立即检测':'重新检测'}</button>`);
@@ -1032,7 +1061,7 @@ renderDuplicateReportBody=function(){
     const item=getSpu(duplicateModalSpu);if(!item)return;
     const raw=duplicateDetectionData[duplicateModalSpu];if(!raw)return;
     // 查看上一次结果：渲染期间临时用上一次成功记录，渲染完恢复本次失败记录（列表状态不变）。
-    const viewingLast=!!(duplicateLastView&&raw.last_success);
+    const viewingLast=!!(duplicateLastView&&lastSuccessHasDetail(raw));
     const d=viewingLast?Object.assign({},raw.last_success,{taskState:'completed',status:'已完成',task_status:'SUCCESS'}):raw;
     if(viewingLast)duplicateDetectionData[duplicateModalSpu]=d;
     try{
@@ -1070,7 +1099,7 @@ openDuplicateDetection=function(id,view){
     const state=detectionState(id);
     duplicateLastView=false;
     // 查看上一次结果：本次检测失败，但上一次检测成功有结果。
-    if(state==='failed'&&view==='last'&&d&&d.last_success){
+    if(state==='failed'&&view==='last'&&d&&lastSuccessHasDetail(d)){
       duplicateLastView=true;
       duplicateModalSpu=id;duplicateModalTab='';dupFilter='all';dupPage=1;dupRulesOpen=false;
       showModal('重复品检测报告','<div class="empty">正在读取结果…</div>',detectionModalFooter(id,'completed'),true);
