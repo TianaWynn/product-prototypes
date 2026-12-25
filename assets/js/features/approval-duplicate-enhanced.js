@@ -37,7 +37,7 @@ renderDuplicateSummary=function(record){
   if(result.status==='failed'){
     const reason=String(result.error_message||result.reason||'检测任务执行异常').trim().replace(/[。；;]+$/,'');
     if(result.lastSuccess){
-      return `<span class="duplicate-inline" title="${esc(reason)}"><strong>检测失败</strong></span> <a class="duplicate-result variant-b" href="#" data-duplicate-last="1" aria-label="查看上一次检测结果"><span class="result-counts">查看上次结果</span></a>`;
+      return `<span class="duplicate-inline" title="${esc(reason)}"><strong>检测失败</strong></span><a class="dup-last-link" href="#" data-duplicate-last="1" aria-label="查看上一次检测结果">查看上次结果</a>`;
     }
     return `<span class="duplicate-inline"><strong>检测失败（${esc(reason)}）</strong></span>`;
   }
