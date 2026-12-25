@@ -952,9 +952,9 @@ function detectionModalFooter(id,mode){
     const matched=conv(comparison.matched),different=conv(comparison.different),supplier=conv(comparison.supplier),price=conv(comparison.price);
     const attributeEvidence=`<td class="dup-evidence-col"><strong>${attributeLabel}</strong>${matched?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('一致：'+matched)}">一致：${escapeHtml(matched)}</span>`:''}${different?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml('不同：'+different)}">不同：${escapeHtml(different)}</span>`:''}</td>`;
     const purchaseBasis=conv(reasonLines.find(line=>line.includes('供应商')||line.includes('采购价'))||'');
-    // 采购判断只给一致 / 不同结论，不展示具体供应商编码与采购价
+    // 供应商保留双方编码对比，采购价只展示一致 / 不同
     const simpleMatch=v=>{const s=String(v||'').trim();if(!s)return '';if(s.includes('不同')||s.startsWith('不一致'))return '不同';if(s.includes('一致'))return '一致';return s.replace(/[（(].*$/,'');};
-    const purchaseEvidence=`<td class="dup-evidence-col">${supplier?`<span>供应商${escapeHtml(simpleMatch(supplier))}</span>`:''}${price?`<span>采购价${escapeHtml(simpleMatch(price))}</span>`:''}${!supplier&&!price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`;
+    const purchaseEvidence=`<td class="dup-evidence-col">${supplier?`<span>供应商${escapeHtml(supplier)}</span>`:''}${price?`<span>采购价${escapeHtml(simpleMatch(price))}</span>`:''}${!supplier&&!price?`<span class="dup-evidence-detail" tabindex="0" data-full-reason="${escapeHtml(purchaseBasis||'—')}">${escapeHtml(purchaseBasis||'—')}</span>`:''}</td>`;
     return titleEvidence+imageEvidence+attributeEvidence+purchaseEvidence;
   };
   renderAllDuplicateCandidates=function(rows, reverseHits){
