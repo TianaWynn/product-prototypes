@@ -88,6 +88,13 @@ function approvalRules(){
   const line=(label,value)=>`<div class="dup-rule-line"><span class="dup-rule-label">${label}：</span><span>${value}</span></div>`;
   return `<div class="dup-rule-section-title">重复类别判断</div><div class="dup-rule-lines">${line('相同产品','标题/外形主体均一致，并且供应商与采购价整数部分一致，或尺寸、重量、材质、功能基本一致。')}${line('同款产品','标题/外形主体均一致，但采购价与关键规格均未达到相同产品标准。')}${line('疑似重复','标题/外形主体只有一项一致，另一项不一致或无法确认。')}</div><div class="dup-rule-score-section"><div class="dup-rule-section-title">分数计算</div><div class="dup-rule-lines">${line('属性分','属性、尺寸、重量、材质、包装清单、功能共 6 项；每项同权，属性分＝一致项数÷6×100。')}${line('综合分','图片分×50%＋属性分×30%＋标题分×20%；综合分仅供参考，不直接决定重复类别。')}</div></div>`;
 }
+function approvalPurchaseDisplay(value){
+  return String(value||'—').split(/\r?\n/).map(line=>{
+    if(line.startsWith('供应商一致')) return line.replace(/供应商一致[（(]([^）)]+)[）)]/,(_,code)=>`供应商一致（${code.includes(' vs ')?code:`${code} vs ${code}`}）`);
+    if(line.startsWith('采购价')) return line.replace(/[（(][^）)]*[）)]/g,'');
+    return line;
+  }).join('\n');
+}
 renderDuplicateCheck=function(record){
   const result=approvalLastView||duplicateChecks[record.spu];
   const all=result.items;
@@ -100,7 +107,7 @@ renderDuplicateCheck=function(record){
       <td><span class="dup-spu-static">${esc(item.spu)}</span></td><td class="dup-sku-col"><span class="candidate">${esc(item.sku)}</span></td><td class="dup-title-col">${esc(d.title||'—')}</td><td class="dup-photo-col">${approvalImage(item,d)}</td><td class="dup-state-col"><span data-current-product-state="${esc(item.spu)}">正在获取…</span></td>
       ${approvalEvidenceCell(item.title,'',d.titleJudgement||'标题主体无法比较',d.titleBasis||item.reason)}
       ${approvalEvidenceCell(item.image,imageSource,d.imageJudgement||'外形主体无法确认',d.imageBasis||item.reason)}
-      ${approvalTextCell(d.attributeDisplay)}${approvalTextCell(String(d.purchaseDisplay||'—').replace(/[（(][^）)]*[）)]/g,''))}</tr>`;
+      ${approvalTextCell(d.attributeDisplay)}${approvalTextCell(approvalPurchaseDisplay(d.purchaseDisplay))}</tr>`;
   }).join('');
   const filtersHtml=filters.map(([key,label,n])=>`<button type="button" data-dup-filter="${esc(key)}" class="dup-filter-chip ${approvalDupFilter===key?'active':''}">${esc(label)} <b>${n}</b></button>`).join('');
   return `<section class="duplicate-review" aria-label="重复开品检测"><div class="duplicate-review-body">
