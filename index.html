@@ -30,7 +30,11 @@
   <div class="workspace-side-heading">▣　立项管理</div>
   <button class="workspace-side-link" data-view="preProject" onclick="showPreProjectPage()">1-预立项阶段</button>
   <button class="workspace-side-link" data-view="projectInit" onclick="showProjectInitPage()">2-立项阶段</button>
-  <button class="workspace-side-link" data-view="approval" onclick="showApprovalPage()">审批管理 · 待审批/待办</button>
+  <button class="workspace-side-link" data-view="stockStage" onclick="showProjectStage('stockStage','3-备货阶段')">3-备货阶段</button>
+  <button class="workspace-side-link" data-view="launchStage" onclick="showProjectStage('launchStage','4-上架映射阶段')">4-上架映射阶段</button>
+  <button class="workspace-side-link" data-view="allocationStage" onclick="showProjectStage('allocationStage','5-调拨发货阶段')">5-调拨发货阶段</button>
+  <button class="workspace-side-link" data-view="salesStage" onclick="showProjectStage('salesStage','6-运营销售阶段')">6-运营销售阶段</button>
+  <button class="workspace-side-link" data-view="timeliness" onclick="showProjectStage('timeliness','项目时效管理')">项目时效管理</button>
   <div class="workspace-side-heading">▣　商品管理</div>
   <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('待审核商品列表')">1-待审核商品列表</button>
   <button class="workspace-side-link" data-view="productModule" onclick="showProductModule('UPC管理列表')">2-UPC管理列表</button>
@@ -47,6 +51,7 @@
 </aside>
 <main class="workspace-main">
 <div class="workspace-crumb" id="workspaceCrumb">☰　立项管理　/　详情</div>
+<div id="projectStageView" class="app" style="display:none"><section class="project-card"><div class="page-title" id="projectStageTitle"></div><p class="muted">该阶段页面暂未设计。</p></section></div>
 <div class="workspace-tabs" aria-label="已打开页面"><button data-tab-view="preProject" onclick="showPreProjectPage()">1-预立项阶段</button><button data-tab-view="projectInit" onclick="showProjectInitPage()">2-立项阶段</button><button data-tab-view="productLine" onclick="showProductLinePage()">2-品线配置</button><button data-tab-view="categoryConfig" onclick="showCategoryConfigPage()">3-品类配置</button><button data-tab-view="project" data-share-allow="1" onclick="goProject()">项目详情</button><button data-tab-view="spuEdit" data-share-allow="1" onclick="openSpuEditor()">编辑SPU</button><button data-tab-view="categoryReview" data-share-allow="1" onclick="showCategoryReviewPage()">品类审核</button><button data-tab-view="registration" onclick="showRegistrationPage()">品牌注册</button><button data-tab-view="brandMatrix" onclick="showBrandMatrixPage()">品牌矩阵</button><button id="shareBackButton" type="button" onclick="showCategoryReviewPage()" hidden>← 返回品类审核</button></div>
 <div class="app" id="projectView">
   <div class="tabline"><span class="tab active">项目详情 ×</span></div>
@@ -153,8 +158,13 @@
 
 <div id="spuEditView" style="display:none">
   <div class="spu-edit-shell">
-    <aside class="spu-edit-steps"><button class="active" type="button" data-spu-section="basic" onclick="showSpuEditSection('basic')">基本信息</button><button type="button" disabled>产品规格</button><button type="button" disabled>销售信息</button><button type="button" data-spu-section="media" onclick="showSpuEditSection('media')">产品资料</button><button type="button" disabled>采购信息</button></aside>
+    <aside class="spu-edit-steps"><button class="active" type="button" data-spu-section="basic" onclick="showSpuEditSection('basic')">基本信息</button><button type="button" data-spu-section="spec" onclick="showSpuEditSection('spec')">产品规格</button><button type="button" disabled>销售信息</button><button type="button" data-spu-section="media" onclick="showSpuEditSection('media')">产品资料</button><button type="button" disabled>采购信息</button></aside>
     <div class="spu-edit-main">
+      <section id="spuEditSpec" class="spu-spec" hidden>
+        <div class="spu-spec-actions"><button type="button" onclick="spuSpecBatchSet()">批量设置 ⓘ</button><button type="button" onclick="spuSpecBatchCopy()">批量复制 ⓘ</button><button type="button" onclick="spuSpecImport()">导入</button><select id="spuSpecRegionFilter" aria-label="筛选区域" onchange="spuSpecFilter()"><option value="">区域</option><option>欧洲</option><option>英国</option><option>美加</option></select></div>
+        <div id="spuSpecSkus"></div>
+        <div class="spu-edit-footer"><button type="button" onclick="spuSpecSave()">保存编辑草稿</button><button type="button" onclick="showSpuEditSection('basic')">上一步</button><button type="button" class="btn-primary" onclick="showSpuEditSection('media')">下一步</button><button type="button" class="btn-primary" onclick="spuSpecSave()">保存</button></div>
+      </section>
       <section id="spuEditMedia" class="spu-media risk-style-a" hidden>
         <div class="spu-risk-report-head"><b>产品图片</b></div>
         <div class="spu-media-tabs"><button class="active" type="button">* 图片</button><button type="button" onclick="toast('建模文件暂无内容')">建模文件</button><button type="button" onclick="toast('工厂说明书暂无内容')">工厂说明书</button></div>
@@ -222,4 +232,3 @@
 <script src="assets/js/main.js"></script>
 </body>
 </html>
-

@@ -19,6 +19,7 @@
   router.register('categoryReview', document.getElementById('categoryReviewView'));
   router.register('preProject', document.getElementById('preProjectView'));
   router.register('projectInit', document.getElementById('projectInitView'));
+  router.register('projectStage', document.getElementById('projectStageView'));
   router.register('approval', document.getElementById('approvalView'));
   router.register('productLine', document.getElementById('productLineView'));
   router.register('categoryConfig', document.getElementById('categoryConfigView'));
@@ -47,6 +48,12 @@
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
   window.showPreProjectPage = function () { router.show('preProject'); };
   window.showProjectInitPage = function () { router.show('projectInit'); };
+  window.showProjectStage = function (name, title) {
+    document.getElementById('projectStageTitle').textContent = title;
+    router.show('projectStage');
+    document.getElementById('workspaceCrumb').textContent = '☰　立项管理　/　' + title;
+    document.querySelectorAll('.workspace-side-link').forEach(function (el) { el.classList.toggle('active', el.dataset.view === name); });
+  };
   window.showApprovalPage = function () { router.show('approval'); };
   window.showProductLinePage = function () { router.show('productLine'); };
   window.showCategoryConfigPage = function () { router.show('categoryConfig'); };

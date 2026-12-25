@@ -24,7 +24,7 @@
   </section>
 
   <section class="list">
-    <h3>立项中的项目</h3>
+    <h3>立项项目</h3>
     <div class="filters">
       <select id="dev" aria-label="开发"></select>
       <input id="keyword" class="keyword" aria-label="项目编号 / 项目名称">
@@ -47,10 +47,10 @@
 </main>
 
 <script>
-/* 立项阶段列表数据：前 6 条与预立项页面同项目（演示预立项通过后进入立项），其余为补齐分页（共 386 条）的演示记录。 */
+/* 立项阶段列表仅展示一个已立项成功的项目，详情复用项目 SPU 检测演示数据。 */
 (function () {
   var first = [
-    {code:'B20261224KTA4', grade:'B级', name:'不锈钢桌', type:'精品', dev:'徐祥榕', dept:'星秀六部', ops:'', group:'QD637', date:'2026-12-24', brand:'', line:'五金->收纳五金', status:'立项待补充资料'},
+    {code:'B20260530DEQK', grade:'B级', name:'欧洲TCL静音移动空调PDM系列', type:'精品', dev:'孔曼娜', dept:'家居、厨具、家装', ops:'李媛萌', group:'QD015', date:'2026-05-30', brand:'TCL', line:'电器->空调', status:'立项成功'},
     {code:'B2026122458FH', grade:'H级', name:'烧烤炉', type:'精品', dev:'栾宝新', dept:'产品开发四部', ops:'姚秀秀,彭晨晨,陈绪文', group:'QD444', date:'2026-12-24', brand:'', line:'庭院草坪园艺->庭院工具', status:'立项待创建商品'},
     {code:'B202612241CXG', grade:'B级', name:'热水器', type:'精品', dev:'吴迪', dept:'星力四部', ops:'', group:'QD638', date:'2026-12-24', brand:'', line:'厨卫->卫浴', status:'立项待创建商品'},
     {code:'B20261224W4ZP', grade:'A级', name:'泳池枕头', type:'精品', dev:'李志莹', dept:'星锐开发部', ops:'', group:'QD0018', date:'2026-12-24', brand:'', line:'庭院草坪园艺->庭院草坪园艺其他', status:'立项待申请'},
@@ -94,8 +94,8 @@
   }
   window.PROJECT_PAGE = {
     stage: 'init',
-    rows: rows,
-    statuses: ['立项待补充资料', '立项待创建商品', '立项待申请', '立项审核中'],
+    rows: [first[0]],
+    statuses: ['立项成功'],
     grades: ['A级', 'B级', 'C级', 'H级', 'S级'],
     infoTip: { '立项待申请': '项目资料已补充且商品创建成功【可下单】，可提交立项审核。' },
     extraAction: {
