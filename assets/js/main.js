@@ -48,6 +48,45 @@
   window.showBrandMatrixPage = function () { router.show('brandMatrix'); };
   window.showPreProjectPage = function () { router.show('preProject'); };
   window.showProjectInitPage = function () { router.show('projectInit'); };
+  window.openProjectDuplicateQuery = function () {
+    var dialog = document.getElementById('projectDuplicateDialog');
+    if (!dialog) {
+      dialog = document.createElement('div');
+      dialog.id = 'projectDuplicateDialog';
+      dialog.className = 'project-duplicate-dialog';
+      dialog.hidden = true;
+      dialog.innerHTML = '<div class="project-duplicate-panel" role="dialog" aria-modal="true" aria-label="重复开品查询"><button class="project-duplicate-close" type="button" aria-label="关闭">×</button><h3>重复开品查询</h3><input type="search" aria-label="搜索 SPU 或标题" placeholder="输入 SPU 或产品标题"><div class="project-duplicate-results"></div></div>';
+      document.body.appendChild(dialog);
+      dialog.addEventListener('click', function (e) { if (e.target === dialog || e.target.closest('.project-duplicate-close')) dialog.hidden = true; });
+      dialog.querySelector('input').addEventListener('input', renderProjectDuplicateResults);
+      dialog.querySelector('.project-duplicate-results').addEventListener('click', function (e) {
+        var button = e.target.closest('[data-spu]');
+        if (!button) return;
+        dialog.hidden = true;
+        openDuplicateDetection(button.dataset.spu);
+      });
+    }
+    dialog.hidden = false;
+    dialog.querySelector('input').value = '';
+    renderProjectDuplicateResults();
+    dialog.querySelector('input').focus();
+  };
+  function renderProjectDuplicateResults() {
+    var dialog = document.getElementById('projectDuplicateDialog');
+    var q = dialog.querySelector('input').value.trim().toLowerCase();
+    var rows = typeof displayRows !== 'undefined' ? displayRows : spuData;
+    var matches = rows.filter(function (item) { return (item.id + ' ' + item.title).toLowerCase().indexOf(q) !== -1; }).slice(0, 30);
+    var container = dialog.querySelector('.project-duplicate-results');
+    container.replaceChildren();
+    matches.forEach(function (item) {
+      var button = document.createElement('button');
+      button.type = 'button'; button.className = 'project-duplicate-item'; button.dataset.spu = item.id;
+      var id = document.createElement('span'); id.textContent = item.id;
+      var title = document.createElement('small'); title.textContent = item.title;
+      button.append(id, title); container.appendChild(button);
+    });
+    if (!matches.length) container.textContent = '未找到匹配的 SPU';
+  }
   window.showProjectStage = function (name, title) {
     document.getElementById('projectStageTitle').textContent = title;
     router.show('projectStage');
@@ -94,6 +133,8 @@
     setText('detailTags', p.brand ? ('品牌：' + p.brand) : (p.status || '移动空调 / 欧洲市场'));
     setText('detailDesc', p.status ? ('当前节点：' + p.status) : '—');
     var preDone = stage === 'init' || (stageDone.pre || []).indexOf(p.status) !== -1;
+    var duplicatePrompt = document.getElementById('projectDuplicatePrompt');
+    if (duplicatePrompt) duplicatePrompt.hidden = stage !== 'init';
     var initDone = (stageDone.init || []).indexOf(p.status) !== -1;
     // 未进入立项阶段的预立项项目：不展示立项阶段信息块，也不展示 SPU 列表（尚无商品）
     if (stage === 'pre' && !initDone) {
@@ -267,3 +308,4 @@
   }
   if (spuOnlyMode && typeof openSpuEditor === 'function') openSpuEditor(activeProductSpu);
 })();
+
