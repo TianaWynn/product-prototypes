@@ -11,6 +11,10 @@
 <link rel="stylesheet" href="assets/css/cross-region.css" />
 <link rel="stylesheet" href="assets/css/spu-edit.css" />
 <link rel="stylesheet" href="assets/css/category-share.css" />
+<style>
+.project-duplicate-prompt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#e47a23;background:#fff;font-size:12px}.project-duplicate-prompt button{border-color:#9bdedb;background:#effaf9;color:#23aaa2;padding:5px 12px}.project-duplicate-prompt button:hover{border-color:#27b5ac;color:#168e86}.project-duplicate-dialog{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}.project-duplicate-dialog[hidden]{display:none}.project-duplicate-panel{width:min(560px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:5px;padding:18px;box-shadow:0 12px 36px #0003}.project-duplicate-panel h3{margin:0 0 12px}.project-duplicate-panel input{width:100%;padding:9px;border:1px solid #dcdfe6}.project-duplicate-results{max-height:48vh;overflow:auto;margin-top:12px}.project-duplicate-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:5px 0}.project-duplicate-item span{color:#168e86;min-width:90px}.project-duplicate-item small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.project-duplicate-close{float:right}
+ .project-duplicate-prompt[hidden],.project-duplicate-dialog[hidden]{display:none}
+</style>
 <script>
   (function(){
     var q=new URLSearchParams(location.search);
@@ -76,7 +80,7 @@
     </div>
   </section>
 
-  <div class="stage-label" id="stagePre"><div class="phase-head"><span class="phase-number">1</span><b>预立项阶段</b><span>•</span><span>已完成</span><span>累计耗时20天</span></div></div>
+  <div class="stage-label" id="stagePre"><div class="phase-head"><span class="phase-number">1</span><b>预立项阶段</b><span>•</span><span>已完成</span><span>累计耗时20天</span></div><div class="project-duplicate-prompt" id="projectDuplicatePrompt"><span>立项前请先检查该类产品开品情况，避免重复开品。</span><button type="button" onclick="openProjectDuplicateQuery()">重复开品查询</button></div></div>
   <section class="phase" id="phasePre">
     <table class="mini-table"><colgroup><col style="width:17%"><col style="width:22%"><col style="width:17%"><col style="width:22%"><col style="width:10%"><col style="width:12%"></colgroup>
       <tr><th>开发调研方案</th><td><span class="link" onclick="toast('演示原型：文件预览未接入')">移动空调市场调研6.10.xlsx</span></td><th>预立项审批进度</th><td><span class="link">审批通过</span></td><td colspan="2"></td></tr>
@@ -232,3 +236,4 @@
 <script src="assets/js/main.js"></script>
 </body>
 </html>
+
