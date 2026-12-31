@@ -690,7 +690,7 @@ function dupHeaderExtra(d,state){
     if(status==='withdrawn')return '<span class="dup-handling-done">已撤回</span>';
     const red=dupHandlingDemoLevels[id]==='red';
     const text=red?`红色预警 · ${status==='continued'?'已说明':'待说明'}`:`黄色提醒 · ${status==='continued'?'已说明':'待说明'}`;
-    return `<button class="dup-handling-entry ${red?'is-red':'is-yellow'}" onclick="openDuplicateHandlingDemo('${escapeHtml(id)}')">${text}</button>`;
+    return `<span class="dup-handling-entry ${red?'is-red':'is-yellow'}">${text}</span>`;
   }
   function dupHandlingInlinePanel(id){
     if(!dupHandlingStatus(id))return '';

@@ -299,10 +299,9 @@
 .dup-link:hover{color:#219d94;text-decoration:underline}
 .dup-detection-actions{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
 .dup-handling-row{display:block}
-.dup-handling-entry{border:1px solid transparent;border-radius:3px;padding:2px 7px;font-size:11px;line-height:1.4;cursor:pointer}
+.dup-handling-entry{display:inline-block;border:1px solid transparent;border-radius:3px;padding:2px 7px;font-size:11px;line-height:1.4}
 .dup-handling-entry.is-red,.dup-handling-level.is-red{color:#a75f58;background:#fbf1f0;border-color:#f0d9d7}
 .dup-handling-entry.is-yellow,.dup-handling-level.is-yellow{color:#9c7c42;background:#fbf8ee;border-color:#ebe3ca}
-.dup-handling-entry:hover{filter:brightness(.97)}
 .dup-handling-done,.dup-flow-state-muted{font-size:12px;color:#83909a}
 .dup-handling-dialog{color:#58636c;font-size:12px;line-height:1.6}
 .dup-handling-level{display:inline-flex;border:1px solid transparent;border-radius:3px;padding:2px 7px;font-size:11px}
