@@ -695,7 +695,7 @@ function dupHeaderExtra(d,state){
   function dupHandlingInlinePanel(id){
     if(!dupHandlingStatus(id))return '';
     const status=dupHandlingStatus(id),saved=dupHandlingRecord(id);
-    const banner=id==='PHK_3ERY'||id==='PHK_3ECA';
+    const banner=id==='PHK_3ES4'||id==='PHK_3ERY'||id==='PHK_3ECA';
     const red=dupHandlingDemoLevels[id]==='red';
     const level=red?'红色预警':'黄色提醒';
     const label=status==='withdrawn'?'已撤回':`${level} · ${status==='continued'?'已说明':'待说明'}`;
