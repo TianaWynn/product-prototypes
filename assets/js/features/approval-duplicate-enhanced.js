@@ -19,6 +19,37 @@ duplicateChecks.PSS_41CR={status:'running',checkedAt:'2026-10-20 11:21',counts:{
 duplicateChecks.PSS_41CT={status:'not-applicable',reason:'该 SPU 为虚拟组合物料，不参与重复开品检测',counts:{same:0,style:0,suspected:0},items:[]};
 filtered=records.slice();
 
+// 接收项目详情中「填写原因」的原型演示数据；审核页只展示，不提供编辑入口。
+function syncDuplicateHandlingDemo(saved,spu=saved?.spu){
+  if(!['PHK_3ES4','PHK_3ERY','PHK_3ECA'].includes(spu))return;
+  const demoId={PHK_3ES4:10,PHK_3ERY:11,PHK_3ECA:12}[spu];
+  const index=records.findIndex(r=>r.spu===spu);
+  if(saved?.status!=='continued'){
+    if(index>=0){records.splice(index,1);delete duplicateChecks[spu];filtered=records.slice();if(selected===demoId)selected=records[0]?.id??null;refresh()}
+    return;
+  }
+  if(index<0)records.push({id:demoId,who:'孔曼娜',spu,project:'B20260530DEQK',title:saved.targetTitle||'新品 DL 9600BTU 静音移动空调',targetImage:saved.targetImage||'',category:'家居、厨具、家装>制冷设备>移动空调>',en:'Home & Kitchen>Heating & Cooling>Portable Air Conditioners',date:saved.handledAt,type:'SPU待审'});
+  const items=(saved.items||[]).map(x=>{
+    const comparison=x.preview_comparison||{};
+    const evidence=x.preview_evidence||{};
+    approvalDuplicateEvidence[x.similar_sku]={
+      title:x.similar_title,image:x.similar_image||'',
+      titleJudgement:x.title_judgement,titleBasis:evidence.title||x.title_summary||x.reason||'',
+      imageJudgement:x.image_judgement,imageBasis:evidence.image||x.image_summary||'',
+      attributeDisplay:`${x.attribute_match_percent??'—'}%（一致${x.attribute_match_count??'—'}/6）\n一致：${comparison.matched||'—'}\n不同：${comparison.different||'—'}`,
+      purchaseDisplay:`供应商${comparison.supplier||'—'}\n采购价${comparison.price||'—'}`
+    };
+    return {type:x.duplicate_type,spu:x.similar_spu,sku:x.similar_sku,total:x.total_score,image:x.image_score,attributes:x.attribute_match_percent,title:x.title_score,reason:x.reason||''};
+  });
+  duplicateChecks[spu]={checkedAt:saved.detectedAt||saved.handledAt,counts:{same:items.filter(x=>x.type==='相同产品').length,style:items.filter(x=>x.type==='同款产品').length,suspected:items.filter(x=>x.type==='疑似重复').length},items,developerConfirmed:true,developerReason:saved.reason,handledBy:saved.handledBy,handledAt:saved.handledAt};
+  filtered=records.slice();if(index<0)selected=demoId;refresh();
+}
+window.addEventListener('message',e=>{
+  if(e.source===window.parent&&e.data?.type==='duplicate-handling-demo')syncDuplicateHandlingDemo(e.data.record,e.data.spu);
+});
+if(window.parent!==window)window.parent.postMessage({type:'duplicate-handling-demo-request'},'*');
+['PHK_3ES4','PHK_3ERY','PHK_3ECA'].forEach(spu=>{try{syncDuplicateHandlingDemo(JSON.parse(localStorage.getItem(`duplicate-handling-demo-${spu}`)||'null'),spu)}catch(e){}});
+
 const dupScore=v=>v===null||v===undefined||!Number.isFinite(Number(v))?'—':Number(v).toFixed(2);
 const dupColor=v=>v==null?'':v>=85?'red':v>=60?'yellow':'green';
 const dupKindClass=t=>t==='相同产品'?'same':t==='同款产品'?'style':'suspected';
@@ -47,7 +78,7 @@ renderDuplicateSummary=function(record){
   const counts=[['相同',same],['同款',style],['疑似',suspected]].filter(([,n])=>n>0).map(([t,n])=>`${t} ${n}`).join(' · ');
   const scored=result.items.map(x=>x.total).filter(x=>Number.isFinite(Number(x)));
   const highest=scored.length?Math.max(...scored).toFixed(2):'—';
-  return `<a class="duplicate-result variant-b" href="#" data-duplicate-detail="1" aria-label="查看重复开品检测详情，最高相似分 ${highest}，${counts}"><span class="result-score">最高相似分 <b>${highest}</b></span><span class="result-counts">${counts}</span></a>`;
+  return `<a class="duplicate-result variant-b" href="#" data-duplicate-detail="1" aria-label="查看重复开品检测详情，最高相似分 ${highest}，${counts}"><span class="result-score">最高相似分 <b>${highest}</b></span><span class="result-counts">${counts}</span>${result.developerConfirmed?`<span class="dup-approval-note">${result.developerReason?'已附开发说明':'开发已确认'}</span>`:''}</a>`;
 };
 
 function approvalEvidenceCell(score,source,judgement,basis){
@@ -70,6 +101,9 @@ function approvalDuplicateRows(record){
     .filter(item=>approvalDupFilter==='all'||item.type===approvalDupFilter);
 }
 const APPROVAL_TARGET_DETAILS={
+  PHK_3ES4:{variant:'英规、白色',sizeWeight:'44×42×80 cm；28 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'制冷、制热',supplier:'SUP24086918582'},
+  PHK_3ERY:{variant:'欧规、白色',sizeWeight:'44×42×80 cm；28 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'制冷、制热',supplier:'SUP24086918582'},
+  PHK_3ECA:{variant:'美规、白色',sizeWeight:'44×42×80 cm；27.5 kg',packaging:'主机×1、遥控器×1、排风管×1、说明书×1',material:'ABS',fn:'单制冷',supplier:'SUP24086918583'},
   PHO_13MW:{variant:'黑色、四层',sizeWeight:'80×30×150 cm；18 kg',packaging:'书架×1、安装件×1、说明书×1',material:'铁+木板',fn:'书本及物品收纳',supplier:'SUP23010167281'},
   PHO_15GJ:{variant:'白色、触摸镜',sizeWeight:'80×40×135 cm；24 kg',packaging:'桌体×1、镜×1、凳×1、安装包×1',material:'MDF',fn:'梳妆及收纳',supplier:'SUP23112166527'},
   PSS_33AN:{variant:'红色',sizeWeight:'30×20×10 cm；0.5 kg',packaging:'配件×1',material:'人造皮',fn:'钓鱼配件',supplier:'SUP23031867201'},
@@ -78,8 +112,8 @@ const APPROVAL_TARGET_DETAILS={
   PSS_41CQ:{variant:'4-6人、米色',sizeWeight:'300×300×210 cm；11 kg',packaging:'篷布×1、支架×1、地钉×1',material:'涤纶布',fn:'户外遮蔽',supplier:'SUP23031867201'}
 };
 function approvalTargetTable(record){
-  const targetSku={PHO_15GJ:'PHO_15GJ4KXK',PHO_14VQ:'PHO_14VQ8XQ2',PAS_31LK:'PAS_31LK6P82',PSS_39HU:'PSS_39HU7VC3'}[record.spu]||`${record.spu}01`;
-  const targetImage=record.title.includes('书架')?'../assets/images/category-review/shelf.png':record.category.includes('家具')?'../assets/images/category-review/cabinet.png':'';
+  const targetSku={PHK_3ES4:'PHK_3ES4QX5Q',PHK_3ERY:'PHK_3ERY4R9N',PHK_3ECA:'PHK_3ECAQX5Q',PHO_15GJ:'PHO_15GJ4KXK',PHO_14VQ:'PHO_14VQ8XQ2',PAS_31LK:'PAS_31LK6P82',PSS_39HU:'PSS_39HU7VC3'}[record.spu]||`${record.spu}01`;
+  const targetImage=record.targetImage||(record.title.includes('书架')?'../assets/images/category-review/shelf.png':record.category.includes('家具')?'../assets/images/category-review/cabinet.png':'');
   const info=APPROVAL_TARGET_DETAILS[record.spu]||{};
   const detail=v=>esc(v||'—');
   return `<div class="dup-table-section-label dup-target-label">目标产品</div><div class="dup-table-wrap"><table class="dup-candidates-table dup-target-table"><colgroup><col style="width:8%"><col style="width:10%"><col style="width:17%"><col style="width:6%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:6%"><col style="width:7%"><col style="width:12%"></colgroup><thead><tr><th>SPU</th><th>代表 SKU</th><th>产品标题</th><th>主图</th><th>变体属性</th><th>尺寸重量</th><th>包装清单</th><th>材质</th><th>功能</th><th>采购信息</th></tr></thead><tbody><tr><td><span class="dup-spu-strong">${esc(record.spu)}</span></td><td class="dup-sku-col">${esc(targetSku)}</td><td class="dup-title-col">${esc(record.title)}</td><td class="dup-photo-col">${targetImage?`<img class="dup-candidate-row-img" src="${esc(targetImage)}" alt="目标主图">`:'—'}</td><td>${detail(info.variant)}</td><td>${detail(info.sizeWeight)}</td><td>${detail(info.packaging)}</td><td>${detail(info.material)}</td><td>${detail(info.fn)}</td><td>${detail(info.supplier)}</td></tr></tbody></table></div>`;
@@ -112,6 +146,7 @@ renderDuplicateCheck=function(record){
   const filtersHtml=filters.map(([key,label,n])=>`<button type="button" data-dup-filter="${esc(key)}" class="dup-filter-chip ${approvalDupFilter===key?'active':''}">${esc(label)} <b>${n}</b></button>`).join('');
   return `<section class="duplicate-review" aria-label="重复开品检测"><div class="duplicate-review-body">
     ${approvalTargetTable(record)}
+    ${result.developerConfirmed?`<section class="dup-handling-review"><div class="dup-handling-review-head"><strong>开发处理</strong><span>已在进入审核前${result.developerReason?'填写说明':'确认'}</span></div><p>${esc(result.developerReason||'已查看检测结果，确认继续')}</p><small>${esc(result.handledBy||'开发')} · ${esc(result.handledAt||'')}</small></section>`:''}
     <div class="dup-table-section-label dup-section-head"><span>检测明细</span><button type="button" class="dup-rule-toggle" data-dup-rules="1">判定规则 ${approvalRulesOpen?'▴':'▾'}</button></div><div class="dup-rule-inline" ${approvalRulesOpen?'':'hidden'}>${approvalRules()}</div>
     <div class="dup-filter-bar">${filtersHtml}</div>
     <div class="dup-table-wrap dup-preview-list duplicate-review-table-wrap"><table class="dup-candidates-table duplicate-review-table"><colgroup><col style="width:100px"><col style="width:155px"><col style="width:120px"><col style="width:145px"><col style="width:220px"><col style="width:85px"><col style="width:130px"><col style="width:230px"><col style="width:230px"><col style="width:310px"><col style="width:220px"></colgroup><thead><tr><th>检测结果</th><th>综合分</th><th>SPU</th><th>代表 SKU</th><th>产品标题</th><th>主图</th><th>产品状态</th><th>标题主体判断</th><th>外形主体判断</th><th>属性比对</th><th>采购判断</th></tr></thead><tbody>${rows||'<tr><td colspan="11">该分类下没有检测记录</td></tr>'}</tbody></table></div>

@@ -10,6 +10,12 @@
 .duplicate-dialog .dup-candidates-table th{font-size:12px;line-height:1.4;text-align:left;padding:10px 12px;color:#606266;font-weight:500;border-right:1px solid #ebeef5;white-space:nowrap}
 .duplicate-dialog .dup-candidates-table td{padding:10px 12px;border-top:1px solid #ebeef5;border-right:1px solid #ebeef5;color:#606266;font-size:12px;line-height:1.65;vertical-align:middle;overflow-wrap:anywhere}
 .duplicate-dialog .dup-candidates-table th:last-child,.duplicate-dialog .dup-candidates-table td:last-child{border-right:0}
+.duplicate-dialog .dup-handling-review{margin:13px 0 16px;padding:12px 15px;border:1px solid #e8e3dd;border-left:3px solid #c8a48b;border-radius:3px;background:#fdfcfb;font-size:12px;line-height:1.65;color:#59666f}
+.duplicate-dialog .dup-handling-review-head{display:flex;align-items:center;gap:10px}
+.duplicate-dialog .dup-handling-review-head strong{font-size:13px;color:#3f4b55}
+.duplicate-dialog .dup-handling-review-head span,.duplicate-dialog .dup-handling-review small{color:#89949b}
+.duplicate-dialog .dup-handling-review p{margin:5px 0 3px;color:#41515d;overflow-wrap:anywhere}
+.dup-approval-note{font-size:11px;color:#81918f;font-weight:400}
 .duplicate-dialog .dup-candidate-row-img,.duplicate-dialog .dup-picture{width:56px;height:56px;border:1px solid #ebeef5;border-radius:3px;object-fit:contain;background:#fff;display:block;margin:auto}.duplicate-dialog .dup-spu-strong{color:#303133;font-weight:600}
 .duplicate-dialog .dup-section-head{display:flex;align-items:center;gap:10px}.duplicate-dialog .dup-rule-toggle{border:0;background:transparent;padding:0;font-size:12px;font-weight:400;line-height:1.4;color:#32b7ac;cursor:pointer}
 .duplicate-dialog .dup-rule-inline{border:1px solid #ebeef5;border-radius:3px;background:#fafbfc;padding:11px 13px;margin:0 0 10px}.duplicate-dialog .dup-rule-inline[hidden]{display:none}

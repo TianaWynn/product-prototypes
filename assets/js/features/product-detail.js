@@ -74,7 +74,10 @@ function renderProductDetail(id){
   document.getElementById('productAttrSummary').textContent='color：White  region：'+((x.region||'').split('/').pop().trim()||'待确认');
   document.getElementById('detailSpuId').textContent=x.id;
   document.getElementById('detailSpuTitle').textContent=x.title;
-  document.getElementById('productApprovalBadge').textContent=spuEditApprovalState[id]===false?'SPU待审核':'产品审核通过';
+  const handling=window.duplicateDeveloperHandlingStatus?.(id);
+  const approvalBadge=document.getElementById('productApprovalBadge');
+  approvalBadge.textContent=handling==='pending'||handling==='continued'?'计划部待审':handling==='withdrawn'?'已撤回':spuEditApprovalState[id]===false?'SPU待审核':'产品审核通过';
+  approvalBadge.className='badge '+(handling==='pending'||handling==='continued'?'badge-primary':handling==='withdrawn'?'badge-info':'badge-success');
   renderProductCategoryReview(id);
   const members=detailMembersFor(x);
   // Region availability reflects mock sample values only.

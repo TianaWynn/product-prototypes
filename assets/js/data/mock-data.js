@@ -149,11 +149,21 @@ function demoScoreFields(type,i){
  Object.assign(rows[1],{total_score:76.9,image_score:89,attribute_match_percent:50,attribute_match_count:3,title_score:87,title_judgement:'标题主体一致',purchase_judgement:'采购信息不同'});
  sample.duplicate_items_json=JSON.stringify(rows);
 }
-// PHK_3ERY 的两条疑似候选同样补齐评分与依据。
+// PHK_3ERY 用一条高相似同款模拟红色预警，分项与综合分保持一致。
 {
  const sample=duplicateDetectionData['PHK_3ERY'];
  const rows=JSON.parse(sample.duplicate_items_json);
  rows.forEach((x,i)=>Object.assign(x,demoScoreFields(x.duplicate_type,i)));
+ Object.assign(rows[0],{
+  duplicate_type:'同款产品',image_judgement:'外形主体一致',
+  image_summary:'两张主图均为立式移动空调，机身轮廓、出风口与底部滚轮布局一致；局部按键和配色不同。',
+  title_judgement:'标题主体一致',title_score:94,image_score:93,
+  reason:'标题与外形主体一致；均为 9600BTU 欧规移动空调，目标增加制热与 WiFi，功能配置不同。',
+  difference:'制热与 WiFi 功能配置不同。',suggestion:'建议人工确认是否合并保留。',
+  attribute_match_count:4,attribute_match_percent:66.67,total_score:85.30,
+  preview_evidence:{title:'标题主体一致：均为 DL 9600BTU 欧规移动空调；目标带制热与 WiFi，候选为单制冷。',image:'外形主体一致：立式机身、出风口与底部滚轮布局一致，局部按键和配色不同。'},
+  preview_comparison:{matched:'变体属性、尺寸、材质、包装清单',different:'重量、功能存在差异（目标支持制热，候选为单制冷）',supplier:'一致（SUP24086918582 vs SUP24086918582）',price:'不同'}
+ });
  sample.duplicate_items_json=JSON.stringify(rows);
 }
 

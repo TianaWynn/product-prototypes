@@ -297,6 +297,63 @@
 /* 操作放在第二行，默认低对比度，悬停时再强调。 */
 .dup-link{border:0;background:transparent;padding:0;font-size:12px;line-height:1.4;color:#32b7ac;cursor:pointer;white-space:nowrap}
 .dup-link:hover{color:#219d94;text-decoration:underline}
+.dup-detection-actions{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.dup-handling-row{display:block}
+.dup-handling-entry{border:1px solid transparent;border-radius:3px;padding:2px 7px;font-size:11px;line-height:1.4;cursor:pointer}
+.dup-handling-entry.is-red,.dup-handling-level.is-red{color:#a75f58;background:#fbf1f0;border-color:#f0d9d7}
+.dup-handling-entry.is-yellow,.dup-handling-level.is-yellow{color:#9c7c42;background:#fbf8ee;border-color:#ebe3ca}
+.dup-handling-entry:hover{filter:brightness(.97)}
+.dup-handling-done,.dup-flow-state-muted{font-size:12px;color:#83909a}
+.dup-handling-dialog{color:#58636c;font-size:12px;line-height:1.6}
+.dup-handling-level{display:inline-flex;border:1px solid transparent;border-radius:3px;padding:2px 7px;font-size:11px}
+.dup-handling-form{border-top:1px solid #edf0f2;padding-top:15px}
+.dup-handling-dialog label{display:block;margin:0 0 7px;color:#43515a;font-weight:600;font-size:13px}
+.dup-handling-dialog label em{font-style:normal;color:#ba7770}
+.dup-handling-dialog label span{font-weight:400;color:#949da5}
+.dup-handling-dialog textarea{display:block;width:100%;min-height:110px;padding:10px 11px;resize:vertical;border:1px solid #d9e0e4;border-radius:3px;background:#fff;color:#303b44;font:inherit;outline:none}
+.dup-handling-dialog textarea:focus{border-color:#62bbb1;box-shadow:0 0 0 2px #e6f6f3}
+.dup-handling-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-top:6px;color:#8a959e;font-size:11px}
+.dup-handling-meta>span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.dup-handling-error{min-height:16px;margin-top:4px;color:#b96965}
+.dup-handling-complete{margin-top:18px;padding:13px 14px;border:1px solid #e6ece9;border-radius:4px;background:#f9fbfa}
+.dup-handling-complete strong{color:#467e71;font-size:13px}
+.dup-handling-complete p{margin:6px 0 0;color:#52616b;overflow-wrap:anywhere}
+.dup-handling-complete small{display:block;margin-top:8px;color:#89949b;font-size:11px}
+.dup-handling-inline-section{margin:12px 0 14px}
+.dup-handling-inline-section>.dup-section-head{margin-bottom:6px}
+.dup-handling-inline-section .dup-handling-level{font-weight:400}
+.dup-handling-inline-section .dup-rule-toggle{margin-left:auto}
+.dup-handling-inline{border:1px solid #ebeef0;border-radius:4px;background:#fafbfc;padding:11px 14px}
+.dup-handling-inline-note{margin:0 0 8px;color:#65717a;line-height:1.5}
+.dup-handling-inline .dup-handling-form{border:0;padding:0}
+.dup-handling-inline .dup-handling-form label{margin-bottom:5px}
+.dup-handling-inline .dup-handling-form textarea{min-height:74px}
+.dup-handling-inline .dup-handling-meta{margin-top:3px;justify-content:flex-end}
+.dup-handling-inline .dup-handling-error{min-height:0;margin-top:2px}
+.dup-handling-inline-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:7px}
+.dup-handling-inline .dup-handling-complete{margin-top:0;background:#fff}
+.dup-handling-banner-section{margin:12px 0 15px}
+.dup-handling-banner-head{display:flex;align-items:center;gap:14px;min-height:47px;padding:8px 12px;border-left:3px solid #dc8078;border-radius:3px;background:#fdf7f6;color:#59666f;font-size:12px}
+.dup-handling-banner-head strong{flex:0 0 auto;color:#aa5350;font-size:13px}
+.dup-handling-banner-head>span{flex:1;min-width:0;padding-left:14px;border-left:1px solid #ebd8d5;line-height:1.5}
+.dup-handling-banner-section.is-yellow .dup-handling-banner-head{border-left-color:#c9a455;background:#fdfaf1}
+.dup-handling-banner-section.is-yellow .dup-handling-banner-head strong{color:#967334}
+.dup-handling-banner-section.is-yellow .dup-handling-banner-head>span{border-left-color:#ece2ca}
+.dup-handling-banner-section.is-yellow .dup-handling-banner-edit:not([hidden])+#dupHandlingInlineToggle{border-left-color:#ece2ca}
+.dup-handling-banner-head button{flex:0 0 auto;margin-left:auto;border:0;padding:4px 0;background:transparent;color:#168f86;font-size:12px;cursor:pointer;white-space:nowrap}
+.dup-handling-banner-head button:hover{background:transparent;color:#0c7770;text-decoration:underline}
+.dup-handling-banner-head .dup-handling-banner-edit{margin-left:auto}
+.dup-handling-banner-head .dup-handling-banner-edit:not([hidden])+#dupHandlingInlineToggle{margin-left:0;border-left:1px solid #ebd8d5;padding-left:14px}
+.dup-handling-banner-body{padding:12px 15px 3px;border:1px solid #e9edef;border-top:0;border-radius:0 0 3px 3px;background:#fff}
+.dup-handling-banner-body .dup-handling-form{border:0;padding:0}
+.dup-handling-banner-body .dup-handling-form textarea{min-height:76px}
+.dup-handling-banner-body .dup-handling-meta{justify-content:flex-end}
+.dup-handling-banner-body .dup-handling-error{min-height:0;margin-top:2px}
+.dup-handling-banner-body .dup-handling-complete{margin-top:0}
+.dup-handling-saved-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dup-handling-saved-head strong{color:#43515a;font-size:13px}
+.dup-handling-saved p{margin:6px 0 4px;color:#52616b;white-space:pre-wrap;overflow-wrap:anywhere}
+.dup-handling-saved small{color:#89949b;font-size:11px}
 .dup-sku-link{color:#32b7ac;font-weight:500;text-decoration:none}
 .dup-sku-link:hover{color:#168e86;text-decoration:underline}
 

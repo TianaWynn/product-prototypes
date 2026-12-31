@@ -132,7 +132,7 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
     'PHK_3EZ0', // 未发现重复（无反向检出）
     'PHK_3ES4', // 存在重复（含相同/同款/疑似各一条候选）
     'PHK_3ECA', // 发现同款
-    'PHK_3ERY', // 疑似重复
+    'PHK_3ERY', // 高相似同款，演示报告内嵌红色预警处理
     'PHK_3ERT', // 未检测
     'PHK_3EPQ', // 检测失败
     'PHK_3EXG', // 检测失败，但上一次有结果（可查看上次记录）
@@ -146,14 +146,16 @@ Object.entries(duplicateDetectionData).forEach(([id,d],i)=>{
     mixed.non_duplicate_count = 1;
     mixed.candidate_count = 4;
   }
-  const suspected = duplicateDetectionData['PHK_3ERY'];
-  if(suspected){
-    const items = JSON.parse(suspected.duplicate_items_json || '[]');
-    suspected.duplicate_items_json = JSON.stringify(items.filter(x => x.duplicate_type === '疑似重复').slice(0, 1));
-    suspected.suspected_count = 1;
-    suspected.non_duplicate_count = 1;
-    suspected.candidate_count = 2;
-    suspected.summary = '发现 1 个疑似重复项，标题或外形存在单项相似，尚不能判定为相同产品或同款产品。';
+  const inlineWarning = duplicateDetectionData['PHK_3ERY'];
+  if(inlineWarning){
+    const items = JSON.parse(inlineWarning.duplicate_items_json || '[]');
+    inlineWarning.duplicate_items_json = JSON.stringify(items.slice(0, 1));
+    inlineWarning.is_duplicate = '是';
+    inlineWarning.same_style_count = 1;
+    inlineWarning.suspected_count = 0;
+    inlineWarning.non_duplicate_count = 1;
+    inlineWarning.candidate_count = 2;
+    inlineWarning.summary = '发现 1 个高相似同款产品，综合分 85.30；功能配置存在差异，开发继续开品时需说明原因。';
   }
   const clear = duplicateDetectionData['PHK_3EZ0'];
   if(clear){
@@ -659,6 +661,82 @@ function dupHeaderExtra(d,state){
     if(!parts.length)return '';
     return parts.map(([label,n])=>`<span class="dup-mix-item">${label}<b>${n}</b></span>`).join('<span class="dup-mix-dot">·</span>');
   }
+  // 预警说明在检测报告内处理；黄色提醒的说明选填。
+  const dupHandlingDemoLevels={PHK_3ES4:'red',PHK_3ERY:'red',PHK_3ECA:'yellow'};
+  const dupHandlingStorageKey=id=>`duplicate-handling-demo-${id}`;
+  function dupHandlingRecord(id){
+    if(!dupHandlingDemoLevels[id])return null;
+    try{
+      const saved=JSON.parse(localStorage.getItem(dupHandlingStorageKey(id))||'null');
+      return saved?.taskId===duplicateDetectionData[id]?.taskId&&saved?.level===dupHandlingDemoLevels[id]?saved:null;
+    }catch(e){return null}
+  }
+  function dupHandlingStatus(id){
+    if(!dupHandlingDemoLevels[id]||!['duplicate','style','suspected'].includes(detectionState(id)))return null;
+    return dupHandlingRecord(id)?.status||'pending';
+  }
+  window.duplicateDeveloperHandlingStatus=dupHandlingStatus;
+  function broadcastDupHandling(){
+    const frame=document.querySelector('#approvalView iframe');
+    Object.keys(dupHandlingDemoLevels).forEach(spu=>frame?.contentWindow?.postMessage({type:'duplicate-handling-demo',spu,record:dupHandlingRecord(spu)},'*'));
+  }
+  window.addEventListener('message',e=>{
+    const frame=document.querySelector('#approvalView iframe');
+    if(e.source===frame?.contentWindow&&e.data?.type==='duplicate-handling-demo-request')broadcastDupHandling();
+  });
+  function dupHandlingListAction(id){
+    const status=dupHandlingStatus(id);
+    if(!status)return '';
+    if(status==='withdrawn')return '<span class="dup-handling-done">已撤回</span>';
+    const red=dupHandlingDemoLevels[id]==='red';
+    const text=red?`红色预警 · ${status==='continued'?'已说明':'待说明'}`:`黄色提醒 · ${status==='continued'?'已说明':'待说明'}`;
+    return `<button class="dup-handling-entry ${red?'is-red':'is-yellow'}" onclick="openDuplicateHandlingDemo('${escapeHtml(id)}')">${text}</button>`;
+  }
+  function dupHandlingInlinePanel(id){
+    if(!dupHandlingStatus(id))return '';
+    const status=dupHandlingStatus(id),saved=dupHandlingRecord(id);
+    const banner=id==='PHK_3ERY'||id==='PHK_3ECA';
+    const red=dupHandlingDemoLevels[id]==='red';
+    const level=red?'红色预警':'黄色提醒';
+    const label=status==='withdrawn'?'已撤回':`${level} · ${status==='continued'?'已说明':'待说明'}`;
+    const reason=saved?.reason||'';
+    const note=status==='continued'?'修改后点击保存。':red?'请核实候选产品差异，并补充继续开品原因。':'可补充说明与已有产品的差异。';
+    const body=status==='withdrawn'
+      ? '<div class="dup-handling-complete"><strong>已撤回开品</strong><p>该 SPU 不再自动进入审核。</p></div>'
+      : status==='continued'&&!dupHandlingEditing
+      ? `<div class="dup-handling-saved"><div class="dup-handling-saved-head"><strong>${banner?'产品差异及继续开品原因':'补充说明'}</strong>${banner?'':'<button type="button" class="dup-link" onclick="editDuplicateHandlingDemo()">编辑</button>'}</div><p>${escapeHtml(reason||'未填写说明')}</p></div>`
+      : `${banner?'':`<p class="dup-handling-inline-note" id="dupHandlingHelp">${note}</p>`}<div class="dup-handling-form"><label for="dupHandlingReason">${banner?'产品差异及继续开品原因':red?'差异及继续开品原因':'补充说明'}</label><textarea id="dupHandlingReason"${banner&&status==='continued'?'': ' aria-describedby="dupHandlingHelp"'} placeholder="${banner&&red?'例如：与候选 SPU XXX 相比，本品新增 XXX 功能，主要面向 XXX 市场或满足 XXX 需求，因此需要单独开品。':banner?'例如：与候选 SPU XXX 相比，本品规格或适用场景不同，可补充具体差异。':red?'请说明与高分候选 SPU 的主要差异，以及为什么需要单独开品。说明不充分可能因重复开品风险被驳回。':'如有需要，可说明与已有产品的差异'}">${escapeHtml(reason)}</textarea><div class="dup-handling-inline-actions"><button type="button" class="btn-primary" onclick="saveDuplicateHandlingDemo('${escapeHtml(id)}')">保存</button></div></div>`;
+    if(banner){
+      const description=status==='continued'?'':red?'检测到高度相似的产品，若继续开品，请填写产品差异及继续开品原因，避免因重复风险被驳回。':'检测到相似产品，请留意产品差异。若继续开品，可根据实际情况选填补充说明。';
+      const closedLabel=status==='continued'?'查看说明 ▾':red?'填写开品说明 ▾':'补充说明 ▾';
+      return `<section class="dup-handling-banner-section ${red?'is-red':'is-yellow'}"><div class="dup-handling-banner-head"><strong>${label}</strong>${description?`<span id="dupHandlingHelp">${description}</span>`:''}${status==='continued'&&!dupHandlingEditing?`<button type="button" class="dup-handling-banner-edit" onclick="editDuplicateHandlingDemo()"${dupHandlingInlineOpen?'':' hidden'}>修改说明</button>`:''}<button type="button" id="dupHandlingInlineToggle" aria-expanded="${dupHandlingInlineOpen}" aria-controls="dupHandlingInline" data-open-label="收起 ▴" data-closed-label="${closedLabel}" onclick="toggleDupHandlingInline()">${dupHandlingInlineOpen?'收起 ▴':closedLabel}</button></div><div class="dup-handling-banner-body dup-handling-dialog" id="dupHandlingInline"${dupHandlingInlineOpen?'':' style="display:none"'}>${body}</div></section>`;
+    }
+    return `<section class="dup-handling-inline-section"><div class="dup-table-section-label dup-section-head"><span>开发处理</span><span class="dup-handling-level ${red?'is-red':'is-yellow'}">${label}</span><button type="button" class="dup-rule-toggle" id="dupHandlingInlineToggle" aria-expanded="${dupHandlingInlineOpen}" aria-controls="dupHandlingInline" onclick="toggleDupHandlingInline()">${dupHandlingInlineOpen?'收起 ▴':'展开 ▾'}</button></div><div class="dup-handling-inline dup-handling-dialog" id="dupHandlingInline"${dupHandlingInlineOpen?'':' style="display:none"'}>${body}</div></section>`;
+  }
+  window.toggleDupHandlingInline=function(){dupHandlingInlineOpen=!dupHandlingInlineOpen;const panel=document.getElementById('dupHandlingInline');const btn=document.getElementById('dupHandlingInlineToggle');const edit=document.querySelector('.dup-handling-banner-edit');if(panel)panel.style.display=dupHandlingInlineOpen?'':'none';if(edit)edit.hidden=!dupHandlingInlineOpen;if(btn){btn.textContent=dupHandlingInlineOpen?(btn.dataset.openLabel||'收起 ▴'):(btn.dataset.closedLabel||'展开 ▾');btn.setAttribute('aria-expanded',String(dupHandlingInlineOpen))}};
+  window.editDuplicateHandlingDemo=function(){dupHandlingInlineOpen=true;dupHandlingEditing=true;renderDuplicateReportBody();document.getElementById('dupHandlingReason')?.focus();};
+  window.openDuplicateHandlingDemo=function(id){
+    const status=dupHandlingStatus(id);
+    if(!status)return;
+    openDuplicateDetection(id);
+    if(id==='PHK_3ERY'||id==='PHK_3ECA')return;
+    dupHandlingInlineOpen=true;
+    renderDuplicateReportBody();
+  };
+  window.saveDuplicateHandlingDemo=function(id){
+    const input=document.getElementById('dupHandlingReason');
+    const reason=input?.value.trim()||'';
+    if(!reason){dupHandlingInlineOpen=false;renderDuplicateReportBody();return}
+    const wasSaved=dupHandlingRecord(id)?.status==='continued';
+    const d=duplicateDetectionData[id];
+    if(!d)return;
+    let items=[];try{items=JSON.parse(d.duplicate_items_json||'[]').filter(x=>x.duplicate_type!=='非重复').map(x=>({...x,similar_image:x.similar_image||thumbs[getSpu(x.similar_spu)?.img??x.demo_img_index??0]||''}))}catch(e){}
+    const record={spu:id,level:dupHandlingDemoLevels[id],status:'continued',taskId:d.taskId,reason,handledBy:'孔曼娜',handledAt:nowText(),detectedAt:d.detected_at||d.completed_at||'',items,targetTitle:d.target_title||getSpu(id)?.title||'',targetImage:thumbs[getSpu(id)?.img??0]||''};
+    try{localStorage.setItem(dupHandlingStorageKey(id),JSON.stringify(record))}catch(e){}
+    broadcastDupHandling();renderTable();dupHandlingInlineOpen=true;dupHandlingEditing=false;renderDuplicateReportBody();
+    toast(wasSaved?'说明已更新，审核页面将显示最新内容':'说明已保存，审核时可查看');
+  };
+  setTimeout(broadcastDupHandling,0);
   duplicateDetectionCell=function(item){
     const state=detectionState(item.id);
     const safeId=escapeHtml(item.id);
@@ -728,9 +806,11 @@ function dupHeaderExtra(d,state){
     }
 
     // 存在重复 / 发现同款 / 疑似重复：构成写全 + 详情链接。
+    const handling=dupHandlingListAction(item.id);
     return `<div class="detection-cell detection-cell-stack">
+      ${handling?`<span class="dup-handling-row">${handling}</span>`:''}
       <span class="dup-mix">${dupMixMarkup(item)}</span>
-      ${detailBtn}
+      <span class="dup-detection-actions">${detailBtn}</span>
     </div>`;
   };
 
@@ -769,7 +849,7 @@ renderTable=function(){
    <td><img class="product-thumb" src="${thumbs[x.img]}" alt="产品主图示意"></td>
    <td><a class="spu-link" href="javascript:void(0)" onclick="navigateToProduct('${x.id}')">${x.id}</a></td>
    <td><div class="title-text" title="${escapeHtml(x.title)}">${escapeHtml(x.title)}</div><div class="small-note" style="text-align:left;margin-top:3px">适用范围：${escapeHtml(x.region)}</div></td>
-   <td><span class="pass">产品审核通过</span></td>
+   <td>${dupHandlingDemoLevels[x.id]?`<span class="${dupHandlingStatus(x.id)==='withdrawn'?'dup-flow-state-muted':'pass'}">${dupHandlingStatus(x.id)==='withdrawn'?'已撤回':detectionState(x.id)==='running'?'检测中':'计划部待审'}</span>`:'<span class="pass">产品审核通过</span>'}</td>
    <td><span class="score">◎ ${x.score}</span></td><td>${duplicateDetectionCell(x)}</td><td>${x.purchase}</td><td class="price-cell">${x.prices}</td><td class="profit">${profitCell(x.profit,0)}</td><td class="profit">${profitCell(x.profit,1)}</td><td class="profit">${profitCell(x.profit,2)}</td>
    ${spuBizCells(x)}
   </tr>`).join(''):'<tr><td colspan="23"><div class="empty">没有找到符合条件的 SPU</div></td></tr>';
@@ -916,7 +996,7 @@ function detectionModalFooter(id,mode){
   });
   let dupFilter='all', dupPage=1;
   // 判定规则下拉的展开状态：翻页、切筛选重渲染后要保持，重开弹窗才重置。
-  let dupRulesOpen=false;
+  let dupRulesOpen=false,dupHandlingInlineOpen=false,dupHandlingEditing=false;
   const DUP_PAGE_SIZE=8;
   let dupViewerRows=[];
   setDupFilter=function(kind){dupFilter=kind;dupPage=1;renderDuplicateReportBody();};
@@ -1078,7 +1158,7 @@ renderDuplicateReportBody=function(){
     // 检测报告内容宽（判断依据列要放 4 行文字），单独加宽这个弹窗。
     document.getElementById('modal').classList.add('modal-dup');
     // 不再单独开「检测结果 / 判定规则」tab，规则挂到「检测明细」标题右侧下拉。
-    document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+content;
+    document.getElementById('modalBody').innerHTML=head+renderDetectionTarget(item,d)+(viewingLast?'':dupHandlingInlinePanel(item.id))+content;
     window.duplicateProductStatus?.refresh(document.getElementById('modalBody'));
     const bottomScroll=document.getElementById('dupBottomScroll');
     const tableScroll=document.querySelector('#modalBody .dup-preview-list');
@@ -1101,7 +1181,7 @@ openDuplicateDetection=function(id,view){
     // 查看上一次结果：本次检测失败，但上一次检测成功有结果。
     if(state==='failed'&&view==='last'&&d&&lastSuccessHasDetail(d)){
       duplicateLastView=true;
-      duplicateModalSpu=id;duplicateModalTab='';dupFilter='all';dupPage=1;dupRulesOpen=false;
+      duplicateModalSpu=id;duplicateModalTab='';dupFilter='all';dupPage=1;dupRulesOpen=false;dupHandlingInlineOpen=false;dupHandlingEditing=false;
       showModal('重复品检测报告','<div class="empty">正在读取结果…</div>',detectionModalFooter(id,'completed'),true);
       renderDuplicateReportBody();
       return;
@@ -1122,7 +1202,7 @@ openDuplicateDetection=function(id,view){
       const body=`<div class="dup-report-head"><span class="badge badge-process-failed">检测失败</span></div>${renderDetectionTarget(item,d)}<div class="dup-exception">本次检测未能正常完成，未生成有效检测结论。可以稍后重新检测。</div>`;
       showModal('重复品检测 · 检测失败',body,detectionModalFooter(id,'failed'),false,dupHeaderExtra(d,state));return;
     }
-    duplicateModalSpu=id;duplicateModalTab='';dupFilter='all';dupPage=1;dupRulesOpen=false;
+    duplicateModalSpu=id;duplicateModalTab='';dupFilter='all';dupPage=1;dupRulesOpen=false;dupHandlingInlineOpen=false;dupHandlingEditing=false;
     // 标题右侧的检测时间由 renderDuplicateReportBody 统一写（重测完成后要跟着刷新）。
     showModal('重复品检测报告','<div class="empty">正在读取结果…</div>',detectionModalFooter(id,'completed'),true);
     renderDuplicateReportBody();
@@ -1140,6 +1220,7 @@ function quickDetect(id){
  const taskId='UI-DEMO-'+String(duplicateDemoSerial++).padStart(4,'0');
  const startedAt=nowText();
  duplicateDetectionData[id]={taskState:'running',taskId,status:'',is_duplicate:'',target_spu:id,target_sku:detailSkuCode(item),target_title:item.title,summary:'由列表快捷发起的新检测任务，等待模拟回调。',trigger_type:previous?'MANUAL_RECHECK':'MANUAL_FIRST',started_at:startedAt,detected_at:startedAt,task_status:'PROCESSING'};
+ if(dupHandlingDemoLevels[id])broadcastDupHandling();
  renderTable();
  toast('已发起检测（模拟）：'+taskId);
  setTimeout(function(){
@@ -1182,6 +1263,7 @@ function confirmManualDetection(id){
  const startedAt=nowText();
  // 发起时间随任务一起写入，避免弹窗先打开再补时间导致标题出现空档。
  duplicateDetectionData[id]={taskState:'running',taskId,status:'',is_duplicate:'',target_spu:id,target_sku:detailSkuCode(item),target_title:item.title,summary:'由用户手动发起的新检测任务，等待模拟回调。',trigger_type:previous?'MANUAL_RECHECK':'MANUAL_FIRST',started_at:startedAt,detected_at:startedAt,task_status:'PROCESSING'};
+ if(dupHandlingDemoLevels[id])broadcastDupHandling();
  closeModal();renderTable();openDuplicateDetection(id);toast('模拟任务已创建：'+taskId);
 }
 function simulateWebhook(id,kind){
